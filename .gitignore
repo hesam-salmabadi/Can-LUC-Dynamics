@@ -1,0 +1,21 @@
+# Data and large files
+data/*
+!data/**/.gitkeep
+*.zarr/
+*.nc
+*.tif
+*.tiff
+*.gpkg
+
+# Environments
+.env
+.venv
+env/
+venv/
+
+# Python caches and Jupyter
+__pycache__/
+*.py[cod]
+*.class
+.ipynb_checkpoints/
+.pytest_cache/
