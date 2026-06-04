@@ -1,4 +1,5 @@
 import os
+import argparse
 import glob
 import xarray as xr
 import rioxarray
@@ -6,11 +7,23 @@ import numcodecs
 from dask.diagnostics import ProgressBar
 import sys
 sys.path.append('..')
-from CONFIG import ZARR_PATH, TARGET_CRS
+from CONFIG import ZARR_PATH, ZARR_PATH_30M, TARGET_CRS
 
-# 1. Configuration
-CONTINUOUS_DIR = "/Volumes/Expansion/AGR_data/data/proc/inputs/continuous"
-ZARR_STORE = ZARR_PATH
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Load continuous driving factors to Zarr")
+    parser.add_argument("--resolution", type=int, choices=[100, 30], default=100,
+                        help="Spatial resolution of the output data (e.g., 100 or 30)")
+    args = parser.parse_args()
+
+    # 1. Configuration
+    if args.resolution == 100:
+        CONTINUOUS_DIR = "/Volumes/Expansion/AGR_data/data/proc/inputs/continuous"
+        ZARR_STORE = ZARR_PATH
+    else:
+        CONTINUOUS_DIR = "/Volumes/Expansion/AGR_data/data/proc/inputs/continuous_30m"
+        ZARR_STORE = ZARR_PATH_30M
+        
+    print(f"Adding driving factors to {args.resolution}m resolution Zarr: {ZARR_STORE}")
 
 # Find all TIFF files in the directory
 tif_files = glob.glob(os.path.join(CONTINUOUS_DIR, "*.tif"))
@@ -27,7 +40,7 @@ for tif_path in tif_files:
     # A. Lazy Load with matching spatial chunks
     da = rioxarray.open_rasterio(
         tif_path, 
-        chunks={'x': 4096, 'y': 4096}
+        chunks={'x': 2048, 'y': 2048}
     ).isel(band=0, drop=True)
     
     # B. Explicitly name the DataArray and attach CRS

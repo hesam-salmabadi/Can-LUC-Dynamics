@@ -1,0 +1,20 @@
+\begin{table}[h]
+    \centering
+    \caption{Absolute vs.\ Relative Agricultural Land Change Rate by Province}
+    \begin{tabular}{lrrr}
+        \hline
+        \textbf{Province} & \textbf{Base Ag.\ Area (ha)} & \textbf{Absolute Rate (ha yr$^{-1}$)} & \textbf{Relative Rate (\% yr$^{-1}$)} \\
+        \hline
+        SK & 20,045,466 & +7149.0 & +0.028\% \\
+        AB & 13,130,971 & +5813.3 & +0.064\% \\
+        NB & 229,710 & +558.2 & +0.234\% \\
+        NS & 190,508 & +137.2 & +0.068\% \\
+        PEI & 227,270 & +99.8 & +0.028\% \\
+        NL & 11,081 & +39.4 & +0.375\% \\
+        MB & 5,726,480 & -83.5 & -0.017\% \\
+        BC & 787,377 & -181.8 & -0.065\% \\
+        QC & 2,235,931 & -3520.7 & -0.112\% \\
+        ON & 4,516,472 & -6180.3 & -0.209\% \\
+        \hline
+    \end{tabular}
+\end{table}

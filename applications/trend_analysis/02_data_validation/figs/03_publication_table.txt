@@ -1,0 +1,14 @@
+\begin{table}[h]
+    \centering
+    \caption{Validation Error Metrics by Geographical Zone for Total Agricultural Area. Ground truth Census data represents the sum of Cropland, Summerfallow, and Tame/Seeded Pasture. Satellite Earth Observation data (AAFC and ACI) represents the sum of Class 0 (Cropland) and Class 1 (Managed Grassland/Forage Land). Error metrics are averaged across the 2015-2021 epoch.}
+    \begin{tabular}{lccccc}
+        \hline
+        Zone & Census Area (Mha) & AAFC MAE (Mha) & AAFC MAPE (%) & ACI MAE (Mha) & ACI MAPE (%) \\
+        \hline
+        Atlantic & 0.44 & 0.05 & 44.29 & 0.06 & 42.10 \\
+        British Columbia & 0.77 & 0.02 & 2.84 & 0.00 & 0.28 \\
+        Eastern Canada & 5.82 & 0.47 & 15.52 & 0.72 & 24.94 \\
+        Prairies & 36.48 & 0.80 & 7.86 & 0.47 & 3.66 \\
+        \hline
+    \end{tabular}
+\end{table}

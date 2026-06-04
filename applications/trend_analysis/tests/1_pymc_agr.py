@@ -1,0 +1,196 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import pymc as pm
+import arviz as az
+import os
+import warnings
+
+# Suppress PyMC warnings for a clean console
+warnings.filterwarnings('ignore')
+
+# === 1. Configuration ===
+csv_path = './data/lulc_area_by_province_year.csv'
+target_lulc_class = 3  # Agriculture
+start_year = 2005      # <--- NEW: Set the earliest year of data you want to include
+forecast_end = 2060    # <--- NEW: Set how far into the future to predict
+os.makedirs("./data/posterior_traces_ag", exist_ok=True)
+
+province_codes = {
+    10: "Newfoundland and Labrador", 11: "Prince Edward Island", 
+    12: "Nova Scotia", 13: "New Brunswick", 
+    24: "Quebec", 35: "Ontario", 
+    46: "Manitoba", 47: "Saskatchewan", 
+    48: "Alberta", 59: "British Columbia", 
+    60: "Yukon", 61: "Northwest Territories", 62: "Nunavut"
+}
+
+# --- 2. Load Data ---
+print("Loading agricultural data...")
+df = pd.read_csv(csv_path)
+df['province_name'] = df['province'].map(province_codes)
+
+# Filter for Agriculture AND filter out data older than your start_year
+df_ag = df[(df['lulc'] == target_lulc_class) & (df['time'] >= start_year)]
+df_ag = df_ag.sort_values(by=['province_name', 'time'])
+
+# --- 3. Prepare the Plot Grid ---
+fig, axes = plt.subplots(nrows=4, ncols=4, figsize=(20, 16), sharex=True)
+axes = axes.flatten()
+
+# Dynamically set the grid based on your chosen start year
+year_grid = np.arange(start_year, forecast_end + 1) 
+t0 = start_year  # Base year for scaling (sets x=0 at your start_year)
+x_pred = year_grid - t0
+
+# --- 4. Main Loop: Fit and Plot per Province ---
+for i, (code, name) in enumerate(province_codes.items()):
+    ax = axes[i]
+    print(f"\n[{i+1}/13] Processing {name}...")
+    
+    prov_data = df_ag[df_ag['province_name'] == name]
+    
+    # Check if the province has agricultural data (e.g., Nunavut likely has ~0)
+    if prov_data.empty or prov_data['area_hectares'].max() == 0:
+        print(f"  -> Skipping {name}: No agriculture data.")
+        ax.text(0.5, 0.5, 'No Ag Data', ha='center', va='center', transform=ax.transAxes)
+        ax.set_title(name, fontweight='bold')
+        continue
+
+    # Prepare Data for PyMC
+    y_raw = prov_data['area_hectares'].astype(float).values
+    years = prov_data['time'].astype(float).values
+    x = years - t0
+    span = max(1.0, y_raw.max() - y_raw.min())
+
+    # --- ASYMPTOTIC (GROWTH/DECAY) MODEL ---
+    print("  -> Fitting Asymptotic Model...")
+    with pm.Model() as m_asymp:
+        # y_inf must be positive. softplus is a great trick for this.
+        y_inf_raw = pm.Normal("y_inf_raw", mu=y_raw[-1], sigma=0.5 * max(y_raw[-1], span))
+        
+        # FIXED LINE
+        y_inf = pm.Deterministic("y_inf", np.log1p(np.exp(y_inf_raw)))  # ensures positivity
+
+        # Delta can naturally be negative (growth) or positive (decay)
+        delta = pm.Normal("delta", mu=0.0, sigma=2 * span)
+        lam = pm.HalfNormal("lambda", sigma=1.0)
+        
+        mu_asymp = y_inf + delta * pm.math.exp(-lam * x)
+        
+        nu = pm.Exponential("nu", 1/30)
+        sigma = pm.HalfNormal("sigma", sigma=0.2 * span)
+        
+        y_obs = pm.StudentT("y_obs", nu=nu, mu=mu_asymp, sigma=sigma, observed=y_raw)
+        
+        idata_asymp = pm.sample(2000, tune=2500, chains=4, target_accept=0.97, 
+                                random_seed=42, progressbar=False, idata_kwargs={"log_likelihood": True})
+        
+    az.to_netcdf(idata_asymp, f"./data/posterior_traces_ag/asymp_trace_prov_{code}.nc")
+
+    # Extract Asymptotic Posterior
+    post_asymp = idata_asymp.posterior
+    y_inf_s = post_asymp['y_inf'].values.reshape(-1, 1)
+    delta_s = post_asymp['delta'].values.reshape(-1, 1)
+    lam_s = post_asymp['lambda'].values.reshape(-1, 1)
+    
+    mu_pred_asymp = y_inf_s + delta_s * np.exp(-lam_s * x_pred.reshape(1, -1))
+    asymp_mean = np.mean(mu_pred_asymp, axis=0)
+    asymp_lower, asymp_upper = np.percentile(mu_pred_asymp, [3, 97], axis=0)
+
+    # --- LINEAR MODEL ---
+    print("  -> Fitting Linear Model...")
+    with pm.Model() as m_linear:
+        a = pm.Normal("a", mu=y_raw.mean(), sigma=2 * span)
+        b = pm.Normal("b", mu=0.0, sigma=span)
+        sigma_l = pm.HalfNormal("sigma", sigma=0.2 * span)
+        
+        mu_linear = a + b * x
+
+        
+        y_obs = pm.StudentT("y_obs", nu=30, mu=mu_linear, sigma=sigma_l, observed=y_raw)
+        
+        idata_linear = pm.sample(2000, tune=2000, chains=4, target_accept=0.97, 
+                                 random_seed=11, progressbar=False, idata_kwargs={"log_likelihood": True})
+    az.to_netcdf(idata_linear, f"./data/posterior_traces_ag/linear_trace_prov_{code}.nc")
+
+
+    # Extract Linear Posterior
+    post_lin = idata_linear.posterior
+    a_s = post_lin['a'].values.reshape(-1, 1)
+    b_s = post_lin['b'].values.reshape(-1, 1)
+    
+    mu_pred_linear = a_s + b_s * x_pred.reshape(1, -1)
+    lin_mean = np.mean(mu_pred_linear, axis=0)
+    lin_lower, lin_upper = np.percentile(mu_pred_linear, [3, 97], axis=0)
+    
+
+
+
+    # --- LOG-LINEAR MODEL ---
+    print("  -> Fitting Log-Linear Model...")
+    with pm.Model() as m_loglinear:
+
+        # a is now on the LOG scale → prior centred at log(mean area)
+        a = pm.Normal("a", mu=np.log(y_raw.mean()), sigma=1.0)
+
+        # b is a fractional annual rate (e.g. -0.02 = -2%/yr)
+        # sigma=0.2 keeps it within ±40% per year — wide but not crazy
+        b = pm.Normal("b", mu=0.0, sigma=0.2)
+
+        # sigma is log-scale noise (dimensionless coefficient of variation)
+        sigma = pm.HalfNormal("sigma", sigma=0.2)
+
+        mu_log = a + b * x   # linear on log scale
+
+        # LogNormal likelihood — mathematically impossible to predict < 0
+        y_obs = pm.LogNormal("y_obs", mu=mu_log, sigma=sigma, observed=y_raw)
+
+        idata_loglin = pm.sample(2000, tune=2000, chains=4, target_accept=0.97,
+                                random_seed=11, progressbar=False)
+        
+    az.to_netcdf(idata_loglin, f"./data/posterior_traces_ag/loglinear_trace_prov_{code}.nc")
+
+    a_s = idata_loglin.posterior["a"].values.reshape(-1, 1)
+    b_s = idata_loglin.posterior["b"].values.reshape(-1, 1)
+
+    mu_pred_loglin = np.exp(a_s + b_s * x_pred.reshape(1, -1))
+    loglin_mean  = np.mean(mu_pred_loglin, axis=0)
+    loglin_lower, loglin_upper = np.percentile(mu_pred_loglin, [3, 97], axis=0)
+
+
+
+    # --- PLOTTING FOR THIS PROVINCE ---
+    # Plot bounds (94% HDI)
+    ax.fill_between(year_grid, asymp_lower, asymp_upper, color='green', alpha=0.2, label='Asymptotic 94% HDI')
+    ax.fill_between(year_grid, loglin_lower, loglin_upper, color='orange', alpha=0.2, label='Log-Linear 94% HDI')
+    ax.fill_between(year_grid, lin_lower, lin_upper, color='blue', alpha=0.2, label='Linear 94% HDI')
+    
+    # Plot means
+    ax.plot(year_grid, asymp_mean, color='green', linewidth=2, label='Asymptotic Mean')
+    ax.plot(year_grid, loglin_mean, color='orange', linewidth=2, linestyle='--', label='Log-Linear Mean')
+    ax.plot(year_grid, lin_mean, color='blue', linewidth=2, linestyle=':', label='Linear Mean')
+    
+    # Plot observations
+    ax.scatter(years, y_raw, color='black', zorder=5, s=20, label='Observed Data')
+
+    # Formatting
+    ax.set_title(name, fontsize=12, fontweight='bold')
+    ax.grid(True, linestyle='--', alpha=0.5)
+    if i % 4 == 0:
+        ax.set_ylabel('Ag Area (Hectares)')
+    
+    if i == 0:
+        ax.legend(loc='upper left', fontsize=9)
+
+# --- 5. Clean Up and Display ---
+for j in range(13, 16):
+    fig.delaxes(axes[j])
+
+fig.suptitle(f'Bayesian Forecast of Agricultural Land by Province ({start_year}-{forecast_end})', fontsize=18, y=0.98)
+plt.tight_layout()
+
+print("\nSaving final plot...")
+plt.savefig('./figs/ag_bayesian_forecast_by_province.png', dpi=300, bbox_inches='tight')
+print("Complete! Plot saved as 'ag_bayesian_forecast_by_province.png'.")
+plt.show()

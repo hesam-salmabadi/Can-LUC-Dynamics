@@ -1,0 +1,116 @@
+zone,time,lulc,area_hectares
+British Columbia,2000,6,95024714
+British Columbia,2005,6,95024714
+British Columbia,2010,0,3140972
+British Columbia,2010,1,528530
+British Columbia,2010,2,75251472
+British Columbia,2010,3,752859
+British Columbia,2010,4,2202425
+British Columbia,2010,5,13146883
+British Columbia,2010,6,1573
+British Columbia,2015,0,3154620
+British Columbia,2015,1,527258
+British Columbia,2015,2,75201805
+British Columbia,2015,3,750749
+British Columbia,2015,4,2231734
+British Columbia,2015,5,13156971
+British Columbia,2015,6,1577
+British Columbia,2020,0,3199871
+British Columbia,2020,1,644476
+British Columbia,2020,2,74430431
+British Columbia,2020,3,809421
+British Columbia,2020,4,2235843
+British Columbia,2020,5,13703095
+British Columbia,2020,6,1577
+Maritimes,2000,6,54377086
+Maritimes,2005,6,54377086
+Maritimes,2010,0,6230247
+Maritimes,2010,1,539461
+Maritimes,2010,2,39847838
+Maritimes,2010,3,753678
+Maritimes,2010,4,5538254
+Maritimes,2010,5,1466322
+Maritimes,2010,6,1286
+Maritimes,2015,0,6232567
+Maritimes,2015,1,553201
+Maritimes,2015,2,39831984
+Maritimes,2015,3,757895
+Maritimes,2015,4,5556786
+Maritimes,2015,5,1443366
+Maritimes,2015,6,1287
+Maritimes,2020,0,6382576
+Maritimes,2020,1,529842
+Maritimes,2020,2,39567490
+Maritimes,2020,3,802228
+Maritimes,2020,4,5573509
+Maritimes,2020,5,1520291
+Maritimes,2020,6,1150
+Ontario,2000,6,98779742
+Ontario,2005,6,98779742
+Ontario,2010,0,10245499
+Ontario,2010,1,1443664
+Ontario,2010,2,59961528
+Ontario,2010,3,4899600
+Ontario,2010,4,22025806
+Ontario,2010,5,203606
+Ontario,2010,6,39
+Ontario,2015,0,10251493
+Ontario,2015,1,1460379
+Ontario,2015,2,59906036
+Ontario,2015,3,4910738
+Ontario,2015,4,22078265
+Ontario,2015,5,172792
+Ontario,2015,6,39
+Ontario,2020,0,10393130
+Ontario,2020,1,1307695
+Ontario,2020,2,59807302
+Ontario,2020,3,4961677
+Ontario,2020,4,22101875
+Ontario,2020,5,208024
+Ontario,2020,6,39
+Prairies,2000,6,196523067
+Prairies,2005,6,196523067
+Prairies,2010,0,22426498
+Prairies,2010,1,2436606
+Prairies,2010,2,106354252
+Prairies,2010,3,37240328
+Prairies,2010,4,24841778
+Prairies,2010,5,3223511
+Prairies,2010,6,94
+Prairies,2015,0,22597684
+Prairies,2015,1,2479669
+Prairies,2015,2,107644276
+Prairies,2015,3,37346031
+Prairies,2015,4,24651772
+Prairies,2015,5,1803541
+Prairies,2015,6,94
+Prairies,2020,0,23111502
+Prairies,2020,1,2440390
+Prairies,2020,2,106737040
+Prairies,2020,3,37543212
+Prairies,2020,4,24689969
+Prairies,2020,5,2000860
+Prairies,2020,6,94
+Quebec,2000,6,151112382
+Quebec,2005,6,151112382
+Quebec,2010,0,22994144
+Quebec,2010,1,847603
+Quebec,2010,2,113277971
+Quebec,2010,3,2510055
+Quebec,2010,4,3903627
+Quebec,2010,5,7577815
+Quebec,2010,6,1167
+Quebec,2015,0,23038859
+Quebec,2015,1,859115
+Quebec,2015,2,113565531
+Quebec,2015,3,2516449
+Quebec,2015,4,3916117
+Quebec,2015,5,7215125
+Quebec,2015,6,1186
+Quebec,2020,0,23879575
+Quebec,2020,1,905050
+Quebec,2020,2,112637990
+Quebec,2020,3,2564993
+Quebec,2020,4,3953627
+Quebec,2020,5,7169962
+Quebec,2020,6,1185

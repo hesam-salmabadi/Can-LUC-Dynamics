@@ -2,7 +2,7 @@ import xarray as xr
 import rioxarray
 import sys
 
-sys.path.append('..')
+sys.path.append('./../..')
 
 from CONFIG import ZARR_PATH, TARGET_CRS
 

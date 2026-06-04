@@ -1,0 +1,499 @@
+% ============================================================
+%  Canada LULC Transitions — Beamer Presentation
+%  Theme: Metropolis  |  Compile: pdflatex (twice)
+% ============================================================
+\documentclass[aspectratio=169, 11pt]{beamer}
+
+\usetheme{metropolis}
+
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{colortbl}
+
+% ── Colour palette ───────────────────────────────────────────
+\definecolor{aggreen}{HTML}{1b9e77}
+\definecolor{urbanblue}{HTML}{377eb8}
+\definecolor{alertorange}{HTML}{d95f02}
+\definecolor{darkslate}{HTML}{23373b}
+\definecolor{lightbg}{HTML}{f5f5f0}
+\definecolor{sprawlred}{HTML}{fde0d9}
+\definecolor{expansiongreen}{HTML}{e0f5e0}
+
+% ── Metropolis tweaks ────────────────────────────────────────
+\metroset{progressbar=frametitle, sectionpage=none,
+          numbering=fraction, block=fill}
+\setbeamercolor{progress bar}{fg=aggreen, bg=lightbg}
+\setbeamercolor{frametitle}{bg=darkslate, fg=white}
+\setbeamercolor{alerted text}{fg=alertorange}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{title}{size=\Large, series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{institute}{size=\small}
+\addtobeamertemplate{title page}{\vspace*{-16pt}}{}
+
+% ── Title ────────────────────────────────────────────────────
+\title{Land Use Transitions in Canada}
+% \subtitle{Validating AAFC Satellite Data · Projecting Agricultural and Urban Change}
+\author{Hesam Salmabadi, Bahram Daneshfar, Catherine Champagne, David Lapen}
+\institute{Agriculture and Agri-Food Canada}
+\date{2026}
+
+% ============================================================
+\begin{document}
+% ============================================================
+
+\maketitle
+
+% ── SLIDE 1 ─ Research questions ────────────────────────────
+\begin{frame}{Research Questions}
+\begin{enumerate}\setlength\itemsep{0.4em}
+  \item Can AAFC satellite-derived land cover be validated
+        against Statistics Canada Census as a provincial-scale
+        proxy for agricultural area?
+
+  \item What are the provincial trends in agricultural and
+        urban land cover over 2010--2020, and what do
+        Bayesian linear projections suggest to 2050?
+
+  \item What is the relationship between urban expansion and
+        agricultural land change at the provincial level?
+
+  \item Where do AAFC and Census trend estimates agree, and
+        what do divergences reveal about land change mechanisms?
+\end{enumerate}
+\end{frame}
+
+% ── SLIDE 2 ─ Data sources ───────────────────────────────────
+\begin{frame}[shrink=8]{Data}
+
+%% ── TOP HALF: info blocks side by side ──────────────────────
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+  \begin{exampleblock}{\textcolor{aggreen}{\textbf{AAFC Land Use / Land Cover}}}
+    \small
+    Agriculture \& Agri-Food Canada\\
+    30\,m resolution (resampled)\\
+    Every 5 years: 2010, 2015, 2020\\
+    Classes: agriculture (3), urban (1)\\[2pt]
+    \textit{$\rightarrow$ Primary source}
+  \end{exampleblock}
+\end{column}
+\begin{column}{0.47\textwidth}
+  \begin{exampleblock}{\textcolor{urbanblue}{\textbf{Statistics Canada Census}}}
+    \small
+    National Agricultural Census\\
+    Cropland + summerfallow + tame pasture\\
+    Farmer-reported, every 5 years\\[2pt]
+    \textit{$\rightarrow$ Ground truth benchmark}
+  \end{exampleblock}
+\end{column}
+\end{columns}
+
+\vspace{0.4em}
+
+%% ── BOTTOM HALF: example figures side by side ───────────────
+\begin{columns}[b]
+\begin{column}{0.58\textwidth}
+  \centering
+  \includegraphics[width=\linewidth, height=0.38\textheight,
+    keepaspectratio]{../figs/aafc_lulc_2020_publication_map_with_borders.png}\\[-1pt]
+  {\tiny AAFC LULC 2020 — Canada}
+\end{column}
+\begin{column}{0.38\textwidth}
+  \centering
+  \begin{tikzpicture}[line width=0.9pt, scale=1.05]
+    % clipboard body
+    \fill[urbanblue!12] (-1.05,-1.45) rectangle (1.05,0.90);
+    \draw[darkslate!70]  (-1.05,-1.45) rectangle (1.05,0.90);
+    % clip
+    \fill[darkslate!65] (-0.42,0.80) rectangle (0.42,1.22);
+    \draw[darkslate!65] (-0.42,0.80) rectangle (0.42,1.22);
+    % form lines
+    \foreach \y in {0.52, 0.20, -0.12, -0.44, -0.76, -1.10} {
+      \draw[darkslate!35, line width=0.5pt] (-0.80,\y) -- (0.80,\y);
+    }
+    % checkboxes + ticks on top three lines
+    \draw[darkslate!50, line width=0.5pt]
+      (-0.80,0.37) rectangle (-0.58,0.55);
+    \draw[aggreen, line width=1.1pt]
+      (-0.78,0.44) -- (-0.70,0.38) -- (-0.60,0.53);
+    \draw[darkslate!50, line width=0.5pt]
+      (-0.80,0.05) rectangle (-0.58,0.23);
+    \draw[aggreen, line width=1.1pt]
+      (-0.78,0.12) -- (-0.70,0.06) -- (-0.60,0.21);
+    \draw[darkslate!50, line width=0.5pt]
+      (-0.80,-0.27) rectangle (-0.58,-0.09);
+  \end{tikzpicture}\\[-1pt]
+  {\tiny Census — farmer-reported fields}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+% ── SLIDE 3a ─ Validation: the definitional gap ─────────────
+\begin{frame}[shrink=5]{Data Validation: AAFC and Census Measure Different Things}
+\begin{columns}[T]
+\begin{column}{0.60\textwidth}
+  \includegraphics[width=\linewidth,
+    height=0.96\textheight, keepaspectratio]{../figs/00g_ag_compare_bar.png}
+\end{column}
+\begin{column}{0.37\textwidth}
+  \footnotesize
+  National gap: AAFC \textbf{47.1\,Mha} vs.\
+  Census \textbf{43.3\,Mha} ($+$8.7\%).
+  Directional and consistent across all provinces.
+
+  \medskip
+  \textbf{AAFC} classifies each 30\,m pixel by
+  \textit{land cover} — what the pixel looks like
+  from satellite.
+
+  \medskip
+  \textbf{Census} records \textit{land use} —
+  only what farmers actively report: cropland,
+  summerfallow, and tame pasture. A narrower,
+  managed subset.
+
+  \medskip
+  This is a \textbf{definition gap},
+  not a data quality issue.
+\end{column}
+\end{columns}
+\end{frame}
+%%%% change the ration of the split 
+% ── SLIDE 3b ─ Validation: agreement ────────────────────────
+\begin{frame}[shrink=7]{Data Validation (cont.) — Do They Track the Same Provincial Pattern?}
+\begin{columns}[T]
+\begin{column}{0.60\textwidth}
+  \includegraphics[width=\linewidth,
+    height=0.96\textheight, keepaspectratio]{../figs/00g_ag_compare_scatter.png}
+\end{column}
+\begin{column}{0.36\textwidth}
+  \footnotesize
+  $r = 0.988$ across all 10 provinces.
+
+  \smallskip
+  \textbf{PEI} is the largest outlier:
+  AAFC $\approx$40\% vs.\ Census $\approx$30\% —
+  definition gap is largest in mixed-use landscapes.
+
+  \smallskip
+  A constant offset shifts the regression intercept
+  only — not the slope. Trend analysis is
+  unaffected.
+
+  \smallskip
+  \textbf{Conclusion:} Both sources rank provinces
+  identically. The gap reflects land cover vs.\
+  land use definitions — not measurement error.
+  AAFC is a valid source for trend analysis.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ── SLIDE 4 ─ Ag projections ─────────────────────────────────
+\begin{frame}[shrink=8]{Agricultural Trends: Not One National Story}
+  \centering
+  \includegraphics[width=\linewidth, height=0.55\textheight,
+    keepaspectratio]{../figs/ag_bayesian_forecast_aafc_province.png}
+
+  \vspace{0.025em}
+  {\footnotesize\color{darkslate!60}%
+    Bayesian linear mode per province, 2010--2050.\enspace
+    Shading = 94\,\% posterior interval.}
+
+  \vspace{0.15em}
+  {\color{darkslate!35}\hrule height 0.4pt}
+  \vspace{0.2em}
+
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}lr@{\hspace{0.75em}}lr@{\hspace{0.75em}}lr@{\hspace{0.5em}\vrule width0.4pt\hspace{0.5em}}lr@{\hspace{0.75em}}lr@{\hspace{0.75em}}lr@{}}
+    \textcolor{aggreen}{\textbf{SK}} & $+7\,149$ &
+    \textcolor{aggreen}{\textbf{AB}} & $+5\,813$ &
+    \textcolor{aggreen}{\textbf{NB}} & $+558$ &
+    \textcolor{alertorange}{\textbf{ON}} & $-6\,180$ &
+    \textcolor{alertorange}{\textbf{QC}} & $-3\,521$ &
+    \textcolor{alertorange}{\textbf{BC}} & $-182$ \\
+    \multicolumn{6}{c}{\small\textcolor{aggreen}{Expanding (ha\,yr$^{-1}$)}} &
+    \multicolumn{6}{c}{\small\textcolor{alertorange}{Losing (ha\,yr$^{-1}$)}}
+  \end{tabular}
+\end{frame}
+
+% ── SLIDE 5 ─ Urban projections ──────────────────────────────
+\begin{frame}[shrink=15]{Urban Growth: Everywhere, but at Whose Expense?}
+  \centering
+  \includegraphics[width=\linewidth, height=0.55\textheight,
+    keepaspectratio]{../figs/urban_bayesian_forecast_aafc_province.png}
+  \vspace{0.025em}
+  % {\footnotesize\color{darkslate!60}%
+  %   Bayesian linear mode per province, 2010--2050.\enspace
+  %   Shading = 94\,\% posterior interval.}
+  \vspace{0.15em}
+  {\color{darkslate!35}\hrule height 0.4pt}
+  \vspace{0.05em}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}lr@{\hspace{0.9em}}lr@{\hspace{0.9em}}lr@{\hspace{0.9em}}lr@{\hspace{0.9em}}lr@{\hspace{0.9em}}lr@{}}
+    \textbf{ON} & $+11\,393$ &
+    \textbf{AB} & $+8\,931$  &
+    \textbf{QC} & $+8\,105$  &
+    \textbf{SK} & $+5\,843$  &
+    \textbf{BC} & $+3\,653$  &
+    \textbf{MB} & $+3\,134$  \\
+    \multicolumn{12}{c}{\small ha\,yr$^{-1}$}
+  \end{tabular}
+  \vspace{0.15em}
+  {\color{darkslate!35}\hrule height 0.4pt}
+  \vspace{0.1em}
+  {\small\alert{Every} province is urbanizing.\quad
+  Ontario urbanizes at nearly \textbf{twice} the rate it loses farmland.
+  \textbf{Where does the new urban land come from?}}
+\end{frame}
+
+% ── SLIDE 6 ─ Forest plot ────────────────────────────────────
+\begin{frame}[shrink=18]{Where Agriculture Declines, Urban Growth Accelerates}
+\begin{columns}[T]
+\begin{column}{0.62\textwidth}
+  \includegraphics[width=\linewidth]{../figs/forest_plot_raw_slopes.png}
+\end{column}
+\begin{column}{0.32\textwidth}
+  \small
+  One row per province; two estimates side by side:
+
+  \smallskip
+  \textcolor{alertorange}{\textbf{Orange}} — ag (ha/yr)
+  \\
+  \textcolor{urbanblue}{\textbf{Blue}} — urban (ha/yr)
+
+  \smallskip
+  Bars = 94\,\% posterior interval.
+
+  \medskip
+  \textbf{Key patterns:}
+  \begin{itemize}\setlength\itemsep{2pt}
+    \item \textbf{ON \& QC}: ag left of zero, urban right —
+          structural divergence
+    \item \textbf{SK \& AB}: both right of zero —
+          expansion in both dimensions
+  \end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ── SLIDE 6b ─ National share ────────────────────────────────
+\begin{frame}[shrink=8]{Four Provinces Determine Canada's Agricultural Direction}
+  \centering
+  \includegraphics[width=0.72\textwidth, height=0.62\textheight,
+    keepaspectratio]{../figs/metrics_exploration/idea3_national_share.png}
+
+  \vspace{0.4em}
+  \footnotesize
+  SK\,+\,AB: \textbf{93.9\%} of all national agricultural expansion.\quad
+  ON\,+\,QC: \textbf{97.3\%} of all national contraction.\\[3pt]
+  National net $\approx +3\,900$\,ha\,yr$^{-1}$ —
+  Prairie expansion and Central contraction roughly cancel,
+  masking structurally opposite trajectories.
+\end{frame}
+
+% ── SLIDE 6c ─ Four clusters ─────────────────────────────────
+\begin{frame}[shrink=5]{Four Trajectories, Four Distinct Mechanisms}
+\begin{columns}[T]
+\begin{column}{0.45\textwidth}
+  \includegraphics[width=\linewidth, height=0.99\textheight,
+    keepaspectratio]{../figs/metrics_exploration/idea4_bivariate.png}
+\end{column}
+\begin{column}{0.52\textwidth}
+  \footnotesize
+  \textbf{\textcolor{aggreen}{Prairie Expansion} (SK, AB):}
+  largest absolute gains (+7\,149, +5\,813\,ha\,yr$^{-1}$)
+  but near-zero relative rates (+0.04--0.07\%\,yr$^{-1}$).
+  Compounding at scale on 20\,Mha and 13\,Mha bases.
+
+  \smallskip
+  \textbf{\textcolor{alertorange}{Central Contraction} (ON, QC):}
+  large negative absolute \emph{and} relative rates, from
+  tiny footprints (ON: 5.1\%, QC: 1.7\% of provincial area).
+  Losses draw down an irreplaceable, geologically
+  concentrated resource.
+
+  \smallskip
+  \textbf{High-Rate Small-Scale (NB, NL):}
+  highest relative rates (+0.24\%, +0.36\%\,yr$^{-1}$)
+  but negligible absolute flows — frontier development
+  from near-zero bases.
+
+  \smallskip
+  \textbf{Marginal (NS, PEI, MB, BC):}
+  near-zero in both metrics, but for structurally
+  distinct reasons: saturation in PEI (39.9\% coverage),
+  biophysical ceiling in BC (0.9\%), stasis in MB,
+  small unconstrained base in NS.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ── SLIDE 7 ─ Scatter ────────────────────────────────────────
+\begin{frame}[shrink=5]{Urban Growth Is Not Simply Converting Farmland}
+\begin{columns}[T]
+\begin{column}{0.60\textwidth}
+  \includegraphics[width=\linewidth]{../figs/scatter_urban_vs_ag_raw.png}
+\end{column}
+\begin{column}{0.37\textwidth}
+
+
+  % \smallskip
+  % \textbf{Two trajectories emerge:}
+
+  \smallskip
+  \textcolor{red!70!black}{\textbf{Urban growth, ag decline}}
+  (ON, QC):\\
+  urban $\uparrow$,\; ag $\downarrow$ — urbanization
+  co-occurs with agricultural contraction.
+
+  \smallskip
+  In ON \& QC, ag loss is $\sim$54\% of urban gain
+  in absolute terms — suggestive of partial direct
+  conversion, confirmed in Step\,6.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ── SLIDE Act3 ─ AAFC vs Census slopes ──────────────────────
+\begin{frame}[shrink=5]{When Two Datasets Diverge, the Gap Reveals the Mechanism}
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+  \includegraphics[width=\linewidth, height=0.80\textheight,
+    keepaspectratio]{../figs/02m_slope_compare_forest.png}
+\end{column}
+\begin{column}{0.43\textwidth}
+  \footnotesize
+  Each row: \textcolor{aggreen}{\textbf{AAFC slope}} vs.\
+  \textcolor{urbanblue}{\textbf{Census slope}} with
+  94\,\% posterior interval.
+
+  \medskip
+  \textbf{\textcolor{aggreen}{Group 1 — ON \& QC:
+  Perfect agreement.}}\\
+  Land is physically paved for urban development.
+  Both datasets capture the same permanent,
+  irreversible signal.
+
+  \smallskip
+  \textbf{\textcolor{alertorange}{Group 2 — Maritimes \& BC:
+  Divergence.}}\\
+  Census declines steeply; AAFC is flat.
+  Whole-farm exits from the Census (abandonment of
+  marginal land) — the land still looks agricultural
+  from satellite.
+
+  \smallskip
+  \textbf{Group 3 — Prairies (SK, MB and AB):
+  Census unreliable.}\\
+  2011 historic flooding caused Statistics Canada
+  to reclassify millions of ha as ``other land'' —
+  an artificial baseline depression that inflates
+  apparent growth. AAFC is immune.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ── SLIDE 8 ─ Typology table ─────────────────────────────────
+\begin{frame}{Province Typology at a Glance}
+\centering
+\footnotesize\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{lrrl}
+  \toprule
+  \textbf{Province} & \textbf{Ag (ha/yr)} &
+  \textbf{Urban (ha/yr)} & \textbf{Type} \\
+  \midrule
+  \rowcolor{sprawlred}
+  Ontario          & $-6\,180$ & $+11\,393$ &
+    \textcolor{red!70!black}{\textbf{Urban Sprawl}} \\
+  \rowcolor{sprawlred}
+  Quebec           & $-3\,521$ & $+8\,105$  &
+    \textcolor{red!70!black}{\textbf{Urban Sprawl}} \\
+  \rowcolor{sprawlred}
+  British Columbia & $-182$    & $+3\,653$  &
+    \textcolor{red!70!black}{\textbf{Urban Sprawl}} \\
+  \rowcolor{sprawlred}
+  Manitoba         & $-83$     & $+3\,134$  &
+    \textcolor{red!70!black}{\textbf{Urban Sprawl}} \\
+  \midrule
+  \rowcolor{expansiongreen}
+  Saskatchewan     & $+7\,149$ & $+5\,843$  &
+    \textcolor{aggreen}{\textbf{Total Expansion}} \\
+  \rowcolor{expansiongreen}
+  Alberta          & $+5\,813$ & $+8\,931$  &
+    \textcolor{aggreen}{\textbf{Total Expansion}} \\
+  \rowcolor{expansiongreen}
+  New Brunswick    & $+558$    & $+709$     &
+    \textcolor{aggreen}{\textbf{Total Expansion}} \\
+  \rowcolor{expansiongreen}
+  Nova Scotia      & $+137$    & $+658$     &
+    \textcolor{aggreen}{\textbf{Total Expansion}} \\
+  \rowcolor{expansiongreen}
+  P.E.I.           & $+100$    & $+204$     &
+    \textcolor{aggreen}{\textbf{Total Expansion}} \\
+  \rowcolor{expansiongreen}
+  Newfoundland     & $+39$     & $+1\,561$  &
+    \textcolor{aggreen}{\textbf{Total Expansion}} \\
+  \bottomrule
+\end{tabular}
+\vspace{0.4em}
+
+\small\textit{``Total Expansion'' provinces probably convert natural areas  to urban,
+not agricultural land.}
+\end{frame}
+
+% ── SLIDE 9 ─ Conclusions ────────────────────────────────────
+\begin{frame}[shrink=5]{Conclusions \& Implications}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+  \begin{exampleblock}{Validation}
+    \small AAFC overestimates Census by 8.7\% — a
+    systematic definition gap (land cover vs.\ land use),
+    not noise. Provincial rankings are preserved.
+    AAFC is a valid source for \textbf{trend analysis}.
+  \end{exampleblock}
+  \vspace{0.2em}
+  \begin{exampleblock}{Diverging Trends}
+    \small Four behavioural clusters — not one national story.
+    SK\,+\,AB: 93.9\% of expansion.
+    ON\,+\,QC: 97.3\% of contraction.
+    Ontario loses $-6\,180$\,ha\,yr$^{-1}$ from a
+    footprint of only 5.1\% of provincial area.
+  \end{exampleblock}
+\end{column}
+\begin{column}{0.48\textwidth}
+  \begin{alertblock}{Mechanism}
+    \small ON \& QC: AAFC and Census \textbf{agree} —
+    permanent conversion to urban. Maritimes \& BC:
+    \textbf{diverge} — farm abandonment on marginal
+    land, not urban conversion. Prairies: Census
+    distorted by 2011 flood artefact; AAFC is the
+    more reliable trend signal.
+  \end{alertblock}
+  \vspace{0.2em}
+  % \begin{alertblock}{Policy Implication}
+  %   \small Land-use policy must be provincial.
+  %   Ontario's irreversible loss of Class\,1--2 soils
+  %   warrants targeted monitoring and protection.
+  %   National averages obscure structurally opposite
+  %   trajectories.
+  % \end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ── SLIDE 10 ─ Questions ─────────────────────────────────────
+\begin{frame}[standout]
+  Thank you\\[0.5em]
+  \normalsize Questions welcome
+\end{frame}
+
+% ============================================================
+\end{document}
+% ============================================================

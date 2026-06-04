@@ -1,0 +1,20 @@
+\begin{table}[h]
+    \centering
+    \caption{Net Agricultural Land Change per Capita}
+    \begin{tabular}{lrrr}
+        \hline
+        \textbf{Province} & \textbf{Rate (ha yr$^{-1}$)} & \textbf{Avg. Population} & \textbf{$m^{2}$ person$^{-1}$ yr$^{-1}$} \\
+        \hline
+        SK & +7149.0 & 1,115,428 & +64.09 \\
+        AB & +5813.3 & 4,164,905 & +13.96 \\
+        NB & +558.2 & 761,355 & +7.33 \\
+        PEI & +99.8 & 148,619 & +6.72 \\
+        NS & +137.2 & 946,490 & +1.45 \\
+        NL & +39.4 & 515,133 & +0.77 \\
+        BC & -181.8 & 4,824,467 & -0.38 \\
+        MB & -83.5 & 1,310,259 & -0.64 \\
+        QC & -3520.7 & 8,333,097 & -4.23 \\
+        ON & -6180.3 & 13,836,218 & -4.47 \\
+        \hline
+    \end{tabular}
+\end{table}

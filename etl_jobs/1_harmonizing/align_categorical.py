@@ -27,7 +27,21 @@ categorical_files_map = {
     # NRCan Landcover
     "/Volumes/Expansion/AGR_data/data/raw/lulc_nrcan/landcover-2010-classification.tif": "nrcan_lulc_2010.tif",
     "/Volumes/Expansion/AGR_data/data/raw/lulc_nrcan/landcover-2015-classification.tif": "nrcan_lulc_2015.tif",
-    "/Volumes/Expansion/AGR_data/data/raw/lulc_nrcan/landcover-2020-classification.tif": "nrcan_lulc_2020.tif"
+    "/Volumes/Expansion/AGR_data/data/raw/lulc_nrcan/landcover-2020-classification.tif": "nrcan_lulc_2020.tif",
+
+    #Annual Crop Invetory from AAFC
+    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2013.tif": 'aafc_aci_2013.tif',
+    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2014.tif": 'aafc_aci_2014.tif',
+    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2015.tif": 'aafc_aci_2015.tif',
+    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2016.tif": 'aafc_aci_2016.tif',
+    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2017.tif": 'aafc_aci_2017.tif',
+    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2018.tif": 'aafc_aci_2018.tif',
+    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2019.tif": 'aafc_aci_2019.tif',
+    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2020.tif": 'aafc_aci_2020.tif',
+    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2021.tif": 'aafc_aci_2021.tif',
+    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2022.tif": 'aafc_aci_2022.tif',
+    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2023.tif": 'aafc_aci_2023.tif',
+    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2024.tif": 'aafc_aci_2024.tif',
 }
 
 if __name__ == "__main__":

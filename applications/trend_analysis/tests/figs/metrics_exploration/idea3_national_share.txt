@@ -1,0 +1,21 @@
+\begin{table}[h]
+    \centering
+    \caption{Share of National Agricultural Expansion and Contraction}
+    \begin{tabular}{llrr}
+        \hline
+        \textbf{Direction} & \textbf{Province} & \textbf{Rate (ha yr$^{-1}$)} & \textbf{National Share (\%)} \\
+        \hline
+        Expansion & SK & +7149.0 & 51.8\% \\
+        Expansion & AB & +5813.3 & 42.1\% \\
+        Expansion & NB & +558.2 & 4.0\% \\
+        Expansion & NS & +137.2 & 1.0\% \\
+        Expansion & PEI & +99.8 & 0.7\% \\
+        Expansion & NL & +39.4 & 0.3\% \\
+        \hline
+        Contraction & ON & -6180.3 & 62.0\% \\
+        Contraction & QC & -3520.7 & 35.3\% \\
+        Contraction & BC & -181.8 & 1.8\% \\
+        Contraction & MB & -83.5 & 0.8\% \\
+        \hline
+    \end{tabular}
+\end{table}
