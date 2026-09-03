@@ -8,6 +8,9 @@ def load_data(csv_path, source_name):
     if not os.path.exists(csv_path):
         return pd.DataFrame()
     df = pd.read_csv(csv_path)
+    # 0 = Cropland (agriculture, incl. forage/pasture). 1 = Grassland
+    # (unmanaged/native land cover, NOT agriculture) -- kept separate below,
+    # never summed as if they were one "total agriculture" figure.
     df = df[df['LULC_Class'].isin([0, 1])]
     agg = df.groupby(['Province', 'Year', 'LULC_Class'])['Area_Hectares'].sum().reset_index()
     agg['Source'] = source_name
@@ -184,48 +187,21 @@ def main():
     combined = combined[combined["Province"].isin(province_names.keys())].copy()
     combined["Province_Name"] = combined["Province"].map(province_names)
     
-    # 1. Cropland
+    # 1. Cropland (agriculture, incl. forage/pasture -- this IS the total
+    #    agriculture figure now, no class-1 addition needed or wanted)
     df_c0 = combined[combined['LULC_Class'] == 0].copy()
     mean_c0, std_c0 = get_pivots(df_c0)
-    
-    # 2. Managed Grassland
+
+    # 2. Grassland (unmanaged/native land cover, NOT agriculture). Census has
+    #    no equivalent for this class -- its column will read 0, correctly.
     df_c1 = combined[combined['LULC_Class'] == 1].copy()
     mean_c1, std_c1 = get_pivots(df_c1)
-    
-    # 3. Total Agriculture (Class 0 + Class 1)
-    df_tot = combined.groupby(['Province', 'Source', 'Year'])['Area_Mha'].sum().reset_index()
-    
-    # Add province names back for total
-    province_names = {
-        10: "Newfoundland and Lab.", 11: "Prince Edward Island",
-        12: "Nova Scotia", 13: "New Brunswick",
-        24: "Quebec", 35: "Ontario",
-        46: "Manitoba", 47: "Saskatchewan",
-        48: "Alberta", 59: "British Columbia",
-    }
-    df_tot["Province_Name"] = df_tot["Province"].map(province_names)
-    df_tot = df_tot.dropna(subset=['Province_Name'])
-
-    tot_stats = df_tot.groupby(["Province_Name", "Source"], as_index=False).agg(
-        mean_area=("Area_Mha", "mean"), std_area=("Area_Mha", "std")
-    )
-    tot_stats['std_area'] = tot_stats['std_area'].fillna(0)
-    mean_tot = tot_stats.pivot(index="Province_Name", columns="Source", values="mean_area").fillna(0)
-    std_tot = tot_stats.pivot(index="Province_Name", columns="Source", values="std_area").fillna(0)
-    
-    cols = ["AAFC", "ACI", "Census (Ground Truth)"]
-    for c in cols:
-        if c not in mean_tot.columns:
-            mean_tot[c] = 0; std_tot[c] = 0
-    mean_tot = mean_tot[cols]
-    std_tot = std_tot[cols]
 
     # Okabe-Ito EO colors
     colors = {"AAFC": "#D55E00", "ACI": "#E69F00"}
 
     plot_scatter(mean_c0, std_c0, "Agreement in Mean Cropland Area (2015-2021 Epoch)\n(Normalized by Province Total Land Area)", "class_0_cropland", figs_dir, colors)
-    plot_scatter(mean_c1, std_c1, "Agreement in Mean Managed Grassland Area (2015-2021 Epoch)\n(Normalized by Province Total Land Area)", "class_1_grassland", figs_dir, colors)
-    plot_scatter(mean_tot, std_tot, "Agreement in Total Agricultural Area (2015-2021 Epoch)\n(Normalized by Province Total Land Area)", "total_agriculture", figs_dir, colors)
+    plot_scatter(mean_c1, std_c1, "Agreement in Mean Grassland Area (2015-2021 Epoch)\n(Normalized by Province Total Land Area, no Census equivalent)", "class_1_grassland", figs_dir, colors)
 
 if __name__ == "__main__":
     main()

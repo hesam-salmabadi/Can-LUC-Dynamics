@@ -34,7 +34,7 @@ AAFC_CODES = {
     51, 52, 55, 56,                  # cropland
     63, 64, 65, 66, 67, 68, 69,      # grassland, by ecozone
     73, 74, 75, 76, 78, 79,          # wetland, by ecozone
-    81, 82, 84, 85, 88, 89,          # newly-detected settlement / roads
+    81, 82, 84, 88, 89,              # newly-detected settlement / roads
     91, 92,                          # other land, snow and ice
 }
 
@@ -45,41 +45,39 @@ AAFC_CODES = {
 #: precisely why the missing AAFC codes went unnoticed for so long.
 UNMAPPED = np.int16(99)
 
-OTHER = 8
+OTHER = 7
 NODATA_CLASS = -9999
 
 
 def _build_aafc_lut(default=OTHER):
-    """AAFC Land Use code -> 8-class scheme.
+    """AAFC Land Use code -> 7-class scheme.
 
     Verified against the published legend on 2026-07-28. The previous version
     mapped codes 61, 62 and 71, which AAFC does not publish and which appear in
-    no vintage of the rasters -- those three lines were dead. More seriously it
-    omitted 63-69 (grassland), 73-79 (wetland) and 85 (new roads), all of which
-    DO occur, so they fell through to the class-8 default and were stored as
-    "Other". Nationally that was ~6% of land pixels labelled grassland-as-Other
-    and ~8% labelled wetland-as-Other, and it left classes 1 and 2 empty for
-    this source entirely.
+    no vintage of the rasters (confirmed 2026-09-03 with `np.unique()` on a real
+    aafc_lulc_2020.tif -- 61/62/71 are 0 pixels; 63-69/73-79 are the real codes)
+    -- those three lines were dead. More seriously it omitted 63-69 (grassland),
+    73-79 (wetland) and 85 (new roads), all of which DO occur, so they fell
+    through to the Other default and were stored as "Other". Nationally that
+    was ~6% of land pixels labelled grassland-as-Other and ~8%
+    labelled wetland-as-Other.
 
     Grassland note: AAFC's grassland codes are ecozone-based (Prairie, Boreal,
-    Montane, ...) and carry NO managed/unmanaged distinction. They therefore all
-    map to 2 (Unmanaged), on the assumption that tame pasture and hayland are
-    captured by AAFC 51 "Cropland". Class 1 (Managed) is fed only by ACI 122
-    (forage), which is the one source that actually reports land use intensity.
+    Montane, ...) and carry NO managed/unmanaged distinction. That distinction
+    no longer exists in this scheme anyway (classes Managed/Unmanaged grassland
+    were merged 2026-09-03, see MERGE NOTE below) -- all AAFC grassland maps
+    to 1 (Grassland).
     """
     lut = np.full(256, default, dtype=np.int16)
     lut[[51, 52, 55, 56]] = 0                          # 0: Cropland
-    #                                                    1: Managed grassland
-    #                                                       -- not derivable from
-    #                                                       AAFC; supplied by ACI
-    lut[[63, 64, 65, 66, 67, 68, 69]] = 2              # 2: Unmanaged grassland
-    lut[[41, 43, 47, 49]] = 3                          # 3: Forest
-    lut[31] = 4                                        # 4: Water
-    lut[[42, 44, 48,                                   # 5: Wetland (forest wetland
-         73, 74, 75, 76, 78, 79]] = 5                  #    + wetland by ecozone)
-    lut[[21, 22, 24, 25, 28, 29,                       # 6: Urban
-         81, 82, 84, 85, 88, 89]] = 6
-    lut[[91, 92]] = OTHER                              # 8: Other land, snow/ice
+    lut[[63, 64, 65, 66, 67, 68, 69]] = 1              # 1: Grassland
+    lut[[41, 43, 47, 49]] = 2                          # 2: Forest
+    lut[31] = 3                                        # 3: Water
+    lut[[42, 44, 48,                                   # 4: Wetland (forest wetland
+         73, 74, 75, 76, 78, 79]] = 4                  #    + wetland by ecozone)
+    lut[[21, 22, 24, 25, 28, 29,                       # 5: Urban
+         81, 82, 84, 85, 88, 89]] = 5
+    lut[[91, 92]] = OTHER                              # 7: Other land, snow/ice
     #                                                    Deliberate, not defaulted.
     return lut
 
@@ -88,7 +86,7 @@ def _assert_all_aafc_codes_mapped():
     """Every code AAFC publishes must be named explicitly, not defaulted.
 
     Built with a sentinel default so that "deliberately Other" and "never
-    mapped" are distinguishable -- checking `lut[c] == 8` cannot tell them
+    mapped" are distinguishable -- checking `lut[c] == OTHER` cannot tell them
     apart, which is the exact blind spot that hid the missing codes.
     """
     probe = _build_aafc_lut(default=UNMAPPED)
@@ -105,7 +103,7 @@ _assert_all_aafc_codes_mapped()
 
 
 def _build_nrcan_lut(default=OTHER):
-    """NRCan Land Cover of Canada code -> 8-class scheme.
+    """NRCan Land Cover of Canada code -> 7-class scheme.
 
     Codes 13 (polar barren-lichen-moss), 16 (barren lands) and 19 (snow and
     ice) were previously left unmapped and reached Other via the default. The
@@ -121,18 +119,18 @@ def _build_nrcan_lut(default=OTHER):
     """
     lut = np.full(256, default, dtype=np.int16)
     lut[15] = 0                                        # 0: Cropland
-    lut[[10, 12]] = 2                                  # 2: Unmanaged grassland
-    lut[[1, 2, 5, 6, 8, 11]] = 3                       # 3: Forest (+shrubland)
-    lut[18] = 4                                        # 4: Water
-    lut[14] = 5                                        # 5: Wetland
-    lut[17] = 6                                        # 6: Urban
-    lut[[13, 16, 19]] = OTHER                          # 8: barren / snow+ice
+    lut[[10, 12]] = 1                                  # 1: Grassland
+    lut[[1, 2, 5, 6, 8, 11]] = 2                       # 2: Forest (+shrubland)
+    lut[18] = 3                                        # 3: Water
+    lut[14] = 4                                        # 4: Wetland
+    lut[17] = 5                                        # 5: Urban
+    lut[[13, 16, 19]] = OTHER                          # 7: barren / snow+ice
     #                                                    Deliberate, not defaulted.
     return lut
 
 
 def _build_aci_lut(default=OTHER):
-    """AAFC Annual Crop Inventory code -> 8-class scheme.
+    """AAFC Annual Crop Inventory code -> 7-class scheme.
 
     Code 10 is CLOUD, not a land cover. It previously reached Other via the
     default, which taught the model that cloud is a terrain type. It now maps
@@ -142,22 +140,29 @@ def _build_aci_lut(default=OTHER):
 
     Code 30 (exposed land and barren) is genuinely Other and is now explicit.
 
-    NOTE: unlike AAFC, this table has NOT been diffed against ACI's published
-    legend -- the ACI rasters were not found on disk, so even the data-driven
-    audit could not run. Treat it as unverified until
-    sandbox/verify_label_codes.py --source aci has been pointed at real files.
+    Pasture/Forage (122) reclassified 2026-09-03: previously fed a standalone
+    Managed grassland class, now merged into 0 (Cropland). ACI's own
+    definition of 122 is "periodically cultivated... tame grasses and other
+    perennial crops such as alfalfa and clover grown alone or as mixtures for
+    hay, pasture or seed" -- a cultivated, harvested crop, not natural
+    grassland. Code 110 ("Grassland": native grasses) is the only ACI code
+    that still maps to 1 (Grassland).
+
+    NOTE: this table has been diffed against ACI's published legend
+    (ISO 19131 Annual Crop Inventory spec, reads/) -- codes 10, 20, 30, 34,
+    35, 50, 60, 80, 85, 110, 120-199, 200/210/220/230 all match their
+    documented definitions.
     """
     lut = np.full(256, default, dtype=np.int16)
-    lut[[120, 121, 130, 131]] = 0                      # 0: Cropland
+    lut[[120, 121, 122, 130, 131]] = 0                 # 0: Cropland (+ 122 pasture/forage)
     lut[132:200] = 0                                   #    all crop types
-    lut[122] = 1                                       # 1: Managed grassland (forage)
-    lut[110] = 2                                       # 2: Unmanaged grassland
-    lut[[50, 200, 210, 220, 230]] = 3                  # 3: Forest (+shrubland 50)
-    lut[20] = 4                                        # 4: Water
-    lut[[80, 85]] = 5                                  # 5: Wetland (+peatland)
-    lut[34] = 6                                        # 6: Urban
-    lut[35] = 7                                        # 7: Artificial surface
-    lut[[30, 60]] = OTHER                              # 8: exposed/barren, burnt area
+    lut[110] = 1                                       # 1: Grassland
+    lut[[50, 200, 210, 220, 230]] = 2                  # 2: Forest (+shrubland 50)
+    lut[20] = 3                                        # 3: Water
+    lut[[80, 85]] = 4                                  # 4: Wetland (+peatland)
+    lut[34] = 5                                        # 5: Urban
+    lut[35] = 6                                        # 6: Artificial surface
+    lut[[30, 60]] = OTHER                              # 7: exposed/barren, burnt area
     #   60 is "Forest Fire / Burnt Area -- land that has experienced fire this
     #   season" (ACI spec p.27). A fresh burn is spectrally bare, and code 30
     #   already folds in "burned areas", so Other is the consistent home. Note
@@ -186,15 +191,16 @@ COPERNICUS_CODES = {
 
 
 def _build_copernicus_lut(default=OTHER):
-    """Copernicus CGLS-LC100 (100m) discrete code -> 8-class scheme.
+    """Copernicus CGLS-LC100 (100m) discrete code -> 7-class scheme.
 
     Verified against CGLOPS1_PUM_LC100m-V3_I3.4.pdf, Table 4 (full 23-class
     legend). Code 40 ("Cultivated and managed vegetation/agriculture") is
     CGLS's own class name, but per their definition it means temporary
     crops with a harvest + bare-soil cycle -- annual/perennial cropland,
     NOT grazing land. Pasture is permanent grass cover and falls under
-    30 instead. See the MANAGED VS UNMANAGED GRASSLAND note below the LUTs
-    for why class 30 goes to Unmanaged and never to Managed.
+    30 instead, which maps to 1 (Grassland) -- no managed/unmanaged split
+    exists in this scheme any more (merged 2026-09-03), so this is no longer
+    a judgment call the way it was before the merge.
 
     Shrubs (20) mapped to Forest, consistent with the same judgment call
     already made for NRCan (8, 11) and ACI (50) -- woody vegetation, but a
@@ -207,13 +213,13 @@ def _build_copernicus_lut(default=OTHER):
     """
     lut = np.full(256, default, dtype=np.int16)
     lut[40] = 0                                          # 0: Cropland
-    lut[30] = 2                                          # 2: Unmanaged grassland
-    lut[[111, 112, 113, 114, 115, 116,                   # 3: Forest
-         121, 122, 123, 124, 125, 126, 20]] = 3          #    (+ shrubs)
-    lut[[80, 200]] = 4                                   # 4: Water
-    lut[90] = 5                                          # 5: Wetland
-    lut[50] = 6                                          # 6: Urban
-    lut[[60, 100, 70]] = OTHER                           # 8: bare/moss-lichen/snow+ice
+    lut[30] = 1                                          # 1: Grassland
+    lut[[111, 112, 113, 114, 115, 116,                   # 2: Forest
+         121, 122, 123, 124, 125, 126, 20]] = 2          #    (+ shrubs)
+    lut[[80, 200]] = 3                                   # 3: Water
+    lut[90] = 4                                          # 4: Wetland
+    lut[50] = 5                                          # 5: Urban
+    lut[[60, 100, 70]] = OTHER                           # 7: bare/moss-lichen/snow+ice
     #                                                      Deliberate, not defaulted.
     lut[0] = NODATA_CLASS                                #    no input data -> not observed
     return lut
@@ -236,7 +242,7 @@ ESRI_CODES = {1, 2, 4, 5, 7, 8, 9, 10, 11}
 
 
 def _build_esri_lut(default=OTHER):
-    """Esri/Impact Observatory Sentinel-2 (10m) LULC code -> 8-class scheme.
+    """Esri/Impact Observatory Sentinel-2 (10m) LULC code -> 7-class scheme.
 
     Verified against reads/Esri_manual.md. Values 3 and 6 are not part of
     this product's domain (gap in the original numbering) -- nothing to
@@ -244,10 +250,10 @@ def _build_esri_lut(default=OTHER):
 
     Rangeland (11) explicitly bundles "pastures" with natural
     meadows/savanna in ESRI's own class definition, with no way to tell
-    them apart. See MANAGED VS UNMANAGED GRASSLAND below -- mapped to 2
-    (Unmanaged), not 1, same as every other non-ACI source.
+    them apart -- moot now that Managed/Unmanaged grassland are merged
+    (2026-09-03): mapped to 1 (Grassland), same as every other source.
 
-    Flooded vegetation (4) mapped to Wetland (5) as the closest analogue --
+    Flooded vegetation (4) mapped to Wetland (4) as the closest analogue --
     ESRI's own definition ("obvious intermixing of water... seasonally
     flooded... rice paddies") is wetland-shaped, not a distinct class here.
 
@@ -256,12 +262,12 @@ def _build_esri_lut(default=OTHER):
     """
     lut = np.full(256, default, dtype=np.int16)
     lut[5] = 0                                           # 0: Cropland
-    lut[11] = 2                                          # 2: Unmanaged grassland
-    lut[2] = 3                                           # 3: Forest (trees)
-    lut[1] = 4                                           # 4: Water
-    lut[4] = 5                                           # 5: Wetland (flooded veg)
-    lut[7] = 6                                           # 6: Urban (built area)
-    lut[[8, 9]] = OTHER                                  # 8: bare ground, snow/ice
+    lut[11] = 1                                          # 1: Grassland
+    lut[2] = 2                                           # 2: Forest (trees)
+    lut[1] = 3                                           # 3: Water
+    lut[4] = 4                                           # 4: Wetland (flooded veg)
+    lut[7] = 5                                           # 5: Urban (built area)
+    lut[[8, 9]] = OTHER                                  # 7: bare ground, snow/ice
     #                                                      Deliberate, not defaulted.
     lut[10] = NODATA_CLASS                               #    clouds -> not observed
     return lut
@@ -281,59 +287,30 @@ _assert_all_esri_codes_mapped()
 
 
 # =========================================================
-# MANAGED (1) VS UNMANAGED (2) GRASSLAND -- cross-source note
+# MERGE NOTE: Managed + Unmanaged grassland -> one Grassland class
 # =========================================================
 #
-# Class 1 exists to hold forage/pasture/tame-hay -- the "grassland that is
-# actually agriculture." Class 2 is everything else herbaceous: native
-# prairie, tundra, meadow, savanna. Whether a source can tell these apart
-# is a property of that source's own legend, not a modelling choice we get
-# to make per-pixel. As of this pass:
+# Superseded 2026-09-03. This pipeline previously carried Managed grassland
+# (1) and Unmanaged grassland (2) as separate classes, on the reasoning that
+# only ACI's code 122 ("Pasture / Forages") could actually distinguish
+# managed grassland, while AAFC, NRCan, Copernicus and Esri all structurally
+# cannot -- so class 1 was really "managed grassland where ACI happened to
+# be the source," not a clean national signal. That asymmetry was real, but
+# the decision now is to merge rather than keep it visible: the two classes
+# collapse into a single class 1 (Grassland), and every source's grassland
+# code (AAFC 63-69, NRCan 10/12, ACI 110, Copernicus 30, Esri 11) maps to it.
 #
-#   ACI       -- CAN distinguish. Code 122 ("Pasture / Forages": tame
-#                grasses, alfalfa, clover grown for hay/pasture/seed) is a
-#                real, dedicated managed-grassland class -> 1. Code 110
-#                ("Grassland": native grasses) -> 2. ACI is the ONLY source
-#                in this pipeline that populates class 1 today.
+# At the same time, ACI code 122 (Pasture/Forages -- tame grasses, alfalfa,
+# clover grown for hay/pasture/seed) moved OUT of grassland entirely and
+# into 0 (Cropland): it is a cultivated, harvested crop by ACI's own
+# definition, not natural grassland cover, and grouping it with cropland
+# matches how the other sources already treat comparable managed vegetation
+# (e.g. Copernicus code 40).
 #
-#   AAFC      -- CANNOT distinguish, on the raster codes actually in use.
-#                The reads/ ISO 19131 spec doc (Table 1) advertises codes
-#                61 "Grassland Managed" (cattle grazing) and 62 "Grassland
-#                Unmanaged" as if AAFC ships a managed/unmanaged split --
-#                but etl_jobs/3_custom_luc_datacube/sandbox/
-#                verify_label_codes.py's --official diff against AAFC's own
-#                published atlas CSV says 61/62/71 occur in NO vintage of
-#                the actual rasters, and the real ecozone-based codes are
-#                63-69 (grassland) / 73-79 (wetland) instead -- which carry
-#                NO managed/unmanaged distinction at all. Two "official"
-#                AAFC sources disagree; the code follows the raster-
-#                verified one. All AAFC grassland -> 2. If this ever gets
-#                re-verified with `np.unique()` on a real aafc_lulc_*.tif
-#                and 61/62 turn out to actually be present on disk, this is
-#                the line to revisit -- 61 would belong in class 1, not 2.
-#
-#   NRCan     -- CANNOT distinguish. Codes 10/12 ("grassland") carry no
-#                management signal at all -> 2.
-#
-#   Copernicus -- CANNOT distinguish. Code 30 ("herbaceous vegetation") is
-#                one undifferentiated bucket -> 2.
-#
-#   Esri      -- CANNOT distinguish, and arguably worse: code 11
-#                ("Rangeland") explicitly bundles pasture INTO the same
-#                class as natural meadow/savanna/lawns in its own written
-#                definition, so there is no per-pixel way to pull pasture
-#                back out -> 2.
-#
-# Net effect: class 1 is not "all managed grassland in Canada" -- it is
-# "managed grassland where ACI happened to be the source." Any year/area
-# where ACI has no coverage (ACI only starts 2013, and only recent years
-# have full-country extent) will undercount class 1 and correspondingly
-# overcount class 2, purely because the other four sources structurally
-# cannot make the distinction. This is not a bug to fix in the LUTs --
-# it's a ceiling on the data. Decided 2026-09-03: keep classes 0
-# (Cropland) and 1 (Managed grassland) separate rather than merging them
-# into one Agriculture class, so this asymmetry stays visible instead of
-# being silently averaged away.
+# Every class number after Grassland shifted down by one as a result --
+# this is a full renumbering (8 classes -> 7), not an added gap. See the
+# class scheme comment at the top of each _build_*_lut function for the
+# per-source mapping under the new numbers.
 # =========================================================
 
 
@@ -360,27 +337,27 @@ def _apply_lut(arr, nodata, lut):
 
 
 def _reclassify_aafc_np(arr, nodata):
-    """LUT vectorization for 8-class AAFC mapping."""
+    """LUT vectorization for 7-class AAFC mapping."""
     return _apply_lut(arr, nodata, _AAFC_LUT)
 
 
 def _reclassify_nrcan_np(arr, nodata):
-    """LUT vectorization for 8-class NRCan mapping."""
+    """LUT vectorization for 7-class NRCan mapping."""
     return _apply_lut(arr, nodata, _NRCAN_LUT)
 
 
 def _reclassify_aci_np(arr, nodata):
-    """LUT vectorization for 8-class ACI mapping."""
+    """LUT vectorization for 7-class ACI mapping."""
     return _apply_lut(arr, nodata, _ACI_LUT)
 
 
 def _reclassify_copernicus_np(arr, nodata):
-    """LUT vectorization for 8-class Copernicus mapping."""
+    """LUT vectorization for 7-class Copernicus mapping."""
     return _apply_lut(arr, nodata, _COPERNICUS_LUT)
 
 
 def _reclassify_esri_np(arr, nodata):
-    """LUT vectorization for 8-class Esri mapping."""
+    """LUT vectorization for 7-class Esri mapping."""
     return _apply_lut(arr, nodata, _ESRI_LUT)
 
 

@@ -40,11 +40,16 @@ def process_census_data(input_folder, output_csv, resolution):
         # Build the standardized columns to perfectly match `extract_area_stats.py`
         df_census['LULC_Product'] = product_name
         
-        # Map specific census files to the equivalent Satellite LULC Code
+        # Map specific census files to the equivalent Satellite LULC Code.
+        # census_agr_tame (Tame/Seeded Pasture) maps to 0, not 1: the satellite
+        # side folded ACI 122 (Pasture/Forages) into Cropland on 2026-09-03, so
+        # Cropland (0) is now the only class that means "agriculture" on either
+        # side. Satellite class 1 (Grassland) is unmanaged/native land cover
+        # with no Census agriculture equivalent -- do not map anything to it.
         file_to_class = {
             "census_agr_cropland": 0,
             "census_agr_summerfallow": 0,
-            "census_agr_tame": 1,
+            "census_agr_tame": 0,
             "census_agr_other": pd.NA  # Leaves it blank for unclassified
         }
         

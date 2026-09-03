@@ -2,12 +2,14 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import os
-from matplotlib.patches import Patch
 
 def load_data(csv_path, source_name):
     if not os.path.exists(csv_path):
         return pd.DataFrame()
     df = pd.read_csv(csv_path)
+    # 0 = Cropland (agriculture, incl. forage/pasture). 1 = Grassland
+    # (unmanaged/native land cover, NOT agriculture) -- kept separate below,
+    # never summed as if they were one "total agriculture" figure.
     df = df[df['LULC_Class'].isin([0, 1])]
     agg = df.groupby(['Province', 'Year', 'LULC_Class'])['Area_Hectares'].sum().reset_index()
     agg['Source'] = source_name
@@ -130,102 +132,6 @@ def plot_standard_bar(mean_p, std_p, can_mean_p, can_std_p, title, filename_suff
     plt.close()
     print(f"Saved {filename_suffix} to: {fig_path}")
 
-def plot_stacked_bar(mean_c0, std_c0, mean_c1, std_c1, can_mean_c0, can_std_c0, can_mean_c1, can_std_c1, plot_colors, figs_dir):
-    fig, (ax_can, ax_prov) = plt.subplots(
-        2, 1, 
-        figsize=(16, 14), 
-        gridspec_kw={'height_ratios': [1.5, 8], 'hspace': 0.25}
-    )
-
-    def draw_stacked_bar(ax, m_c0, s_c0, m_c1, s_c1, is_top=False):
-        m_c0.plot(
-            kind="barh", ax=ax, xerr=s_c0, color=plot_colors, width=0.8,
-            edgecolor="black", linewidth=1.0, error_kw=dict(ecolor='black', lw=1.5, capsize=4, capthick=1.5),
-            legend=False
-        )
-        
-        bar_containers = [c for c in ax.containers if type(c).__name__ == "BarContainer"]
-        for i, source in enumerate(m_c0.columns):
-            container = bar_containers[i] 
-            y_positions, valid_widths, valid_lefts, valid_xerrs = [], [], [], []
-            for j, rect in enumerate(container):
-                if rect is not None:
-                    y_positions.append(rect.get_y() + rect.get_height()/2.0)
-                    valid_widths.append(m_c1[source].iloc[j])
-                    valid_lefts.append(m_c0[source].iloc[j])
-                    valid_xerrs.append(s_c1[source].iloc[j])
-            if y_positions:
-                ax.barh(
-                    y=y_positions, width=valid_widths, left=valid_lefts, 
-                    height=container[0].get_height(), color="#e0e0e0", 
-                    edgecolor="black", linewidth=1.0, xerr=valid_xerrs,
-                    error_kw=dict(ecolor='black', lw=1.5, capsize=4, capthick=1.5)
-                )
-
-        max_prov_extent = (m_c0 + s_c0 + m_c1 + s_c1).values.max()
-        x_offset = max_prov_extent * 0.02
-        for idx, prov in enumerate(m_c0.index):
-            cen_c0 = m_c0.loc[prov, "Census (Ground Truth)"]
-            cen_c1 = m_c1.loc[prov, "Census (Ground Truth)"]
-            diff_texts = []
-            for source in ["AAFC", "ACI"]:
-                val_c0, val_c1 = m_c0.loc[prov, source], m_c1.loc[prov, source]
-                tot_cen = cen_c0 + cen_c1
-                tot_val = val_c0 + val_c1
-                
-                if tot_cen > 0:
-                    diff_tot = tot_val - tot_cen
-                    pct_tot = (diff_tot / tot_cen) * 100
-                    sign_tot = "+" if diff_tot > 0 else ""
-                    diff_texts.append(f"{source} Δ Total: {sign_tot}{abs(diff_tot):.2f} Mha ({sign_tot}{pct_tot:.1f}%)")
-
-            local_max = 0
-            for source in m_c0.columns:
-                ext = m_c0.loc[prov, source] + s_c0.loc[prov, source] + m_c1.loc[prov, source] + s_c1.loc[prov, source]
-                if ext > local_max: local_max = ext
-                
-            if diff_texts:
-                ax.text(
-                    local_max + x_offset, idx, "\n".join(diff_texts), 
-                    va="center", fontsize=10 if not is_top else 11, 
-                    color="#34495e", fontstyle="italic", fontweight="bold" if is_top else "medium"
-                )
-        xmin, xmax = ax.get_xlim()
-        ax.set_xlim(xmin, xmax + (max_prov_extent * 0.6))
-
-    draw_stacked_bar(ax_can, can_mean_c0, can_std_c0, can_mean_c1, can_std_c1, is_top=True)
-    draw_stacked_bar(ax_prov, mean_c0, std_c0, mean_c1, std_c1, is_top=False)
-
-    ax_can.set_title("Total Agricultural Area: Cropland (Base) + Managed Grassland (Stacked)", fontsize=16, fontweight="bold", pad=20)
-    ax_can.set_ylabel("")
-    ax_can.set_xlabel("Canada Total Area (Million hectares)", fontsize=12)
-    ax_can.spines['top'].set_visible(False)
-    ax_can.spines['right'].set_visible(False)
-    ax_can.grid(True, axis="x", linestyle="--", alpha=0.6, color="#bdc3c7")
-    ax_can.set_yticklabels(ax_can.get_yticklabels(), fontweight="bold", fontsize=13)
-
-    ax_prov.set_xlabel("Provincial Area (Million hectares)", fontsize=14, labelpad=10)
-    ax_prov.set_ylabel("")
-    ax_prov.spines['top'].set_visible(False)
-    ax_prov.spines['right'].set_visible(False)
-    ax_prov.grid(True, axis="x", linestyle="--", alpha=0.6, color="#bdc3c7")
-    ax_prov.tick_params(axis='both', which='major', labelsize=12)
-
-    legend_elements = [
-        Patch(facecolor=plot_colors[0], edgecolor='black', label='AAFC (Cropland Base)'),
-        Patch(facecolor=plot_colors[1], edgecolor='black', label='ACI (Cropland Base)'),
-        Patch(facecolor=plot_colors[2], edgecolor='black', label='Census (Cropland Base)'),
-        Patch(facecolor="#e0e0e0", edgecolor='black', label='Managed Grassland (Stacked)')
-    ]
-    ax_prov.legend(handles=legend_elements, loc="lower right", fontsize=12, frameon=False)
-
-    fig.align_ylabels([ax_can, ax_prov])
-    plt.tight_layout()
-    fig_path = os.path.join(figs_dir, "02_compare_classes_stacked_bar.png")
-    plt.savefig(fig_path, dpi=300, bbox_inches="tight")
-    plt.close()
-    print(f"Saved stacked publication-ready bar chart to: {fig_path}")
-
 def main():
     data_dir = "../01_area_extraction/outputs"
     figs_dir = "./figs"
@@ -268,8 +174,9 @@ def main():
     std_c0 = std_c0.reindex(all_provs).fillna(0)
     std_c1 = std_c1.reindex(all_provs).fillna(0)
     
-    total_census = mean_c0.get("Census (Ground Truth)", 0) + mean_c1.get("Census (Ground Truth)", 0)
-    sorted_provs = total_census.sort_values(ascending=True).index
+    # Sort provinces by Census cropland area alone (display ordering only --
+    # Census has no class-1 equivalent now that tame pasture maps to 0).
+    sorted_provs = mean_c0.get("Census (Ground Truth)", 0).sort_values(ascending=True).index
     
     mean_c0 = mean_c0.reindex(sorted_provs)
     mean_c1 = mean_c1.reindex(sorted_provs)
@@ -299,18 +206,13 @@ def main():
         plot_colors=plot_colors, figs_dir=figs_dir
     )
 
-    # Plot 2: Grassland Only
+    # Plot 2: Grassland Only. Census has no equivalent for this class (tame
+    # pasture now maps to Cropland, not Grassland) -- its bar will read 0,
+    # which is correct: there is no Census ground truth to compare against.
     plot_standard_bar(
-        mean_c1, std_c1, can_mean_c1, can_std_c1, 
-        title="Mean Managed Grassland Area (2015-2021 Epoch): Satellites vs Census",
+        mean_c1, std_c1, can_mean_c1, can_std_c1,
+        title="Mean Grassland Area (2015-2021 Epoch): Satellites (no Census equivalent)",
         filename_suffix="class_1_grassland",
-        plot_colors=plot_colors, figs_dir=figs_dir
-    )
-
-    # Plot 3: Stacked
-    plot_stacked_bar(
-        mean_c0, std_c0, mean_c1, std_c1, 
-        can_mean_c0, can_std_c0, can_mean_c1, can_std_c1, 
         plot_colors=plot_colors, figs_dir=figs_dir
     )
 

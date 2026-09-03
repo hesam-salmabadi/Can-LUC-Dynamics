@@ -7,8 +7,10 @@ def load_data(csv_path, source_name):
         return pd.DataFrame()
         
     df = pd.read_csv(csv_path)
-    # Sum both classes to get Total Agriculture Area (0 = Cropland, 1 = Managed Grassland)
-    df = df[df['LULC_Class'].isin([0, 1])]
+    # Total Agriculture Area = Cropland (0) alone. Class 1 (Grassland) is
+    # unmanaged/native land cover, not agriculture -- do not sum it in.
+    # (Pasture/Forage, ACI code 122, already lives inside class 0.)
+    df = df[df['LULC_Class'] == 0]
     agg = df.groupby(['Province', 'Year'])['Area_Hectares'].sum().reset_index()
     agg['Source'] = source_name
     agg['Area_Mha'] = agg['Area_Hectares'] / 1e6
@@ -99,7 +101,7 @@ def main():
     latex_lines = []
     latex_lines.append("\\begin{table}[h]")
     latex_lines.append("    \\centering")
-    latex_lines.append("    \\caption{Validation Error Metrics by Geographical Zone for Total Agricultural Area. Ground truth Census data represents the sum of Cropland, Summerfallow, and Tame/Seeded Pasture. Satellite Earth Observation data (AAFC and ACI) represents the sum of Class 0 (Cropland) and Class 1 (Managed Grassland/Forage Land). Error metrics are averaged across the 2015-2021 epoch.}")
+    latex_lines.append("    \\caption{Validation Error Metrics by Geographical Zone for Total Agricultural Area. Ground truth Census data represents the sum of Cropland, Summerfallow, and Tame/Seeded Pasture. Satellite Earth Observation data (AAFC and ACI) represents Class 0 (Cropland, which includes forage/pasture). Error metrics are averaged across the 2015-2021 epoch.}")
     
     cols = len(final_errors.columns)
     col_def = "l" + "c" * (cols - 1)

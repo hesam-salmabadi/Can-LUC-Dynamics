@@ -1,0 +1,1476 @@
+{
+  "schema_version": 1,
+  "generated": "2026-09-03",
+  "purpose": "Published accuracy metrics for the five LULC label sources, extracted verbatim from the manuals in reads/, for use as reliability priors in the Dawid-Skene label model in label_reliability.py. Every number here traces to a page in reads/; nothing is measured in this project -- that's what label_reliability.py's --points path is for.",
+  "class_scheme_8": {
+    "0": "Cropland",
+    "1": "Managed grassland",
+    "2": "Unmanaged grassland",
+    "3": "Forest",
+    "4": "Water",
+    "5": "Wetland",
+    "6": "Urban",
+    "7": "Artificial surface",
+    "8": "Other"
+  },
+  "how_computed": {
+    "copernicus_original_matrix": "Transcribed verbatim from CGLOPS1_VR_LC100m-V3.0_I1.10.pdf Table 13 (p.46), read as a page image because pdftotext mangled the column alignment. Cells are % of total validated area, rows = mapped class, cols = reference class.",
+    "copernicus_pa_ua_oa": "PA = diagonal / column sum. UA = diagonal / row sum. OA = trace / total. All derived here from the transcribed matrix, then checked against Copernicus's own published PA/UA/OA scalars -- they match, confirming the transcription.",
+    "copernicus_conditional": "P(source says j | truth i): column-normalize the joint matrix (divide each column by its column sum), then transpose so rows = truth. This is NOT published directly -- it is arithmetic on the transcribed matrix.",
+    "copernicus_8class_aggregation": "For each pair of our classes (i,j), sum every Copernicus-cell(row,col) where the Copernicus row-class maps to i AND the Copernicus col-class maps to j (map_to_8class below gives that mapping). PA/UA/OA recomputed on the aggregated matrix the same way. Classes 1 (Managed grassland) and 7 (Artificial surface) do not exist in Copernicus's legend -- absent by construction, not a gap.",
+    "aci_scalars": "Copied verbatim from the per-year Supplemental Information tables in the ISO 19131 ACI spec. No matrix exists -- AAFC publishes exactly two aggregate numbers per province per year (crop classes OA, non-agriculture OA), nothing finer.",
+    "aafc_nrcan_esri": "No accuracy published in the documents held in reads/. Left as stubs; see 'status' and 'candidate_sources' per entry."
+  },
+  "per_year_policy": {
+    "aci": "Genuinely per-year: OA moves 80.0% (2009) to 91.6% (2024) as sensors/resolution changed. Use the matching year's number, do not average across years.",
+    "copernicus": "Full matrix published for 2015 only. 2016-2019 got OA scalars with no new matrix (stable, 77.5-77.7% NA). Policy: reuse the 2015 matrix's error STRUCTURE (which class confuses with which) for label years 2015-2019 -- see matrix_year vs label_year below. Years outside 2015-2019 are unvalidated; do not extrapolate.",
+    "aafc_nrcan_esri": "No year-level data exists to have a per-year policy about."
+  },
+  "gap_filling_policy": {
+    "decision": "empirical_only",
+    "explanation": "Where a source's published accuracy does not cover one of our 8 classes (ACI's 'non-agriculture' scalar spans our classes 2,3,4,5,6,8 as one blended number; Copernicus structurally has no class 1 or 7), no literature number is projected onto those classes. build_priors.py emits a prior ONLY for classes a source's own document actually measured. Everything else is left for label_reliability.py to measure directly against the 40k in-situ points. Rationale: splitting one blended scalar across several classes would be inventing precision the source never claimed."
+  },
+  "caveats": [
+    "Published accuracies are in each SOURCE's own legend, not the 8-class scheme. Merging classes hides intra-group confusion, so source-legend accuracy is a LOWER BOUND on 8-class accuracy (Copernicus North America: 77.6% source-legend -> 84.3% after 8-class aggregation).",
+    "Reference samples are global/continental for Copernicus (includes USA + Mexico) and agricultural-extent for ACI; neither is a Canada-wide probability sample.",
+    "ACI crop-class and non-agriculture accuracies differ by ~20 points; the well-known '85% target' is crop classes only.",
+    "Method reference for consuming these: Olofsson et al. 2014 (reads/1-s2.0-S0034425714000704-main.pdf), for error-adjusted area estimation."
+  ],
+  "sources": {
+    "aci": {
+      "name": "AAFC Annual Crop Inventory",
+      "status": "published_per_year_per_province",
+      "provenance": {
+        "doc": "reads/ISO 19131_AAFC_Annual_Crop_Inventory_Data_Product_Specifications.pdf",
+        "section": "3.2.x Supplemental Information; 6.4 Temporal accuracy"
+      },
+      "target_accuracy_pct": 85.0,
+      "metric": "overall accuracy (%), per province, split by class group",
+      "class_groups_to_8class": {
+        "crop_classes": {
+          "maps_to": [
+            0
+          ],
+          "note": "ACI 120-199. Forage/pasture (122, our class 1) is inside this aggregate with no separate published number -- see gap_filling_policy; class 1 gets no ACI-derived prior."
+        },
+        "non_agriculture_land_cover": {
+          "maps_to": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            8
+          ],
+          "note": "ACI 20-110. One blended scalar across 6 of our classes -- see gap_filling_policy; none of these 6 classes get an ACI-derived prior either."
+        }
+      },
+      "by_year": {
+        "2009": {
+          "crop_classes": {
+            "Prairies": {
+              "overall_accuracy_pct": 80.0
+            }
+          },
+          "non_agriculture_land_cover": {},
+          "kappa": 0.73,
+          "notes": null
+        },
+        "2010": {
+          "crop_classes": {
+            "Prairies": {
+              "overall_accuracy_pct": 85.1
+            }
+          },
+          "non_agriculture_land_cover": {},
+          "kappa": 0.82,
+          "notes": null
+        },
+        "2011": {
+          "crop_classes": {
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 67.0
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 71.0
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 88.0
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 81.0
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 82.0
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 79.0
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 87.0
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 88.0
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": null,
+              "status": "Not evaluated"
+            }
+          },
+          "non_agriculture_land_cover": {},
+          "kappa": null,
+          "notes": null
+        },
+        "2012": {
+          "crop_classes": {
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 79.0
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 90.0
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 88.0
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 82.0
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 76.0
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 85.0
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 82.0
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 88.0
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 73.0
+            }
+          },
+          "non_agriculture_land_cover": {},
+          "kappa": null,
+          "notes": null
+        },
+        "2013": {
+          "crop_classes": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 98.8,
+              "note": "mainly pasture"
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 86.6
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 76.1
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 88.9
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 85.8
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 87.0
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 85.4
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 86.5
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 89.9
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 79.2
+            }
+          },
+          "non_agriculture_land_cover": {},
+          "kappa": null,
+          "notes": null
+        },
+        "2014": {
+          "crop_classes": {
+            "Newfoundland": {
+              "overall_accuracy_pct": null,
+              "status": "Not evaluated"
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 81.0
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 64.4
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 89.1
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 83.9
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 87.9
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 90.3
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 85.9
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 89.4
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 88.4
+            }
+          },
+          "non_agriculture_land_cover": {},
+          "kappa": null,
+          "notes": null
+        },
+        "2015": {
+          "crop_classes": {
+            "Newfoundland": {
+              "overall_accuracy_pct": null,
+              "status": "Not evaluated"
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 83.69
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 85.24
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 86.05
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 87.1
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 89.63
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 90.01
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 89.65
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 88.91
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": null,
+              "status": "Not evaluated"
+            }
+          },
+          "non_agriculture_land_cover": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 68.32
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 75.67
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 66.07
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 68.1
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 72.76
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 74.07
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 63.38
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 70.08
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 66.9
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 74.4
+            }
+          },
+          "kappa": null,
+          "notes": null
+        },
+        "2016": {
+          "crop_classes": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 94.51
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 82.44
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 90.59
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 89.66
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 91.17
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 88.98
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 92.44
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 92.26
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 90.84
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 86.27
+            }
+          },
+          "non_agriculture_land_cover": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 72.9
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 77.12
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 70.15
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 70.32
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 73.02
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 75.11
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 68.08
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 71.28
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 68.77
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 76.2
+            }
+          },
+          "kappa": null,
+          "notes": null
+        },
+        "2017": {
+          "crop_classes": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 91.83
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 87.28
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 89.49
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 81.78
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 89.07
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 84.7
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 93.1
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 91.28
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 91.48
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 92.79
+            }
+          },
+          "non_agriculture_land_cover": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 72.16
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 76.33
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 72.3
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 69.48
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 72.89
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 75.88
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 70.29
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 72.2
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 68.46
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 76.93
+            }
+          },
+          "kappa": null,
+          "notes": null
+        },
+        "2018": {
+          "crop_classes": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 93.84
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 81.92
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 92.5
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 88.83
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 92.28
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 91.99
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 94.61
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 91.65
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 91.95
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 93.09
+            }
+          },
+          "non_agriculture_land_cover": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 74.67
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 75.21
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 71.97
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 70.99
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 73.5
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 76.02
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 70.5
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 72.79
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 68.36
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 77.04
+            }
+          },
+          "kappa": null,
+          "notes": null
+        },
+        "2019": {
+          "crop_classes": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 91.0
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 89.78
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 89.1
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 91.9
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 91.8
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 87.27
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 94.27
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 91.63
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 91.29
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 89.35
+            }
+          },
+          "non_agriculture_land_cover": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 72.88
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 77.77
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 69.71
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 68.13
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 72.94
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 74.89
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 70.29
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 71.39
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 68.17
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 76.39
+            }
+          },
+          "kappa": null,
+          "notes": null
+        },
+        "2020": {
+          "crop_classes": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 95.08
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 85.85
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": null,
+              "status": "N/A"
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 95.74
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 91.2
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 88.26
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 93.58
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 93.87
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 91.09
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 85.11
+            }
+          },
+          "non_agriculture_land_cover": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 75.09
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 75.74
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 70.52
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 68.57
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 72.85
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 75.84
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 68.97
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 69.93
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 65.89
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 76.87
+            }
+          },
+          "kappa": null,
+          "notes": null
+        },
+        "2021": {
+          "crop_classes": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 91.59
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 85.9
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 87.94
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 87.49
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 92.74
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 87.53
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 92.38
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 92.27
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 90.1
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 86.42,
+              "note": "Fraser Valley only"
+            }
+          },
+          "non_agriculture_land_cover": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 73.99
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 75.23
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 71.97
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 70.44
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 72.81
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 75.66
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 67.51
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 71.28
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 66.6
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 77.05
+            }
+          },
+          "kappa": null,
+          "notes": null
+        },
+        "2022": {
+          "crop_classes": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 92.61
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 84.99
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 91.78
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 91.83
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 92.1
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 84.34
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 92.34
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 93.01
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 91.68
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 85.02
+            },
+            "Yukon": {
+              "overall_accuracy_pct": 91.02
+            }
+          },
+          "non_agriculture_land_cover": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 73.97
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 74.3
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 72.55
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 68.44
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 68.84
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 73.37
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 69.4
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 71.66
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 66.69
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 77.66
+            },
+            "Yukon": {
+              "overall_accuracy_pct": 79.99
+            }
+          },
+          "kappa": null,
+          "notes": null
+        },
+        "2023": {
+          "crop_classes": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 90.16
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 81.84
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 88.51
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 86.12
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 90.19
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 85.57
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 92.1
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 91.92
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 88.53
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 85.5
+            },
+            "Yukon": {
+              "overall_accuracy_pct": 93.96
+            }
+          },
+          "non_agriculture_land_cover": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 72.43
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 71.15
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 71.6
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 70.27
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 68.87
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 73.38
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 68.47
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 71.0
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 67.01
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 75.94
+            },
+            "Yukon": {
+              "overall_accuracy_pct": 79.8
+            }
+          },
+          "kappa": null,
+          "notes": null
+        },
+        "2024": {
+          "crop_classes": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 96.69
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 87.14
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 91.24
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 87.71
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 91.51
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 87.44
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 93.0
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 94.44
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 91.32
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 88.34
+            },
+            "Yukon": {
+              "overall_accuracy_pct": 98.83
+            }
+          },
+          "non_agriculture_land_cover": {
+            "Newfoundland": {
+              "overall_accuracy_pct": 77.71
+            },
+            "Prince Edward Island": {
+              "overall_accuracy_pct": 72.11
+            },
+            "Nova Scotia": {
+              "overall_accuracy_pct": 68.99
+            },
+            "New Brunswick": {
+              "overall_accuracy_pct": 68.44
+            },
+            "Quebec": {
+              "overall_accuracy_pct": 68.93
+            },
+            "Ontario": {
+              "overall_accuracy_pct": 72.26
+            },
+            "Manitoba": {
+              "overall_accuracy_pct": 69.7
+            },
+            "Saskatchewan": {
+              "overall_accuracy_pct": 71.53
+            },
+            "Alberta": {
+              "overall_accuracy_pct": 64.82
+            },
+            "British Columbia": {
+              "overall_accuracy_pct": 77.1
+            },
+            "Yukon": {
+              "overall_accuracy_pct": 80.0
+            }
+          },
+          "kappa": null,
+          "notes": null
+        }
+      },
+      "notes": [
+        "2009-2010 Prairies only, 56 m; 2011+ national, 30 m.",
+        "Per-crop accuracies not published; spec says contact Leander.Campbell@agr.gc.ca."
+      ]
+    },
+    "copernicus": {
+      "name": "Copernicus Global Land Service CGLS-LC100 v3.0.1",
+      "status": "published_full_confusion_matrix_2015_scalars_2016_2019",
+      "provenance": {
+        "doc": "reads/CGLOPS1_VR_LC100m-V3.0_I1.10.pdf",
+        "tables": {
+          "global_matrix_2015": "Table 7 (p.42)",
+          "continent_oa_2015": "Table 8 (p.43)",
+          "north_america_matrix_2015": "Table 13 (p.46)",
+          "level2_continent_oa_2015": "Table 17",
+          "annual_oa_2016_2019": "Table 20"
+        }
+      },
+      "matrix_year": 2015,
+      "label_years_matrix_applies_to": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019
+      ],
+      "overall_accuracy_pct": {
+        "global": {
+          "2015": {
+            "level1": 80.6,
+            "ci95": 0.7,
+            "n": 21601
+          },
+          "2016": {
+            "level1": 80.4,
+            "level2": 75.2,
+            "n": 28321
+          },
+          "2017": {
+            "level1": 80.5,
+            "level2": 75.2,
+            "n": 28321
+          },
+          "2018": {
+            "level1": 80.4,
+            "level2": 75.1,
+            "n": 28321
+          },
+          "2019": {
+            "level1": 80.3,
+            "level2": 75.1,
+            "n": 28321
+          }
+        },
+        "north_america": {
+          "2015": {
+            "level1": 77.6,
+            "ci95": 1.7,
+            "level2": 72.7,
+            "level2_ci95": 1.8,
+            "n": 2846
+          },
+          "2016": {
+            "level1": 77.7,
+            "level2": 72.7,
+            "n": 3806
+          },
+          "2017": {
+            "level1": 77.6,
+            "level2": 72.6,
+            "n": 3806
+          },
+          "2018": {
+            "level1": 77.5,
+            "level2": 72.4,
+            "n": 3806
+          },
+          "2019": {
+            "level1": 77.5,
+            "level2": 72.5,
+            "n": 3806
+          }
+        },
+        "other_continents_2015_level1": {
+          "Africa": 80.3,
+          "Asia": 83.5,
+          "Northern Eurasia": 80.9,
+          "Europe": 80.2,
+          "Oceania & Australia": 81.5,
+          "South America": 80.1
+        }
+      },
+      "per_class_source_legend": {
+        "class_order": [
+          "Forest",
+          "Shrubs",
+          "Herbaceous vegetation",
+          "Croplands",
+          "Urban",
+          "Bare/sparse vegetation",
+          "Snow/ice",
+          "Permanent Water",
+          "Herbaceous Wetland",
+          "Lichen/moss"
+        ],
+        "map_to_8class": {
+          "Forest": 3,
+          "Shrubs": 3,
+          "Herbaceous vegetation": 2,
+          "Croplands": 0,
+          "Urban": 6,
+          "Bare/sparse vegetation": 8,
+          "Snow/ice": 8,
+          "Permanent Water": 4,
+          "Herbaceous Wetland": 5,
+          "Lichen/moss": 8
+        },
+        "north_america_2015": {
+          "users_accuracy_pct": [
+            90.3,
+            67.0,
+            51.1,
+            81.2,
+            79.7,
+            82.7,
+            95.3,
+            98.0,
+            55.6,
+            61.3
+          ],
+          "users_ci95": [
+            2.0,
+            5.8,
+            4.6,
+            4.8,
+            13.6,
+            7.9,
+            3.8,
+            2.8,
+            14.3,
+            7.8
+          ],
+          "producers_accuracy_pct": [
+            89.8,
+            54.2,
+            73.8,
+            85.5,
+            85.3,
+            35.1,
+            99.4,
+            94.8,
+            40.5,
+            54.0
+          ],
+          "producers_ci95": [
+            2.1,
+            5.5,
+            4.5,
+            4.4,
+            17.1,
+            6.7,
+            0.9,
+            4.2,
+            14.8,
+            7.2
+          ],
+          "map_area_share_pct": [
+            35.1,
+            10.1,
+            19.6,
+            8.9,
+            0.8,
+            2.1,
+            10.9,
+            4.2,
+            0.9,
+            7.4
+          ],
+          "ref_area_share_pct": [
+            35.3,
+            12.5,
+            13.5,
+            8.5,
+            0.7,
+            5.1,
+            10.4,
+            4.4,
+            1.3,
+            8.4
+          ],
+          "confusion_matrix_pct_area_rows_map_cols_reference": [
+            [
+              31.7,
+              1.9,
+              0.7,
+              0.3,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.3,
+              0.2
+            ],
+            [
+              1.8,
+              6.8,
+              1.0,
+              0.2,
+              0.1,
+              0.0,
+              0.0,
+              0.0,
+              0.2,
+              0.0
+            ],
+            [
+              1.1,
+              3.5,
+              10.0,
+              0.7,
+              0.0,
+              0.6,
+              0.0,
+              0.1,
+              0.5,
+              3.2
+            ],
+            [
+              0.6,
+              0.2,
+              0.9,
+              7.2,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.1,
+              0.0,
+              0.0,
+              0.0,
+              0.6,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.1,
+              0.0,
+              0.0,
+              0.0,
+              1.8,
+              0.0,
+              0.0,
+              0.0,
+              0.2
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.5,
+              10.4,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              4.1,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.1,
+              0.2,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.5,
+              0.1
+            ],
+            [
+              0.0,
+              0.0,
+              0.6,
+              0.0,
+              0.0,
+              2.1,
+              0.0,
+              0.1,
+              0.0,
+              4.5
+            ]
+          ],
+          "note": "Original 10-class matrix, Copernicus's own legend. Not yet aggregated."
+        }
+      },
+      "aggregated_to_8class": {
+        "north_america_2015": {
+          "derived": true,
+          "classes": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8
+          ],
+          "overall_accuracy_pct": 84.3,
+          "users_accuracy_pct": {
+            "Cropland": 80.9,
+            "Unmanaged grassland": 50.8,
+            "Forest": 93.4,
+            "Water": 100.0,
+            "Wetland": 55.6,
+            "Urban": 85.7,
+            "Other": 96.1
+          },
+          "producers_accuracy_pct": {
+            "Cropland": 85.7,
+            "Unmanaged grassland": 74.6,
+            "Forest": 88.1,
+            "Water": 95.3,
+            "Wetland": 33.3,
+            "Urban": 85.7,
+            "Other": 82.6
+          },
+          "confusion_matrix_pct_area_rows_map_cols_reference": [
+            [
+              7.2,
+              0.9,
+              0.8,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.7,
+              10.0,
+              4.6,
+              0.1,
+              0.5,
+              0.0,
+              3.8000000000000003
+            ],
+            [
+              0.5,
+              1.7,
+              42.199999999999996,
+              0.0,
+              0.5,
+              0.1,
+              0.2
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              4.1,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.2,
+              0.1,
+              0.0,
+              0.5,
+              0.0,
+              0.1
+            ],
+            [
+              0.0,
+              0.0,
+              0.1,
+              0.0,
+              0.0,
+              0.6,
+              0.0
+            ],
+            [
+              0.0,
+              0.6,
+              0.1,
+              0.1,
+              0.0,
+              0.0,
+              19.5
+            ]
+          ],
+          "p_source_given_truth_rows_truth": [
+            [
+              0.8571428571428571,
+              0.08333333333333333,
+              0.05952380952380952,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.06716417910447763,
+              0.746268656716418,
+              0.12686567164179105,
+              0.0,
+              0.014925373134328361,
+              0.0,
+              0.04477611940298508
+            ],
+            [
+              0.016701461377870565,
+              0.09603340292275574,
+              0.8810020876826722,
+              0.0,
+              0.0020876826722338207,
+              0.0020876826722338207,
+              0.0020876826722338207
+            ],
+            [
+              0.0,
+              0.02325581395348838,
+              0.0,
+              0.9534883720930234,
+              0.0,
+              0.0,
+              0.02325581395348838
+            ],
+            [
+              0.0,
+              0.3333333333333333,
+              0.3333333333333333,
+              0.0,
+              0.3333333333333333,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.14285714285714288,
+              0.0,
+              0.0,
+              0.8571428571428572,
+              0.0
+            ],
+            [
+              0.0,
+              0.1610169491525424,
+              0.00847457627118644,
+              0.0,
+              0.00423728813559322,
+              0.0,
+              0.8262711864406779
+            ]
+          ],
+          "classes_absent_by_construction": [
+            1,
+            7
+          ],
+          "note": "Derived here by summing per_class_source_legend cells into 8-class blocks. Classes 1 and 7 do not exist in Copernicus's legend -- no prior possible from this source for those two classes at all."
+        }
+      },
+      "notes": [
+        "Validation sample is global/continental; North America includes USA + Mexico.",
+        "Herbaceous wetland PA in North America is 40.5% -- weakest class overlapping our scheme. Bare/lichen-moss confusion is harmless here since both -> Other."
+      ]
+    },
+    "aafc_land_use": {
+      "name": "AAFC Land Use 2000-2020",
+      "status": "no_quantitative_accuracy_published",
+      "provenance": {
+        "doc": "reads/ISO_19131_AAFC_Land_Use_Data_Product_Specification.pdf",
+        "section": "6.3 Positional accuracy / 6.5 Thematic accuracy"
+      },
+      "published_statements": {
+        "positional_accuracy": "Not defined at this time.",
+        "logical_consistency": "Not defined at this time.",
+        "thematic_accuracy": "Disclaimer only -- 'provided as-is', no warranty, no figures.",
+        "change_warning": "Calculating the difference between maps is not an adequate way to quantify land use change unless accompanied by an accuracy assessment of the change pixels."
+      },
+      "notes": [
+        "Meta-analysis of ~25 input datasets INCLUDING ACI 2010-2020 -- its errors are not independent of ACI's. Matters for Dawid-Skene's independence assumption if both are used as fusion inputs.",
+        "No prior derivable from literature. Measure empirically via label_reliability.py."
+      ]
+    },
+    "nrcan_land_cover": {
+      "name": "NRCan / NALCMS Land Cover of Canada 30 m (2010, 2015, 2020)",
+      "status": "not_in_reads_needs_external_source",
+      "provenance": {
+        "doc": "reads/ClassIndex_v2.pdf",
+        "content": "legend only, no accuracy section"
+      },
+      "candidate_sources": [
+        "NALCMS 30 m accuracy assessment / CEC North American Land Change Monitoring System reports (not in reads/)",
+        "Latifovic et al., Canada Centre for Remote Sensing land cover papers"
+      ],
+      "notes": [
+        "No prior derivable from literature currently on hand. Measure empirically via label_reliability.py, or fetch the NALCMS validation report."
+      ]
+    },
+    "esri": {
+      "name": "Esri / Impact Observatory Sentinel-2 10 m LULC v003",
+      "status": "not_in_reads_needs_external_source",
+      "provenance": {
+        "doc": "reads/Esri_manual.md",
+        "content": "class definitions + method; no accuracy figures"
+      },
+      "candidate_sources": [
+        "Karra, Kontgis et al., IGARSS 2021 (cited in the manual)",
+        "Impact Observatory / Esri published validation reports for v003",
+        "Venter et al. 2022 independent comparison of 10 m global LULC products"
+      ],
+      "notes": [
+        "Manual states 2017 is built from fewer images and is less accurate than 2018-2025 -- a qualitative per-year flag even without numbers.",
+        "No prior derivable from literature currently on hand. Measure empirically via label_reliability.py, or fetch the Karra et al. validation numbers."
+      ]
+    }
+  }
+}

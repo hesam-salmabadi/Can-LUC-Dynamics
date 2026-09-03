@@ -60,7 +60,7 @@ def process_variable(ds, var_name, valid_pruids, resolution):
         # 5. Decode the bincount array back into readable Pandas rows
         records = []
         for prov in valid_pruids:
-            for lulc_class in range(9): # Our classes are 0 through 8
+            for lulc_class in range(8): # Our classes are 0 through 7
                 code = (prov * 100) + lulc_class
                 pixel_count = counts[code]
                 if pixel_count > 0:
