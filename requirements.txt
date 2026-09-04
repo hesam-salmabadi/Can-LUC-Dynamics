@@ -1,0 +1,19 @@
+# Core ETL / datacube stack (etl_jobs/1_harmonizing, 2_zarr_compilation)
+numpy
+xarray
+dask
+rioxarray
+rasterio
+numcodecs
+zarr
+pyproj
+
+# HLS multi-sensor feature cube (etl_jobs/3_custom_luc_datacube)
+earthaccess
+pystac-client
+geopandas
+shapely
+requests          # granule downloads via the authenticated earthaccess session
+
+# Test-only
+pytest

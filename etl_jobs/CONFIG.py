@@ -1,7 +1,7 @@
 from pyproj import CRS
 
-ZARR_PATH = "/Volumes/Expansion/AGR_data/data/proc/canada_lulc_100m_v4.zarr"
-ZARR_PATH_30M = "/Volumes/Expansion/AGR_data/data/proc/canada_lulc_30m_v5.zarr"
+ZARR_PATH = "/Volumes/Expansion/AGR_data/data/proc/canada_lulc_100m_v6.zarr"
+ZARR_PATH_30M = "/Volumes/Expansion/AGR_data/data/proc/canada_lulc_30m_v6.zarr"
 
 BASE_DIR = "/Volumes/Expansion/AGR_data/data/proc/inputs/categorical"
 BASE_DIR_30M = "/Volumes/Expansion/AGR_data/data/proc/inputs/categorical_30m"

@@ -475,10 +475,24 @@ if __name__ == "__main__":
     }
 
     aci_files = {
-        year: f"{base_dir}/aafc_aci_{year}.tif" for year in range(2013, 2025)
+        year: f"{base_dir}/aafc_aci_{year}.tif" for year in range(2011, 2026)
     }
 
-    all_times = sorted(list(set(list(aafc_files.keys()) + list(nrcan_files.keys()) + list(aci_files.keys()))))
+    copernicus_files = {
+        year: f"{base_dir}/copernicus_lulc_{year}.tif" for year in range(2015, 2020)
+    }
+
+    esri_files = {
+        year: f"{base_dir}/esri_lulc_{year}.tif" for year in range(2017, 2026)
+    }
+
+    all_times = sorted(list(set(
+        list(aafc_files.keys()) +
+        list(nrcan_files.keys()) +
+        list(aci_files.keys()) +
+        list(copernicus_files.keys()) +
+        list(esri_files.keys())
+    )))
     print(f"Building datacube for years: {all_times}")
 
     # Grab a template to ensure perfectly locked coordinates and shapes for empty years
@@ -490,7 +504,7 @@ if __name__ == "__main__":
 
     def get_layer(year, files_dict, reclass_func, var_name):
         """Fetches the real data or generates a purely lazy empty layer."""
-        if year in files_dict:
+        if year in files_dict and os.path.exists(files_dict[year]):
             da = rioxarray.open_rasterio(
                 files_dict[year], 
                 chunks={'x': 2048, 'y': 2048}
@@ -521,7 +535,13 @@ if __name__ == "__main__":
         "_FillValue": -9999,
         "chunks": (1, 2048, 2048) 
     }
-    master_encoding = {"lulc": var_encoding, "lulc_nrcan": var_encoding, "lulc_aci": var_encoding}
+    master_encoding = {
+        "lulc": var_encoding,
+        "lulc_nrcan": var_encoding,
+        "lulc_aci": var_encoding,
+        "lulc_copernicus": var_encoding,
+        "lulc_esri": var_encoding
+    }
 
     # Iterate year by year and append to the Zarr store
     for i, year in enumerate(all_times):
@@ -530,15 +550,19 @@ if __name__ == "__main__":
         da_aafc = get_layer(year, aafc_files, reclassify_aafc, "lulc")
         da_nrcan = get_layer(year, nrcan_files, reclassify_nrcan, "lulc_nrcan")
         da_aci = get_layer(year, aci_files, reclassify_aci, "lulc_aci")
+        da_copernicus = get_layer(year, copernicus_files, reclassify_copernicus, "lulc_copernicus")
+        da_esri = get_layer(year, esri_files, reclassify_esri, "lulc_esri")
         
         ds_year = xr.Dataset({
             "lulc": da_aafc,
             "lulc_nrcan": da_nrcan,
-            "lulc_aci": da_aci
+            "lulc_aci": da_aci,
+            "lulc_copernicus": da_copernicus,
+            "lulc_esri": da_esri
         })
         
         # Clean up metadata collisions
-        for var in ["lulc", "lulc_nrcan", "lulc_aci"]:
+        for var in ["lulc", "lulc_nrcan", "lulc_aci", "lulc_copernicus", "lulc_esri"]:
             if "_FillValue" in ds_year[var].attrs:
                 del ds_year[var].attrs["_FillValue"]
                 

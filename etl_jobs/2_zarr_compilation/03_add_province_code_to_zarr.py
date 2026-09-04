@@ -1,3 +1,13 @@
+import os
+import sys
+
+# Ensure PROJ data path points to the active conda/micromamba environment
+sys_prefix = sys.prefix
+proj_dir = os.path.join(sys_prefix, "share", "proj")
+if os.path.exists(proj_dir):
+    os.environ["PROJ_LIB"] = proj_dir
+    os.environ["PROJ_DATA"] = proj_dir
+
 import argparse
 import xarray as xr
 import numpy as np
@@ -6,10 +16,12 @@ from rasterio import features
 from affine import Affine
 import numcodecs
 
-import sys
-sys.path.append('..')
+etl_jobs_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if etl_jobs_dir not in sys.path:
+    sys.path.insert(0, etl_jobs_dir)
 
 from CONFIG import ZARR_PATH, ZARR_PATH_30M, TARGET_CRS
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Add province code to Zarr")

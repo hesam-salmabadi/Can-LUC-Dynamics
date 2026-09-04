@@ -18,30 +18,52 @@ MASTER_EXTENT = [
 # 3. Dictionary Mapping: { "Raw_Absolute_Path" : "Clean_Unified_Name.tif" }
 categorical_files_map = {
     # AAFC Land Use
-    "/Volumes/Expansion/AGR_data/data/raw/aafc_landuse/reporjected_merged/AAFC2000.tif": "aafc_lulc_2000.tif",
-    "/Volumes/Expansion/AGR_data/data/raw/aafc_landuse/reporjected_merged/AAFC2005.tif": "aafc_lulc_2005.tif",
-    "/Volumes/Expansion/AGR_data/data/raw/aafc_landuse/reporjected_merged/AAFC2010.tif": "aafc_lulc_2010.tif",
-    "/Volumes/Expansion/AGR_data/data/raw/aafc_landuse/reporjected_merged/AAFC2015.tif": "aafc_lulc_2015.tif",
-    "/Volumes/Expansion/AGR_data/data/raw/aafc_landuse/reporjected_merged/AAFC2020.tif": "aafc_lulc_2020.tif",
+    # "/Volumes/Expansion/AGR_data/data/raw/aafc_landuse/reporjected_merged/AAFC2000.tif": "aafc_lulc_2000.tif",
+    # "/Volumes/Expansion/AGR_data/data/raw/aafc_landuse/reporjected_merged/AAFC2005.tif": "aafc_lulc_2005.tif",
+    # "/Volumes/Expansion/AGR_data/data/raw/aafc_landuse/reporjected_merged/AAFC2010.tif": "aafc_lulc_2010.tif",
+    # "/Volumes/Expansion/AGR_data/data/raw/aafc_landuse/reporjected_merged/AAFC2015.tif": "aafc_lulc_2015.tif",
+    # "/Volumes/Expansion/AGR_data/data/raw/aafc_landuse/reporjected_merged/AAFC2020.tif": "aafc_lulc_2020.tif",
     
     # NRCan Landcover
-    "/Volumes/Expansion/AGR_data/data/raw/lulc_nrcan/landcover-2010-classification.tif": "nrcan_lulc_2010.tif",
-    "/Volumes/Expansion/AGR_data/data/raw/lulc_nrcan/landcover-2015-classification.tif": "nrcan_lulc_2015.tif",
-    "/Volumes/Expansion/AGR_data/data/raw/lulc_nrcan/landcover-2020-classification.tif": "nrcan_lulc_2020.tif",
+    # "/Volumes/Expansion/AGR_data/data/raw/lulc_nrcan/landcover-2010-classification.tif": "nrcan_lulc_2010.tif",
+    # "/Volumes/Expansion/AGR_data/data/raw/lulc_nrcan/landcover-2015-classification.tif": "nrcan_lulc_2015.tif",
+    # "/Volumes/Expansion/AGR_data/data/raw/lulc_nrcan/landcover-2020-classification.tif": "nrcan_lulc_2020.tif",
 
-    #Annual Crop Invetory from AAFC
-    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2013.tif": 'aafc_aci_2013.tif',
-    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2014.tif": 'aafc_aci_2014.tif',
-    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2015.tif": 'aafc_aci_2015.tif',
-    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2016.tif": 'aafc_aci_2016.tif',
-    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2017.tif": 'aafc_aci_2017.tif',
-    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2018.tif": 'aafc_aci_2018.tif',
-    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2019.tif": 'aafc_aci_2019.tif',
-    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2020.tif": 'aafc_aci_2020.tif',
-    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2021.tif": 'aafc_aci_2021.tif',
-    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2022.tif": 'aafc_aci_2022.tif',
-    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2023.tif": 'aafc_aci_2023.tif',
-    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2024.tif": 'aafc_aci_2024.tif',
+    #Annual Crop Invetory from AAFC ------ ACI  30m
+    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2011.tif": 'aafc_aci_2011.tif',
+    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2012.tif": 'aafc_aci_2012.tif',
+    # "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2013.tif": 'aafc_aci_2013.tif',
+    # "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2014.tif": 'aafc_aci_2014.tif',
+    # "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2015.tif": 'aafc_aci_2015.tif',
+    # "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2016.tif": 'aafc_aci_2016.tif',
+    # "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2017.tif": 'aafc_aci_2017.tif',
+    # "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2018.tif": 'aafc_aci_2018.tif',
+    # "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2019.tif": 'aafc_aci_2019.tif',
+    # "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2020.tif": 'aafc_aci_2020.tif',
+    # "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2021.tif": 'aafc_aci_2021.tif',
+    # "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2022.tif": 'aafc_aci_2022.tif',
+    # "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2023.tif": 'aafc_aci_2023.tif',
+    # "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2024.tif": 'aafc_aci_2024.tif',
+    "/Volumes/Expansion/AGR_data/data/raw/crop_inventory_ACI/Canada_merged/ACI2025.tif": 'aafc_aci_2025.tif',
+
+
+    # Copernicus Land Cover 100m
+    "/Volumes/Expansion/AGR_data/data/raw/copernicus_LC/res_100m/PROBAV_LC100_global_v3.0.1_2015-base_Discrete-Classification-map_EPSG-4326.tif": "copernicus_lulc_2015.tif",
+    "/Volumes/Expansion/AGR_data/data/raw/copernicus_LC/res_100m/PROBAV_LC100_global_v3.0.1_2016-conso_Discrete-Classification-map_EPSG-4326.tif": "copernicus_lulc_2016.tif",
+    "/Volumes/Expansion/AGR_data/data/raw/copernicus_LC/res_100m/PROBAV_LC100_global_v3.0.1_2017-conso_Discrete-Classification-map_EPSG-4326.tif": "copernicus_lulc_2017.tif",
+    "/Volumes/Expansion/AGR_data/data/raw/copernicus_LC/res_100m/PROBAV_LC100_global_v3.0.1_2018-conso_Discrete-Classification-map_EPSG-4326.tif": "copernicus_lulc_2018.tif",
+    "/Volumes/Expansion/AGR_data/data/raw/copernicus_LC/res_100m/PROBAV_LC100_global_v3.0.1_2019-nrt_Discrete-Classification-map_EPSG-4326.tif": "copernicus_lulc_2019.tif",
+
+    # ESRI 30m Land Cover (Canada Mask)
+    "/Volumes/Expansion/AGR_data/data/raw/esri_lulc/esri_canada_mask/esri_lulc_2017.tif": "esri_lulc_2017.tif",
+    "/Volumes/Expansion/AGR_data/data/raw/esri_lulc/esri_canada_mask/esri_lulc_2018.tif": "esri_lulc_2018.tif",
+    "/Volumes/Expansion/AGR_data/data/raw/esri_lulc/esri_canada_mask/esri_lulc_2019.tif": "esri_lulc_2019.tif",
+    "/Volumes/Expansion/AGR_data/data/raw/esri_lulc/esri_canada_mask/esri_lulc_2020.tif": "esri_lulc_2020.tif",
+    "/Volumes/Expansion/AGR_data/data/raw/esri_lulc/esri_canada_mask/esri_lulc_2021.tif": "esri_lulc_2021.tif",
+    "/Volumes/Expansion/AGR_data/data/raw/esri_lulc/esri_canada_mask/esri_lulc_2022.tif": "esri_lulc_2022.tif",
+    "/Volumes/Expansion/AGR_data/data/raw/esri_lulc/esri_canada_mask/esri_lulc_2023.tif": "esri_lulc_2023.tif",
+    "/Volumes/Expansion/AGR_data/data/raw/esri_lulc/esri_canada_mask/esri_lulc_2024.tif": "esri_lulc_2024.tif",
+    "/Volumes/Expansion/AGR_data/data/raw/esri_lulc/esri_canada_mask/esri_lulc_2025.tif": "esri_lulc_2025.tif",
 }
 
 if __name__ == "__main__":
