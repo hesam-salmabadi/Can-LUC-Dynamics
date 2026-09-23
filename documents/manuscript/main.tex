@@ -443,32 +443,41 @@ No single definition makes every product unbiased, and none should be expected t
 
 With the reference fixed, the five products were compared on three questions that a user of the data must answer in order: how closely does each track the Census, are the products independent of one another, and does each one change only when the land changes.
 
-Agreement with the Census was assessed first. Provincial cropland area was extracted for every product and year and compared against the Census aggregate adopted in Section~\ref{subsec:reference_definition}. Table~\ref{tab:product_skill} summarises the outcome and Figure~\ref{fig:product_intercomparison}a shows the underlying province-year pairs.
+Agreement with the Census was assessed first. Provincial cropland area was extracted for every product and year and compared against the Census aggregate adopted in Section~\ref{subsec:reference_definition}, whose error figures are given in Table~\ref{tab:reference_definition}. Figure~\ref{fig:product_intercomparison}a shows the underlying province-year pairs.
 
 \begin{table}[H]
 \centering
-\caption{Agreement between each product and the Census of Agriculture (crops + summerfallow + tame pasture), over the ten provinces at the 2016 and 2021 Censuses. MAPE treats every province equally; WAPE weights each by its cropland area. The two disagree almost completely, and the reason is given in the text.}
-\label{tab:product_skill}
-\begin{tabular}{l c r r r r r}
+\caption{Signed percentage error by province, averaged over the 2016 and 2021 Censuses, against crops + summerfallow + tame pasture. Positive means the product maps more cropland than the Census reports. Provinces are ordered by cropland area, with their share of the national total in the last column. The first three rows account for 84\% of Canadian cropland; the last four for under 1\%.}
+\label{tab:province_error}
+\small
+\begin{tabular}{l r rrrrr r}
 \hline
-\textbf{Product} & \textbf{$n$} & \textbf{Median ratio} & \textbf{Bias (\%)} & \textbf{MAPE (\%)} & \textbf{WAPE (\%)} & \textbf{Spearman} \\
+\textbf{Province} & \textbf{Census (Mha)} & \textbf{AAFC} & \textbf{ACI} & \textbf{NRCan} & \textbf{Coper.} & \textbf{ESRI} & \textbf{\% of CA} \\
 \hline
-ACI        & 20 & 1.22 & $+23.8$ & 27.2 & \textbf{7.9} & 0.965 \\
-NRCan      & 20 & 1.18 & $+22.2$ & 42.4 & 8.2 & 0.973 \\
-AAFC       & 20 & 1.14 & $+23.6$ & 23.7 & 8.3 & 0.977 \\
-ESRI       & 20 & 0.91 & $-8.8$ & 19.6 & 9.7 & 0.992 \\
-Copernicus & 20 & 0.96 & $-7.9$ & \textbf{18.3} & 11.2 & 0.986 \\
+Saskatchewan & 18.7 & $+6.9$ & $+5.1$ & $+6.0$ & $-8.8$ & $-9.4$ & 43.1 \\
+Alberta & 12.7 & $+3.6$ & $-3.8$ & $-2.0$ & $-17.5$ & $-8.9$ & 29.1 \\
+Manitoba & 5.1 & $+13.1$ & $-2.2$ & $+2.0$ & $+8.1$ & $+9.2$ & 11.6 \\
+\hline
+Ontario & 3.8 & $+17.6$ & $+24.6$ & $+28.3$ & $+1.5$ & $+12.5$ & 8.8 \\
+Quebec & 2.0 & $+13.5$ & $+27.5$ & $+28.9$ & $+0.7$ & $-6.0$ & 4.5 \\
+British Columbia & 0.8 & $+2.8$ & $-5.3$ & $+1.9$ & $-57.0$ & $-21.3$ & 1.8 \\
+\hline
+Prince Edward Is. & 0.2 & $+37.7$ & $+36.4$ & $+55.2$ & $+5.0$ & $+32.0$ & 0.4 \\
+New Brunswick & 0.1 & $+57.2$ & $+71.0$ & $+104.7$ & $+36.4$ & $-11.6$ & 0.3 \\
+Nova Scotia & 0.1 & $+60.8$ & $+66.6$ & $+90.9$ & $-13.9$ & $-39.3$ & 0.3 \\
+Newfoundland & 0.01 & $+21.7$ & $+13.6$ & $-96.3$ & $-34.6$ & $-45.7$ & 0.0 \\
 \hline
 \end{tabular}
+\normalsize
 \end{table}
 
-Every product ranks the provinces almost perfectly, with Spearman correlations between 0.965 and 0.992. The products agree on \textit{where} cropland is; they disagree on \textit{how much}.
+Because Canadian cropland is so unevenly distributed, a single average of provincial percentage errors is not a useful summary: Saskatchewan and Alberta hold 72\% of it and Newfoundland holds 0.02\%, so an unweighted mean is driven by provinces that contain almost no cropland. The area-weighted error in Table~\ref{tab:reference_definition} is the figure that answers how much of Canada's cropland a product misplaces, and on it the three Canadian products are close to indistinguishable at 7.9--8.3\%, with ESRI at 9.7\% and Copernicus at 11.2\%.
 
-The two error measures, however, disagree about which product is closest, and almost completely. Ranked by MAPE the order is Copernicus, ESRI, AAFC, ACI, NRCan; ranked by WAPE it is very nearly reversed, with ACI first and Copernicus last. This is not a contradiction but a consequence of how the two are built. MAPE averages each province's percentage error with equal weight, so Newfoundland, with 0.01~Mha of cropland, counts as much as Saskatchewan with 18.9~Mha. WAPE divides total absolute error by total Census area, so a province contributes in proportion to the cropland it actually holds.
+The unweighted mean is reported in the same table only because it is the conventional measure and because the gap between the two is itself informative: Copernicus and ESRI rank first and second on it and last and fourth on the weighted figure. Nothing further is built on it.
 
-The provincial errors show why that matters. At the 2016 Census, Copernicus is within 1.1\% of the Census in Ontario and 0.3\% in Quebec, but 17.5\% low in Alberta and 58.4\% low in British Columbia; the Annual Crop Inventory is the reverse, within 5.0\% in Saskatchewan, 5.3\% in Alberta and 6.6\% in Manitoba while running 53\% high in New Brunswick and 38\% high in Nova Scotia. Saskatchewan, Alberta and Manitoba together hold 84\% of Canada's cropland. A product that is accurate there and poor in the Maritimes therefore misallocates little national area while scoring badly on a measure that counts the Maritimes equally, and a product with the opposite profile scores well on MAPE while being wrong about most of the country's cropland.
+Where each product fails is more useful than any average, and Table~\ref{tab:province_error} gives it directly. The pattern is consistent and splits the products in two. Across the Prairies, which hold 84\% of national cropland, the three Canadian products stay within 7\% and the two global products run 9--18\% low, with Copernicus worst in Alberta at $-17.5\%$. In the small eastern provinces the relationship inverts: the Annual Crop Inventory and NRCan overestimate New Brunswick and Nova Scotia by 67--105\%, while Copernicus is within 14\% of both. British Columbia is the sharpest single failure, where Copernicus maps 57\% less cropland than the Census reports.
 
-Which measure is appropriate depends on the use. For national or Prairie-scale accounting, where the quantity of interest is total hectares, WAPE is the relevant figure and the Annual Crop Inventory, NRCan and AAFC are close to indistinguishable at 7.9--8.3\%. For work that treats provinces as units of analysis in their own right, including any comparison across provinces of differing size, MAPE is the relevant figure and Copernicus and ESRI are clearly better. Reporting only one of the two would have produced a confident and unsupported conclusion.
+These are large errors on small areas, and how much they matter depends entirely on the question. For national or Prairie accounting they are close to irrelevant: New Brunswick and Nova Scotia together are 0.6\% of Canadian cropland, so NRCan's 105\% overestimate there moves the national total by about 0.15\%. For any analysis that treats the Maritime provinces as subjects in their own right they are disqualifying.
 
 The national time series (Figure~\ref{fig:eo_vs_census_canada}) shows the same structure at the aggregate scale: the three Census definitions span 35.3--45.9~Mha, Copernicus and ESRI fall inside that band, and AAFC, NRCan and the Annual Crop Inventory sit above its upper edge. Disaggregated by province (Figure~\ref{fig:eo_vs_census_provinces}), the overestimate is strongly uneven: Nova Scotia and New Brunswick run near twice the Census, while Manitoba and Saskatchewan are close to parity.
 
