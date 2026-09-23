@@ -497,9 +497,7 @@ AAFC -- Copernicus & \textbf{68.7} & 74.7 \\
 \end{tabular}
 \vspace{3pt}
 \par\noindent\begin{minipage}{\textwidth}\footnotesize
-The upper block is the three Canadian products; the lower block is every pairing that crosses between the Canadian and the global products. All five are compared at 2020 except Copernicus, whose record ends in 2019 and which contributes that vintage. Pinning the year matters: scoring each pair at its own latest common year instead placed NRCan against Copernicus in 2015 and the Annual Crop Inventory against ESRI in 2025, so two products could appear less alike merely because their maps were a decade apart.
-
-The footprint is the set of pixels inside the ten provinces that all five products observe. Without it each pair sits on a different extent --- the Annual Crop Inventory, AAFC and NRCan carry nodata outside the agricultural extent while Copernicus and ESRI cover the northern territories as well --- and the values are not comparable between rows. The restriction costs almost nothing: of the cropland each product maps inside the ten provinces, at most 0.04~Mha falls outside the footprint, so the Annual Crop Inventory's agricultural mask already contains essentially all the cropland every product finds.
+The upper block is the three Canadian products; the lower block is every pairing that crosses between the Canadian and the global products. All five are compared at 2020 except Copernicus, whose record ends in 2019 and which contributes that vintage. The footprint is the pixels inside the ten provinces that all five products observe; it excludes at most 0.04~Mha of any product\textquotesingle s cropland.
 \end{minipage}
 \end{table}
 
