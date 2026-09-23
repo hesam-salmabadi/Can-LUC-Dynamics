@@ -109,9 +109,25 @@ def match_to_census(df, product, census_def):
     return pd.DataFrame(rows)
 
 
+#: Census years every product reaches. Restricting to these makes the products
+#: comparable on identical evidence: without it AAFC is scored on five Census
+#: years and Copernicus on two, and AAFC's extra years happen to be ones where
+#: it agrees better, which flatters it through sample composition rather than
+#: accuracy. Copernicus has no 2021 map -- its final vintage is 2019 -- so its
+#: 2021 column is a two-year extrapolation and is weaker evidence than the rest.
+COMMON_YEARS = {2016, 2021}
+
+
 def skill(m, product, census_def):
     d = m["EO_Mha"] - m["Census_Mha"]
     rel = d / m["Census_Mha"]
+    # Unweighted MAPE gives Newfoundland (0.01 Mha) the same vote as
+    # Saskatchewan (19 Mha), so a product can rank first on it while being
+    # wrong about most of Canada's cropland. WAPE -- total absolute error over
+    # total Census area -- weights each province by how much cropland it has,
+    # and answers "what share of the national cropland area is misallocated".
+    # The two metrics rank the products in nearly opposite orders; report both.
+    wape = d.abs().sum() / m["Census_Mha"].sum() * 100
     # Pearson on logs: with three orders of magnitude between NL and SK, a
     # linear r is ~0.999 for every product purely because Saskatchewan is big,
     # and discriminates nothing.
@@ -127,15 +143,22 @@ def skill(m, product, census_def):
         "MAE_Mha": d.abs().mean(),
         "RMSE_Mha": np.sqrt((d ** 2).mean()),
         "MAPE_pct": rel.abs().mean() * 100,
+        "WAPE_pct": wape,
         "r_log": lr,
         "Spearman": m["EO_Mha"].corr(m["Census_Mha"], method="spearman"),
     }
 
 
-def census_skill(df):
-    out = [skill(m, p, cd)
-           for cd in CENSUS_DEFS for p in EO_ORDER
-           if not (m := match_to_census(df, p, cd)).empty]
+def census_skill(df, years=COMMON_YEARS):
+    """Skill against each Census definition, on the common Census years."""
+    out = []
+    for cd in CENSUS_DEFS:
+        for p in EO_ORDER:
+            m = match_to_census(df, p, cd)
+            if years:
+                m = m[m["Census_Year"].isin(years)]
+            if not m.empty:
+                out.append(skill(m, p, cd))
     return pd.DataFrame(out)
 
 

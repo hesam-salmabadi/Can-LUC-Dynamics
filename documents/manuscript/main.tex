@@ -408,30 +408,32 @@ Each product was scored against each aggregate over all matched province-year pa
 
 \begin{table}[H]
 \centering
-\caption{Effect of the Census reference definition on measured agreement, evaluated over the ten provinces at every Census year each product covers. Each product is compared against the same three nested Census aggregates: land in crops alone; crops plus summerfallow; and crops plus summerfallow plus tame pasture. MAPE is the mean absolute percentage error over the province-year pairs listed in the last column; the ratio is the median of satellite area divided by Census area, where 1.00 denotes no systematic bias. Widening the reference lowers mean error across the five products, but reverses for Copernicus and ESRI.}
+\caption{Effect of the Census reference definition on measured agreement, over the ten provinces at the 2016 and 2021 Censuses. Each product is compared against three nested Census aggregates: land in crops alone; crops plus summerfallow; and crops plus summerfallow plus tame pasture. MAPE averages the percentage error of each province equally; WAPE divides total absolute error by total Census area, so each province counts in proportion to how much cropland it holds. Widening the reference lowers both, but the two metrics rank the products in nearly opposite orders.}
 \label{tab:reference_definition}
-\begin{tabular}{l ccc c ccc c r l}
+\begin{tabular}{l ccc c ccc}
 \hline
-& \multicolumn{3}{c}{\textbf{MAPE (\%)}} & & \multicolumn{3}{c}{\textbf{Median EO / Census}} & & & \\
+& \multicolumn{3}{c}{\textbf{MAPE (\%)} -- provinces equal} & & \multicolumn{3}{c}{\textbf{WAPE (\%)} -- weighted by area} \\
 \cline{2-4}\cline{6-8}
-\textbf{Product} & crop & +fal. & +tame & & crop & +fal. & +tame & & $n$ & \textbf{Census years used} \\
+\textbf{Product} & crop & +fallow & +tame & & crop & +fallow & +tame \\
 \hline
-AAFC        & 36.0 & 33.1 & \textbf{18.8} & & 1.31 & 1.26 & 1.13 & & 50 & 2001, 06, 11, 16, 21 \\
-ACI         & 43.2 & 41.6 & \textbf{28.7} & & 1.37 & 1.34 & 1.22 & & 30 & 2011, 16, 21 \\
-NRCan       & 54.4 & 53.0 & \textbf{40.3} & & 1.34 & 1.34 & 1.17 & & 30 & 2011, 16, 21 \\
-Copernicus  & \textbf{16.4} & 16.0 & 18.3 & & 1.05 & 1.04 & 0.96 & & 20 & 2016, 21 \\
-ESRI        & \textbf{17.6} & 16.9 & 19.6 & & 1.05 & 1.04 & 0.91 & & 20 & 2016, 21 \\
+AAFC        & 39.2 & 38.3 & 23.7 & & 24.5 & 22.2 & 8.3 \\
+ACI         & 38.8 & 37.9 & 27.2 & & 20.4 & 18.2 & \textbf{7.9} \\
+NRCan       & 55.9 & 55.0 & 42.4 & & 22.9 & 20.6 & 8.2 \\
+Copernicus  & 16.4 & 16.0 & \textbf{18.3} & & 6.3 & 4.7 & 11.2 \\
+ESRI        & 17.6 & 16.9 & 19.6 & & 9.4 & 7.4 & 9.7 \\
 \hline
-\textit{Mean} & 33.5 & 32.1 & \textit{\textbf{25.1}} & & \multicolumn{3}{c}{\textit{mean $|$ratio$-$1$|$: .224, .206, \textbf{.129}}} & & & \\
+\textit{Mean} & 33.6 & 32.8 & \textit{26.2} & & 16.7 & 14.6 & \textit{9.1} \\
 \hline
 \end{tabular}
 \vspace{3pt}
 \par\noindent\begin{minipage}{\textwidth}\footnotesize
-Each product is evaluated only at the Census years its own record reaches, so $n$ differs: $n$ is ten provinces times the number of Census years listed. AAFC spans all five, Copernicus and ESRI only two, so the products are comparable in bias but not in sample size. Where a Census year has no exact counterpart in a product, the nearest product year within two years is used: AAFC 2000/05/10/15/20 and NRCan 2010/15/20 against the following Census; Copernicus 2021 against its final 2019 vintage; ESRI 2016 against 2017, its first. ACI matches its Census years exactly, except in Newfoundland, where 2011 is matched to ACI 2013, the first year ACI covered that province.
+$n = 20$ for every product: ten provinces at two Censuses. Restricting to 2016 and 2021 is deliberate. Over all available Census years AAFC would be scored on five and Copernicus on two, and AAFC's additional years happen to be ones where it agrees better, which improves its apparent accuracy through sample composition rather than through performance. On equal evidence AAFC's MAPE against the widest definition rises from 18.8\% to 23.7\% and it falls from second to third.
+
+Where a Census year has no exact counterpart, the nearest product year within two years is used: AAFC 2015 and 2020, NRCan 2015 and 2020, ESRI 2017 and 2021. Copernicus is the weakest case and is flagged rather than hidden: its record ends in 2019, so its 2021 comparison uses the 2019 map and is a two-year extrapolation. Its figures should be read as provisional relative to the other four.
 \end{minipage}
 \end{table}
 
-Widening the reference improves agreement on average. Mean absolute percentage error falls from 33.5\% against crops alone to 25.1\% against the widest aggregate, and mean absolute bias falls from 23.8\% to 15.8\%. Measured as departure from unity, the mean absolute deviation of the area ratio nearly halves, from 0.224 to 0.129. On that basis crops plus summerfallow plus tame pasture is adopted as the reference definition throughout.
+Widening the reference improves agreement on both measures. Mean unweighted error falls from 33.6\% against crops alone to 26.2\% against the widest aggregate, and the area-weighted figure falls further, from 16.7\% to 9.1\%. On that basis crops plus summerfallow plus tame pasture is adopted as the reference definition throughout.
 
 The improvement is not uniform, and the pattern of exceptions is itself a result. AAFC, the Annual Crop Inventory and NRCan all improve substantially when tame pasture is added --- AAFC roughly halves its error --- while Copernicus and ESRI become slightly worse, moving from a 4--5\% overestimate against crops alone to a 4--9\% underestimate against the widest aggregate. The three products that improve are precisely the three that overestimate cropland under every definition. The most economical reading is that their \textit{Cropland} classes already include seeded forage: this is explicit for the Annual Crop Inventory, where code 122 is mapped to \textit{Cropland} by construction, and implicit for AAFC, whose IPCC-aligned cropland definition admits perennial forage. Copernicus and ESRI appear to map something closer to annual cropland proper, and adding pasture to the reference therefore moves the target away from what they measure.
 
@@ -445,22 +447,28 @@ Agreement with the Census was assessed first. Provincial cropland area was extra
 
 \begin{table}[H]
 \centering
-\caption{Agreement between each product and the Census of Agriculture (crops + summerfallow + tame pasture) across matched province-year pairs. Spearman correlation is computed on provincial areas.}
+\caption{Agreement between each product and the Census of Agriculture (crops + summerfallow + tame pasture), over the ten provinces at the 2016 and 2021 Censuses. MAPE treats every province equally; WAPE weights each by its cropland area. The two disagree almost completely, and the reason is given in the text.}
 \label{tab:product_skill}
 \begin{tabular}{l c r r r r r}
 \hline
-\textbf{Product} & \textbf{$n$} & \textbf{Median ratio} & \textbf{Bias (\%)} & \textbf{MAPE (\%)} & \textbf{MAE (Mha)} & \textbf{Spearman} \\
+\textbf{Product} & \textbf{$n$} & \textbf{Median ratio} & \textbf{Bias (\%)} & \textbf{MAPE (\%)} & \textbf{WAPE (\%)} & \textbf{Spearman} \\
 \hline
-Copernicus & 20 & 0.96 & $-7.9$ & 18.3 & 0.49 & 0.986 \\
-AAFC       & 50 & 1.13 & $+17.0$ & 18.8 & 0.31 & 0.975 \\
-ESRI       & 20 & 0.91 & $-8.8$ & 19.6 & 0.42 & 0.992 \\
-ACI        & 30 & 1.22 & $+26.0$ & 28.7 & 0.51 & 0.976 \\
-NRCan      & 30 & 1.17 & $+19.3$ & 40.3 & 0.37 & 0.974 \\
+ACI        & 20 & 1.22 & $+23.8$ & 27.2 & \textbf{7.9} & 0.965 \\
+NRCan      & 20 & 1.18 & $+22.2$ & 42.4 & 8.2 & 0.973 \\
+AAFC       & 20 & 1.14 & $+23.6$ & 23.7 & 8.3 & 0.977 \\
+ESRI       & 20 & 0.91 & $-8.8$ & 19.6 & 9.7 & 0.992 \\
+Copernicus & 20 & 0.96 & $-7.9$ & \textbf{18.3} & 11.2 & 0.986 \\
 \hline
 \end{tabular}
 \end{table}
 
-Every product ranks the provinces almost perfectly, with Spearman correlations between 0.974 and 0.992. The products agree on \textit{where} cropland is; they disagree on \textit{how much}. Errors are systematic rather than scattered --- the bias column accounts for most of the mean absolute error in every case --- which means they are correctable in principle, but must not be ignored.
+Every product ranks the provinces almost perfectly, with Spearman correlations between 0.965 and 0.992. The products agree on \textit{where} cropland is; they disagree on \textit{how much}.
+
+The two error measures, however, disagree about which product is closest, and almost completely. Ranked by MAPE the order is Copernicus, ESRI, AAFC, ACI, NRCan; ranked by WAPE it is very nearly reversed, with ACI first and Copernicus last. This is not a contradiction but a consequence of how the two are built. MAPE averages each province's percentage error with equal weight, so Newfoundland, with 0.01~Mha of cropland, counts as much as Saskatchewan with 18.9~Mha. WAPE divides total absolute error by total Census area, so a province contributes in proportion to the cropland it actually holds.
+
+The provincial errors show why that matters. At the 2016 Census, Copernicus is within 1.1\% of the Census in Ontario and 0.3\% in Quebec, but 17.5\% low in Alberta and 58.4\% low in British Columbia; the Annual Crop Inventory is the reverse, within 5.0\% in Saskatchewan, 5.3\% in Alberta and 6.6\% in Manitoba while running 53\% high in New Brunswick and 38\% high in Nova Scotia. Saskatchewan, Alberta and Manitoba together hold 84\% of Canada's cropland. A product that is accurate there and poor in the Maritimes therefore misallocates little national area while scoring badly on a measure that counts the Maritimes equally, and a product with the opposite profile scores well on MAPE while being wrong about most of the country's cropland.
+
+Which measure is appropriate depends on the use. For national or Prairie-scale accounting, where the quantity of interest is total hectares, WAPE is the relevant figure and the Annual Crop Inventory, NRCan and AAFC are close to indistinguishable at 7.9--8.3\%. For work that treats provinces as units of analysis in their own right, including any comparison across provinces of differing size, MAPE is the relevant figure and Copernicus and ESRI are clearly better. Reporting only one of the two would have produced a confident and unsupported conclusion.
 
 The national time series (Figure~\ref{fig:eo_vs_census_canada}) shows the same structure at the aggregate scale: the three Census definitions span 35.3--45.9~Mha, Copernicus and ESRI fall inside that band, and AAFC, NRCan and the Annual Crop Inventory sit above its upper edge. Disaggregated by province (Figure~\ref{fig:eo_vs_census_provinces}), the overestimate is strongly uneven: Nova Scotia and New Brunswick run near twice the Census, while Manitoba and Saskatchewan are close to parity.
 
@@ -484,7 +492,9 @@ For trend analysis the decisive property is not accuracy in any single year but 
 
 The Annual Crop Inventory is the most affected. Its national total runs from 51.2~Mha in 2011 to 43.2~Mha in 2017 and back to 48.1~Mha in 2025, an excursion of roughly 8~Mha. No physical process redistributes Canadian cropland on that scale within fourteen years, and the trajectory instead tracks documented changes in the product's own inputs: predominantly RADARSAT in 2011--2012, Landsat-8 alone in 2013, Sentinel-2 added from 2016 and RCM from 2021. Fitting a trend to this series without correction would report a large decline followed by a recovery, neither of which occurred. The Copernicus figure of 0.05\% should be read with equal caution in the opposite direction: a product that barely changes between years is not thereby precise, and its five-year record is too short to establish stability.
 
-Taken together, ESRI offers the most defensible basis for national cropland accounting over the satellite era --- small bias against the Census, correct provincial ordering, a genuine annual series from 2017, and independent corroboration from Copernicus. The Annual Crop Inventory remains indispensable for crop-type detail and is the only long annual record, but its area totals require correction and its interannual differences should not be interpreted as land-use change.
+Taken together, no product is best on every criterion, and the choice depends on what the data is for. For national area accounting the Annual Crop Inventory, AAFC and NRCan are equivalent on the weighted measure and better than the two global products, but the Annual Crop Inventory cannot be used for trends without correction and AAFC and NRCan have no annual series to test. For provincial comparison ESRI is the strongest single choice: the lowest unweighted error of the products with a real annual record, the highest rank correlation with the Census at 0.992, and independent agreement with Copernicus. Copernicus itself is limited by a record ending in 2019 and by the largest weighted error in the set.
+
+What the comparison establishes most firmly is negative. The Annual Crop Inventory's interannual differences cannot be read as land-use change; NRCan disagrees with every other product and with the Census under both measures; and AAFC and the Annual Crop Inventory are not independent evidence. Those conclusions hold under either error measure, which the ranking of the remaining products does not.
 
 \begin{figure}[H]
 \centering
