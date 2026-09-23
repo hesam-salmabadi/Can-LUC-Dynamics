@@ -1,0 +1,65 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+
+% Custom colors for status highlighting
+\definecolor{comp}{RGB}{0, 100, 0}      % Dark Green for Completed
+\definecolor{active}{RGB}{0, 51, 153}   % Blue for Active
+\definecolor{planned}{RGB}{128, 128, 128} % Gray for Planned
+
+\titleformat{\section}{\large\bfseries}{}{0em}{}
+
+\begin{document}
+
+\begin{center}
+    \textbf{\Large A Scalable Framework for Modeling Agricultural Land-Use Trajectories in Canada} \\
+    % \textit{From Regional Pilot Validation to Continental Implementation}
+\end{center}
+
+\vspace{1em}
+
+
+\section{Phase 1: National Data Preprocessing --- {\color{comp} COMPLETED}}
+\begin{itemize}[leftmargin=*, label=\textbullet]
+    \item \textbf{Multi-Source Features:} Processing and cleaning the complete suite of national driving factors at 100 m resolution:
+    \begin{itemize}[label=--]
+        \item \textbf{Topographic:} Elevation (Copernicus DEM), Landform (Geomorphons), Depth to Bedrock, and Distance to Water bodies.
+        \item \textbf{Edaphic:} Soil Organic Carbon (SOC), Clay/Sand content, Bulk Density (BD), Cation Exchange Capacity (CEC), and pH.
+        \item \textbf{Anthropogenic:} Population Density, Distance to Paved Roads, and Proximity to Major, Secondary, and Tertiary Residential Centers.
+    \end{itemize}
+    \item \textbf{Land Use/Land Cover (LULC) Harmonization:} Standardizing the national LULC dataset.
+    \item \textbf{National Grid Standardization:} Harmonizing disparate provincial layers into a unified master grid.
+    \item \textbf{Cloud-Optimized Storage:} Migrating the national data cube into \textbf{Zarr} format to enable high-performance, chunked access for Dask-parallelized processing.
+\end{itemize}
+
+\section{Phase 2: Regional Pilot \& Methodology Development --- {\color{comp} COMPLETED}}
+\textbf{Framework Prototyping:} Developed an end-to-end pipeline on a selected study area. This foundational work established the core modeling architecture:
+\begin{itemize}[leftmargin=*, label=\textbullet]
+    \item \textbf{Data \& Feature Engineering:} Optimized and engineered key topographic, edaphic, and anthropogenic driving factors for high-resolution predictive modeling.
+    \item \textbf{Temporal Demand Modeling (Trend Analysis):} Designed a statistical framework to evaluate historical trends and project multi-scenario land-use demands (agricultural and urban) through 2060.
+    \item \textbf{Spatial Suitability Mapping (Machine Learning):} Engineered a predictive ML model that mitigates spatial autocorrelation and captures complex, non-linear environmental relationships.
+\end{itemize}
+
+\section{Phase 3: National Upscaling \& Implementation --- {\color{active} IN PROGRESS}}
+\textbf{Provincial Expansion:} With the modeling framework fully developed in the pilot region, the current objective is to replicate this methodology across all remaining Canadian provinces.
+\begin{itemize}[leftmargin=*, label=\textbullet]
+    \item \textbf{Distributed Processing:} Executing the temporal trend extrapolation and ML suitability mapping on a province-by-province basis to account for regional policy and environmental variations.
+    % \item \textbf{Future Land Use Simulation Preparation:} Integrating these provincial projections to prepare for a cohesive, high-resolution (100 m) national land-cover change simulation.
+\end{itemize}
+
+\section{Phase 4: Future Land Use Simulation --- {\color{active} IN PROGRESS}}
+
+\begin{itemize}[leftmargin=*, label=\textbullet]
+    \item \textbf{Integrated Simulation:} Coupling provincial demand projections from the statistical framework with pixel-level suitability maps from the ML model to generate high-resolution national land-use change maps using the \textbf{Dyna-CLUE} model.
+    \item \textbf{Cross-Scale Validation:} Assessing output accuracy against recent historical land use records.
+\end{itemize}
+
+\section{Phase 5: Synthesis \& Dissemination --- {\color{active} IN PROGRESS}}
+\begin{itemize}[leftmargin=*, label=\textbullet]
+    \item \textbf{Manuscript Development:} Formalizing the national-scale findings into a peer-reviewed publication detailing the long-term implications of agricultural and urban shifts across Canada, with the proposed title: \textit{"A Scalable Framework for Modeling Agricultural Land-Use Trajectories in Canada"}.
+    % \item \textbf{Open Science:} Publishing the manuscript and depositing the Zarr data cube and code in an open-access repository for reproducibility.
+\end{itemize}
+
+\end{document}
