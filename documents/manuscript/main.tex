@@ -505,17 +505,19 @@ For trend analysis the decisive property is not accuracy in any single year but 
 
 \begin{table}[H]
 \centering
-\caption{Median absolute change in provincial cropland area between two observations of the same province separated by the stated interval. Every available step of that length is used, not one fixed period: AAFC contributes 2000--2005, 2005--2010, 2010--2015 and 2015--2020, while the Annual Crop Inventory contributes ten overlapping steps from 2011--2016 to 2020--2025. Cropland does not move quickly, so a large value indicates the product responding to its own sensor and method changes rather than to the land.}
+\caption{Change in provincial cropland area between two observations of the same province separated by the stated interval, as a median over every available step of that length. \textit{Size} is the median absolute change and measures how much the product moves; \textit{net} is the median signed change and measures where it ends up. A product whose size is large but whose net is near zero is oscillating rather than trending. Every available step is used, not one fixed period: AAFC contributes 2000--2005, 2005--2010, 2010--2015 and 2015--2020, the Annual Crop Inventory ten overlapping steps from 2011--2016 to 2020--2025. $n$ is the number of five-year steps.}
 \label{tab:stability}
 \begin{tabular}{l l r r r r}
 \hline
-\textbf{Product} & \textbf{Years} & \textbf{1-yr (\%)} & \textbf{$n$} & \textbf{5-yr (\%)} & \textbf{$n$} \\
+& & \multicolumn{2}{c}{\textbf{5-year step}} & \textbf{1-year} & \\
+\cline{3-4}
+\textbf{Product} & \textbf{Years} & \textbf{size (\%)} & \textbf{net (\%)} & \textbf{size (\%)} & \textbf{$n$} \\
 \hline
-AAFC & 2000--2020 & --- & 0 & \textbf{0.3} & 40 \\
-NRCan & 2010--2020 & --- & 0 & 0.6 & 20 \\
-ESRI & 2017--2025 & 2.9 & 80 & 3.2 & 40 \\
-ACI & 2011--2025 & 2.7 & 138 & \textbf{9.2} & 98 \\
-Copernicus & 2015--2019 & 0.0 & 40 & --- & 0 \\
+AAFC & 2000--2020 & \textbf{0.3} & $+0.1$ & --- & 40 \\
+NRCan & 2010--2020 & 0.6 & $+0.6$ & --- & 20 \\
+ESRI & 2017--2025 & 3.2 & $+1.6$ & 2.9 & 40 \\
+ACI & 2011--2025 & \textbf{9.2} & $+0.8$ & 2.7 & 98 \\
+Copernicus & 2015--2019 & --- & --- & 0.0 & 40 \\
 \hline
 \end{tabular}
 \vspace{3pt}
@@ -524,7 +526,7 @@ AAFC and NRCan have no consecutive annual pairs; Copernicus has no five-year pai
 \end{minipage}
 \end{table}
 
-Over five years AAFC and NRCan move least, at 0.3\% and 0.6\%, and the Annual Crop Inventory moves most at 9.2\% --- fifteen to thirty times more than either, over the same interval and the same provinces. ESRI sits between them at 3.2\%. The annual column adds little: over one year the Annual Crop Inventory and ESRI are indistinguishable at 2.7\% and 2.9\%, and the Annual Crop Inventory's instability only separates from the rest once the interval is long enough for its input changes to accumulate. Copernicus at 0.0\% is not precision but a product that barely updates between years, and its four-year record is too short for the five-year comparison.
+Over five years AAFC and NRCan move least, at 0.3\% and 0.6\%, and the Annual Crop Inventory moves most at 9.2\% --- fifteen to thirty times more, over the same interval and the same provinces. ESRI sits between them at 3.2\%. Comparing the size of the movement with its net direction separates two different behaviours. NRCan's 0.6\% is almost entirely net: every five-year step is a small increase, which is a slow drift and could be real. The Annual Crop Inventory's 9.2\% is almost entirely not: its net is $+0.8\%$, so it swings by around a tenth of provincial cropland each step and arrives back where it started. That is the signature of a product responding to its own inputs rather than to the land, and it is worse for trend analysis than a steady bias would be, since a bias can be subtracted and an oscillation cannot. ESRI is intermediate, with half its 3.2\% movement in a consistent upward direction. The annual column adds little: over one year the Annual Crop Inventory and ESRI are indistinguishable at 2.7\% and 2.9\%, and the Annual Crop Inventory's instability only separates once the interval is long enough for its input changes to accumulate. Copernicus at 0.0\% is not precision but a product that barely updates between years, and its four-year record admits no five-year comparison at all.
 
 \begin{figure}[H]
 \centering
@@ -797,29 +799,33 @@ Table~\ref{tab:stability} reports one median per product across all provinces. T
 
 \begin{table}[H]
 \centering
-\caption{Median absolute change in cropland area between two observations five years apart, by province, over every available five-year step rather than one fixed period. Provinces are ordered by cropland area. Copernicus is omitted: its record spans 2015--2019 and contains no five-year pair.}
+\caption{Change in cropland area between two observations five years apart, by province, over every available five-year step rather than one fixed period. \textit{Size} is the median absolute change, \textit{net} the median signed change; where the two are equal every step moved in the same direction. Provinces are ordered by cropland area. Copernicus is omitted: its record spans 2015--2019 and contains no five-year pair.}
 \label{tab:stability_province}
-\begin{tabular}{l r r r r}
+\begin{tabular}{l rr rr rr rr}
 \hline
-\textbf{Province} & \textbf{AAFC} & \textbf{NRCan} & \textbf{ESRI} & \textbf{ACI} \\
+& \multicolumn{2}{c}{\textbf{AAFC}} & \multicolumn{2}{c}{\textbf{NRCan}} & \multicolumn{2}{c}{\textbf{ESRI}} & \multicolumn{2}{c}{\textbf{ACI}} \\
+\cline{2-3}\cline{4-5}\cline{6-7}\cline{8-9}
+\textbf{Province} & size & net & size & net & size & net & size & net \\
 \hline
-Saskatchewan & 0.1 & 0.4 & 1.8 & 6.4 \\
-Alberta & 0.2 & 0.4 & 4.8 & 12.2 \\
-Manitoba & 0.0 & 0.5 & 2.6 & 8.7 \\
-Ontario & 0.7 & 0.6 & 0.8 & 4.0 \\
-Quebec & 0.6 & 1.1 & 0.9 & 5.5 \\
-British Columbia & 0.1 & 4.0 & 10.8 & 13.1 \\
-Prince Edward Island & 0.2 & 1.9 & 1.0 & 9.0 \\
-New Brunswick & 0.6 & 3.6 & 10.0 & 11.6 \\
-Nova Scotia & 0.2 & 4.0 & 10.9 & 17.4 \\
-Newfoundland and Labrador & 2.0 & \textbf{291.0} & 18.6 & 40.3 \\
+Saskatchewan & 0.1 & $+0.1$ & 0.4 & $+0.4$ & 1.8 & $+0.2$ & 6.4 & $-1.3$ \\
+Alberta & 0.2 & $0.0$ & 0.4 & $+0.4$ & 4.8 & $+4.8$ & 12.2 & $+1.0$ \\
+Manitoba & 0.0 & $0.0$ & 0.5 & $+0.5$ & 2.6 & $+1.1$ & 8.7 & $+6.0$ \\
+Ontario & 0.7 & $-0.7$ & 0.6 & $+0.6$ & 0.8 & $-0.6$ & 4.0 & $+1.6$ \\
+Quebec & 0.6 & $-0.6$ & 1.1 & $+1.1$ & 0.9 & $+0.9$ & 5.5 & $-1.9$ \\
+British Columbia & 0.1 & $-0.1$ & 4.0 & $+3.8$ & 10.8 & $+7.1$ & 13.1 & $-1.2$ \\
+Prince Edward Is. & 0.2 & $+0.2$ & 1.9 & $+1.9$ & 1.0 & $+0.3$ & 9.0 & $+2.9$ \\
+New Brunswick & 0.6 & $+0.6$ & 3.6 & $+3.6$ & 10.0 & $+5.7$ & 11.6 & $-6.7$ \\
+Nova Scotia & 0.2 & $+0.2$ & 4.0 & $+4.0$ & 10.9 & $+10.9$ & 17.4 & $+2.8$ \\
+Newfoundland & 2.0 & $+2.0$ & \textbf{291.0} & $+291.0$ & 18.6 & $+18.6$ & 40.3 & $+36.6$ \\
 \hline
-\textit{All provinces pooled} & \textit{0.3} & \textit{0.6} & \textit{3.2} & \textit{9.2} \\
+\textit{Pooled} & \textit{0.3} & \textit{$+0.1$} & \textit{0.6} & \textit{$+0.6$} & \textit{3.2} & \textit{$+1.6$} & \textit{9.2} & \textit{$+0.8$} \\
 \hline
 \end{tabular}
 \end{table}
 
 Three things are visible here that the pooled figure hides. AAFC is stable everywhere, not merely on average: it stays below 1\% in every province except Newfoundland. The Annual Crop Inventory is unstable everywhere, from 4.0\% in Ontario to 17.4\% in Nova Scotia, so its movement is a property of the product rather than of any one region. ESRI splits sharply by province, holding below 2\% in Saskatchewan, Ontario, Quebec and Prince Edward Island but exceeding 10\% in British Columbia, New Brunswick and Nova Scotia --- the same provinces where it disagrees most with the Census.
+
+The signed columns add a further distinction. For AAFC and NRCan size and net are nearly equal in every province, meaning each five-year step moves the same way --- these products drift slowly rather than fluctuate. For the Annual Crop Inventory the two diverge sharply and the net is often the opposite sign to its neighbours: Saskatchewan $-1.3\%$ against a size of 6.4\%, New Brunswick $-6.7\%$ against 11.6\%. Its movement does not accumulate into a direction, which is what distinguishes an unstable product from one recording change.
 
 NRCan's 291\% in Newfoundland is not a typographical error. The province holds 0.01~Mha of cropland and NRCan effectively gains or loses all of it between epochs, which is consistent with the $-96.3\%$ error against the Census in Table~\ref{tab:province_error}. It has no effect on any national figure and is reported because a product behaving this way in one province is a caution about using it in the others.
 
