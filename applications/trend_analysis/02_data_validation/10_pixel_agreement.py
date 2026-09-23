@@ -30,6 +30,17 @@ For each pair, on their latest common year, over all pixels both observe:
   cropland_a/b    each product's cropland pixel count, so the IoU can be read
                   against how much each is claiming.
 
+COMMON FOOTPRINT
+----------------
+All pairs are evaluated on ONE mask: pixels inside the ten provinces that every
+one of the five products observes. Without this each pair sits on a different
+extent and the numbers cannot be compared. ACI, AAFC and NRCan carry nodata
+outside the agricultural extent, so a pair drawn from those three covers only
+southern Canada, while Copernicus and ESRI cover the whole country including
+the northern territories -- the first version of this script reported Copernicus
+holding 39.7 Mha of cropland when paired with ACI and 92.8 Mha when paired with
+ESRI, which is the same product measured over two different countries.
+
 Run at 100 m: the comparison is of spatial coincidence, and the same conclusion
 at 30 m would cost ten times the I/O for a number that would differ only at the
 field edges.
@@ -69,11 +80,29 @@ def latest_common_year(a, b):
     return max(shared) if shared else None
 
 
-def compare(ds, a, b, year):
+PRUIDS = [10, 11, 12, 13, 24, 35, 46, 47, 48, 59]
+
+
+def common_mask(ds):
+    """Pixels in the ten provinces that all five products observe.
+
+    Each product is checked at its own latest year, since that is the vintage
+    the pair comparisons use.
+    """
+    prov = ds["province"].data
+    m = da.zeros(prov.shape, dtype=bool)
+    for code in PRUIDS:
+        m = m | (prov == code)
+    for name, (var, years) in VARS.items():
+        m = m & (ds[var].sel(time=max(years)).data != NODATA)
+    return m
+
+
+def compare(ds, a, b, year, mask):
     A = ds[VARS[a][0]].sel(time=year).data
     B = ds[VARS[b][0]].sel(time=year).data
 
-    both = (A != NODATA) & (B != NODATA)
+    both = mask & (A != NODATA) & (B != NODATA)
     ca, cb = (A == CROPLAND) & both, (B == CROPLAND) & both
 
     n_both = both.sum()
@@ -108,6 +137,10 @@ def main():
     ds = xr.open_zarr(ZARR_100M, mask_and_scale=False)
     os.makedirs(FIGS_DIR, exist_ok=True)
 
+    print("building the common footprint (ten provinces, observed by all five)...")
+    mask = common_mask(ds).persist()
+    print(f"  {int(mask.sum().compute())/1e6:.1f} Mpx in the common footprint\n")
+
     rows = []
     pairs = [(x, y) for x, y in itertools.combinations(ORDER, 2)]
     for i, (x, y) in enumerate(pairs, 1):
@@ -115,7 +148,7 @@ def main():
         if yr is None:
             print(f"[{i}/{len(pairs)}] {x} vs {y}: no common year"); continue
         print(f"[{i}/{len(pairs)}] {x} vs {y} @ {yr} ...", flush=True)
-        r = compare(ds, x, y, yr)
+        r = compare(ds, x, y, yr, mask)
         rows.append(r)
         print(f"      overall {r['overall_agree_pct']:.1f}%   "
               f"cropland IoU {r['cropland_iou_pct']:.1f}%   "

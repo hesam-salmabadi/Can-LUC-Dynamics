@@ -488,15 +488,52 @@ The national time series (Figure~\ref{fig:eo_vs_census_canada}) shows the same s
 \label{fig:eo_vs_census_provinces}
 \end{figure}
 
-Five products constitute five pieces of evidence only if they fail independently. Each pair was therefore compared directly, on province-years where both are observed (Figure~\ref{fig:product_intercomparison}c). AAFC and the Annual Crop Inventory differ by only 12.5\%, by a wide margin the closest pair in the set; both are produced by the same agency from overlapping inputs, and they should be treated as one opinion rather than two independent votes. Copernicus and ESRI are the next closest at 21.2\%, and this pairing carries more weight: they are independently produced global products, built from different sensors by different organisations, and they are also the two that agree most closely with the Census. NRCan is the consistent outlier, differing from Copernicus by 50.2\% and from ESRI by 44.9\%.
+Five products constitute five pieces of evidence only if they fail independently. Two tests were run: whether the products report the same provincial areas, and whether they place cropland on the same ground. Only the second answers the question, because two products can report identical hectares for a province while disagreeing about every field in it --- one product's false positives cancelling the other's false negatives in the sum.
+
+On provincial areas (Figure~\ref{fig:product_intercomparison}c) AAFC and the Annual Crop Inventory differ by 12.5\%, by a wide margin the closest pair, which is unsurprising given that AAFC's inputs include the Annual Crop Inventory and NRCan. Copernicus and ESRI are next at 21.2\%, and NRCan is the furthest from everything, differing from Copernicus by 50.2\%.
+
+The pixel comparison gives a different and more useful answer (Table~\ref{tab:pixel_agreement}). Every pair was cross-tabulated cell by cell on a single common footprint --- pixels inside the ten provinces that all five products observe --- and scored by cropland intersection over union: of all pixels either product calls cropland, the fraction both do. Unlike an area difference, this cannot be inflated by offsetting errors.
+
+Two things follow. First, the products are much less alike than their area totals suggest: the closest pair in the set, the Annual Crop Inventory and NRCan, still disagree about 17\% of cropland pixels, and the furthest, AAFC and Copernicus, disagree about 31\%. Every pair disputes between a sixth and a third of the cropland, so no two of these products are interchangeable at field scale whatever their provincial totals say.
+
+Second, the ordering changes. On area, Copernicus and ESRI looked like the second-closest pair, which invited reading their agreement as independent corroboration. Pixel by pixel they are mid-table at 71.0\%, and every pairing among the three Canadian products is higher --- 78.7 to 83.0\%. The three Canadian products form a genuine family, as their shared inputs would predict, while Copernicus and ESRI agree with each other no more closely than either agrees with the Canadian products. Their earlier apparent convergence was agreement on totals, not on location.
+
+\begin{table}[H]
+\centering
+\caption{Pixel-by-pixel agreement between products at 100~m, on the common footprint. Cropland IoU is the share of pixels called cropland by either product that both call cropland; it falls when two products place cropland differently even if they agree on how much exists. Overall agreement counts all classes and is dominated by forest and water, which is why it discriminates less. Each pair uses the latest year both products publish.}
+\label{tab:pixel_agreement}
+\begin{tabular}{l l r r r}
+\hline
+\textbf{Pair} & \textbf{Year} & \textbf{Cropland IoU (\%)} & \textbf{All classes (\%)} & \textbf{Area diff.\ (\%)} \\
+\hline
+ACI -- NRCan & 2020 & \textbf{83.0} & 83.2 & 23.3 \\
+AAFC -- ACI & 2020 & 81.2 & 82.8 & 12.5 \\
+AAFC -- NRCan & 2020 & 78.7 & 78.5 & 28.5 \\
+\hline
+ACI -- ESRI & 2025 & 75.0 & 78.4 & 32.5 \\
+AAFC -- ESRI & 2020 & 73.2 & 73.2 & 33.9 \\
+NRCan -- ESRI & 2020 & 73.1 & 80.1 & 44.9 \\
+Copernicus -- ESRI & 2019 & 71.0 & 81.7 & 21.2 \\
+ACI -- Copernicus & 2019 & 69.8 & 80.2 & 29.1 \\
+NRCan -- Copernicus & 2015 & 69.7 & 81.4 & 50.2 \\
+AAFC -- Copernicus & 2015 & \textbf{68.6} & 74.9 & 31.2 \\
+\hline
+\end{tabular}
+\vspace{3pt}
+\par\noindent\begin{minipage}{\textwidth}\footnotesize
+The upper block is the three Canadian products, the lower block every pairing that crosses between the Canadian and global products. The area difference in the last column is the provincial-total measure from Figure~\ref{fig:product_intercomparison}c, repeated for comparison: it ranks the pairs differently, and Copernicus--ESRI is the clearest case, second closest on area and seventh on location.
+
+The common footprint holds 303~Mpx. Pairs involving the Annual Crop Inventory fall to 268--274~Mpx because its nodata extent varies by year, so those rows rest on a slightly smaller area than the rest.
+\end{minipage}
+\end{table}
 
 For trend analysis the decisive property is not accuracy in any single year but whether a product moves only when the land moves. Canadian cropland does not change by several percent annually; a product that does is responding to its own sensor and method changes. Median absolute year-over-year change in provincial cropland area was 0.05\% for Copernicus, 3.3\% for ESRI and 4.4\% for the Annual Crop Inventory. AAFC and NRCan are published at five-year intervals and provide no consecutive annual pairs, so their stability is untested rather than good.
 
 The Annual Crop Inventory is the most affected. Its national total runs from 51.2~Mha in 2011 to 43.2~Mha in 2017 and back to 48.1~Mha in 2025, an excursion of roughly 8~Mha. No physical process redistributes Canadian cropland on that scale within fourteen years, and the trajectory instead tracks documented changes in the product's own inputs: predominantly RADARSAT in 2011--2012, Landsat-8 alone in 2013, Sentinel-2 added from 2016 and RCM from 2021. Fitting a trend to this series without correction would report a large decline followed by a recovery, neither of which occurred. The Copernicus figure of 0.05\% should be read with equal caution in the opposite direction: a product that barely changes between years is not thereby precise, and its five-year record is too short to establish stability.
 
-Taken together, no product is best on every criterion, and the choice depends on what the data is for. For national area accounting the Annual Crop Inventory, AAFC and NRCan are equivalent on the weighted measure and better than the two global products, but the Annual Crop Inventory cannot be used for trends without correction and AAFC and NRCan have no annual series to test. For provincial comparison ESRI is the strongest single choice: the lowest unweighted error of the products with a real annual record, the highest rank correlation with the Census at 0.992, and independent agreement with Copernicus. Copernicus itself is limited by a record ending in 2019 and by the largest weighted error in the set.
+Taken together, no product is best on every criterion, and the choice depends on what the data is for. For national area accounting the Annual Crop Inventory, AAFC and NRCan are equivalent on the weighted measure and better than the two global products, but the Annual Crop Inventory cannot be used for trends without correction and AAFC and NRCan have no annual series to test. For provincial comparison ESRI is the strongest single choice among the products with a real annual record: the lowest unweighted error, and the highest cropland agreement with the Canadian products of either global map. It cannot be said to be corroborated by Copernicus --- the two agree on provincial totals but place cropland no more similarly than either does with the Canadian products. Copernicus is further limited by a record ending in 2019 and by the largest weighted error in the set.
 
-What the comparison establishes most firmly is negative. The Annual Crop Inventory's interannual differences cannot be read as land-use change; NRCan disagrees with every other product and with the Census under both measures; and AAFC and the Annual Crop Inventory are not independent evidence. Those conclusions hold under either error measure, which the ranking of the remaining products does not.
+What the comparison establishes most firmly is negative. The Annual Crop Inventory's interannual differences cannot be read as land-use change; NRCan disagrees with every other product and with the Census under both measures; and AAFC and the Annual Crop Inventory are not independent evidence. Those conclusions hold under either error measure and under both the area and pixel comparisons, which the ranking of the remaining products does not. To that list the pixel comparison adds one more: every pair of products disputes between a sixth and a third of Canada's cropland pixels, so none of them can stand in for another at field scale.
 
 These results have a definite scope. The comparison is of provincial area totals, not of maps. Two products can report identical provincial hectares while disagreeing about the classification of every individual field, and a product can score well through errors that offset within a province. These results therefore constrain which products are usable for area accounting; they do not establish per-pixel accuracy, which requires a probability sample of interpreted reference locations and is treated separately.
 
