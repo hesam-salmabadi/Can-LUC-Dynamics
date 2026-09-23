@@ -1,0 +1,132 @@
+"""Pixel-by-pixel agreement between the land cover products.
+
+WHY THIS AND NOT THE AREA COMPARISON
+------------------------------------
+The pairwise panel in 07_product_intercomparison.py compares provincial area
+TOTALS. That is a weak test of whether two products are independent: they can
+report identical hectares for a province while disagreeing about every field in
+it, because one product's false positives can cancel another's false negatives
+in a sum. Agreement on totals is necessary for the products to be saying the
+same thing, but nowhere near sufficient.
+
+This compares the maps cell by cell, which is the question actually being asked
+when we ask whether five products are five pieces of evidence or fewer.
+
+WHAT IS REPORTED
+----------------
+For each pair, on their latest common year, over all pixels both observe:
+
+  overall_agree   fraction of pixels given the same class by both products.
+                  Dominated by forest and water, which are easy and cover most
+                  of Canada, so it is always high and discriminates poorly.
+
+  cropland_iou    intersection over union for cropland: of all pixels either
+                  product calls cropland, the fraction both do. This is the
+                  number that matters here. It cannot be inflated by offsetting
+                  errors the way an area total can, and it collapses when two
+                  products put cropland in different places even if they agree
+                  on how much there is.
+
+  cropland_a/b    each product's cropland pixel count, so the IoU can be read
+                  against how much each is claiming.
+
+Run at 100 m: the comparison is of spatial coincidence, and the same conclusion
+at 30 m would cost ten times the I/O for a number that would differ only at the
+field edges.
+"""
+from __future__ import annotations
+
+import argparse
+import itertools
+import os
+
+import dask
+import dask.array as da
+import numpy as np
+import pandas as pd
+import xarray as xr
+
+ZARR_100M = "/Volumes/Expansion/AGR_data/data/proc/canada_lulc_100m_v6.zarr"
+CROPLAND = 0
+NODATA = -9999
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FIGS_DIR = os.path.join(HERE, "figs")
+OUT_CSV = os.path.join(FIGS_DIR, "10_pixel_agreement.csv")
+
+VARS = {
+    "AAFC": ("lulc", [2000, 2005, 2010, 2015, 2020]),
+    "ACI": ("lulc_aci", list(range(2011, 2026))),
+    "NRCan": ("lulc_nrcan", [2010, 2015, 2020]),
+    "Copernicus": ("lulc_copernicus", list(range(2015, 2020))),
+    "ESRI": ("lulc_esri", list(range(2017, 2026))),
+}
+ORDER = list(VARS)
+
+
+def latest_common_year(a, b):
+    shared = set(VARS[a][1]) & set(VARS[b][1])
+    return max(shared) if shared else None
+
+
+def compare(ds, a, b, year):
+    A = ds[VARS[a][0]].sel(time=year).data
+    B = ds[VARS[b][0]].sel(time=year).data
+
+    both = (A != NODATA) & (B != NODATA)
+    ca, cb = (A == CROPLAND) & both, (B == CROPLAND) & both
+
+    n_both = both.sum()
+    same = ((A == B) & both).sum()
+    inter = (ca & cb).sum()
+    union = ((ca | cb) & both).sum()
+    na, nb = ca.sum(), cb.sum()
+
+    n_both, same, inter, union, na, nb = dask.compute(
+        n_both, same, inter, union, na, nb)
+
+    return {
+        "A": a, "B": b, "Year": int(year),
+        "n_observed_Mpx": int(n_both) / 1e6,
+        "overall_agree_pct": 100.0 * same / n_both if n_both else np.nan,
+        "cropland_iou_pct": 100.0 * inter / union if union else np.nan,
+        # A 100 m pixel is exactly 1 ha, so the pixel count IS the area in
+        # hectares; Mha is therefore count / 1e6, not / 1e4.
+        "cropland_A_Mha": int(na) / 1e6,
+        "cropland_B_Mha": int(nb) / 1e6,
+    }
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--workers", type=int, default=6)
+    a = ap.parse_args()
+
+    dask.config.set(scheduler="threads", num_workers=a.workers)
+    if not os.path.exists(ZARR_100M):
+        raise SystemExit(f"Cube not found: {ZARR_100M}")
+    ds = xr.open_zarr(ZARR_100M, mask_and_scale=False)
+    os.makedirs(FIGS_DIR, exist_ok=True)
+
+    rows = []
+    pairs = [(x, y) for x, y in itertools.combinations(ORDER, 2)]
+    for i, (x, y) in enumerate(pairs, 1):
+        yr = latest_common_year(x, y)
+        if yr is None:
+            print(f"[{i}/{len(pairs)}] {x} vs {y}: no common year"); continue
+        print(f"[{i}/{len(pairs)}] {x} vs {y} @ {yr} ...", flush=True)
+        r = compare(ds, x, y, yr)
+        rows.append(r)
+        print(f"      overall {r['overall_agree_pct']:.1f}%   "
+              f"cropland IoU {r['cropland_iou_pct']:.1f}%   "
+              f"({x} {r['cropland_A_Mha']:.1f} Mha vs {y} {r['cropland_B_Mha']:.1f} Mha)",
+              flush=True)
+
+    df = pd.DataFrame(rows).sort_values("cropland_iou_pct", ascending=False)
+    df.to_csv(OUT_CSV, index=False)
+    print(f"\n{df.round(1).to_string(index=False)}")
+    print(f"\nwrote {OUT_CSV}")
+
+
+if __name__ == "__main__":
+    main()
