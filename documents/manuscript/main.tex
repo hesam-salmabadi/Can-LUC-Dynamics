@@ -9,6 +9,17 @@
 \usepackage{multirow}
 \usepackage{amsmath,amssymb}
 \usepackage{float}
+\usepackage{xcolor}
+
+% Editorial notes for the authors, not for submission. Each marks work still
+% to be done -- most of this manuscript's analysis is an Ontario pilot that has
+% to be redone nationally. Delete \revnote and its uses before submitting, or
+% redefine it as {} to hide every note at once.
+\newcommand{\revnote}[1]{%
+  \par\vspace{2pt}%
+  \noindent\textcolor{red}{\small\textbf{[REVISE]}~#1}%
+  \par\vspace{2pt}%
+}
 
 
 \usepackage{tikz}
@@ -55,7 +66,7 @@ Five candidate products were therefore assembled into a common data cube (Table~
 
 Each product is a model output, not an observation, and carries its own error. Because those errors cannot be read off the products themselves, all five are evaluated against an independent reference --- the Census of Agriculture (Section~\ref{subsec:census}) --- and the product carried forward is the one that agreement with that reference supports. The evaluation is reported in Sections~\ref{subsec:reference_definition} and~\ref{subsec:product_intercomparison}.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Land cover products assembled for this study. Native resolution is the product's own grid; all were resampled onto a common 30~m and 100~m analysis grid.}
 \label{tab:lulc_products}
@@ -91,7 +102,7 @@ The Census of Agriculture is used as the reference against which the satellite p
 
 The Census partitions the total area of farms into four mutually exclusive land-use categories, which sum exactly to the reported total (Table~\ref{tab:census_classes}). This exhaustive structure is what makes it usable as a reference: any aggregate formed from these categories has an unambiguous definition, and the aggregates are strictly nested.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Census of Agriculture land-use categories. The four component categories sum exactly to the total area of farms. Values are national totals for 2021, in Mha.}
 \label{tab:census_classes}
@@ -117,7 +128,7 @@ Second, the accounting unit differs. The Census records land \textit{as reported
 
 The Census categories are also not perfectly stable over time. Statistics Canada documents the changes explicitly in the metadata accompanying table 32-10-0153 \citep{statcan_landuse_historical}, and those falling within or close to the study period are reproduced in Table~\ref{tab:census_footnotes}. They are reported here because each one moves a category boundary that this study relies on, and because they are a property of the reference rather than of the satellite products --- a divergence coinciding with one of these dates is evidence about the Census, not about a classifier.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Documented changes to Census of Agriculture land-use categories, from the metadata accompanying table 32-10-0153 \citep{statcan_landuse_historical}. Only changes bearing on the categories used in this study are listed.}
 \label{tab:census_footnotes}
@@ -148,7 +159,7 @@ The five land cover products, the Census tables and the driving factors arrive i
 
 The result is the analysis-ready cube shown in Figure~\ref{fig:ds_structure}. Every product occupies one variable on identical spatial and temporal axes, so a comparison between two products, or between a product and a driving factor, is an operation on aligned arrays rather than a reconciliation exercise repeated for each analysis. Equal-area projection is what makes the area totals in Section~\ref{subsec:reference_definition} meaningful: pixel counts convert to hectares by a single constant, independent of latitude.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[
     node distance=1.2cm,
@@ -183,7 +194,7 @@ The result is the analysis-ready cube shown in Figure~\ref{fig:ds_structure}. Ev
 \label{fig:workflow}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/ds_structure.pdf}
 \caption{
@@ -193,11 +204,12 @@ Data array structure of the multi-layer xarray Dataset used for land use modelin
 \end{figure}
 
 \subsection{Study Extent}
+\revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 
 This study focuses on the southern region of the province of Ontario (latitudes below 50$^{\circ}$N), where agricultural land predominates. Figure~\ref{fig:basemap} shows the land use map for the year 2000 within the study area. Maps depicting land use for additional years are provided in Appendix Figure~\ref{appendix:fig_landuse}. The total land area considered in the analysis is 25,252,348~ha. In 2000, agricultural and urban regions accounted for 4,390,700~ha (17.39\%) and 1,149,700~ha (4.55\%), respectively. Water and wetland areas were assumed to remain temporally invariant throughout the study period, at 1,790,600~ha (7.09\%) and 3,639,772~ha (14.41\%), respectively. Natural vegetation comprised 14,281,576~ha (56.56\%) in 2000. Detailed time series for each land use class are presented in Appendix Figure~\ref{appendix:fig_landuse_timeseries_plot}.
 
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/data_extent.pdf}
 \caption{
@@ -210,7 +222,7 @@ This study focuses on the southern region of the province of Ontario (latitudes 
 
 A suite of topographic, edaphic, and anthropogenic variables was assembled to train logistic regression models predicting agricultural, urban, and natural vegetation land use probabilities at each pixel. The primary covariates included elevation, landform classification, depth to bedrock, distance to water bodies, distance to residential centers (major, secondary, and tertiary), distance to paved roads, population density, and topsoil (0--100~cm) properties. All covariates were spatially harmonized to a common 100~m grid. A detailed description of the data sources, acquisition methods, and processing algorithms used to derive these variables is provided in Appendix~\ref{appendix:data_driving_factors}. Table~\ref{tab:covariates} summarizes the source specifications, while the spatial distribution of each driving factor across the study area is illustrated in Appendix Figure~\ref{appendix:fig_driving_factors}.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Summary of topographic, edaphic, and anthropogenic covariates considered for land use prediction.}
 \label{tab:covariates}
@@ -271,7 +283,7 @@ where $S$ represents the block size (75,000 m) and $\lfloor \cdot \rfloor$ denot
 Following spatial blocking, the dataset was partitioned into two distinct subsets: a training set (approximately 80\% of the data) used for model calibration and hyperparameter tuning, and a holdout testing set (approximately 20\%) reserved exclusively for final performance evaluation (\ref{fig:train_test_split}). To perform this split, we employed a Stratified Group K-Fold strategy which imposes two simultaneous constraints. First, the split strictly respects block boundaries, assigning entire $75 \times 75$ km blocks wholly to either the training or testing partition to ensure no spatial leakage occurs between sets. Second, the algorithm iteratively selects blocks to ensure that the prevalence of the target class (agriculture) in both partitions approximates the distribution of the full dataset. This stratification prevents the creation of an unrepresentative holdout set, ensuring the reported performance reflects the model's true generalization capability.
 
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/train_test_split.pdf}
 \caption{
@@ -304,12 +316,13 @@ To interpret the driving factors of agricultural suitability, we employed a dual
 
 
 \subsection{Scenario Design and Demand Modeling}\label{subsec:scenario-design}
+\revnote{Needs complete revision, not just extension. Fitting a trend to the handful of time points available is not a defensible basis for demand projection -- decide on an approach before rewriting, then redo nationally.}
 
 We modeled temporal changes in agricultural and urban area within a Bayesian framework to infer historical trends (2000–2020) and to generate scenario-based projections to 2060 (please see Appendix for more detail on historical trends for each class). For the agricultural class, we fitted three complementary models: (i) an asymptotic model \(\mu(x)=y_{\infty}+\Delta e^{-\lambda x}\), which enforces an eventual plateau by estimating the asymptote \(y_{\infty}\), an offset \(\Delta\), and a rate parameter \(\lambda\), thereby representing natural saturation limits; (ii) a linear trend model \(\mu(x)=a+bx\) that captures constant-rate change; and (iii) a piecewise linear scenario model with a fixed changepoint \(\tau=2020\), defined as \(\mu(x)=a+b_{1}(x-\tau)\) for \(x\le\tau\) and \(\mu(x)=a+b_{2}(x-\tau)\) for \(x>\tau\), with continuity at \(\tau\) and a positive-centered prior on \(b_{2}\) to encode an assumed post-2020 expansion. Because no observations exist after 2020, uncertainty in future agricultural trajectories is driven predominantly by the prior on \(b_{2}\) and by uncertainty in the estimated 2020 intercept. For the urban class, we implemented two Bayesian formulations: (i) a linear trend \(\mu(x)=a+bx\) with weakly informative priors, and (ii) a logistic (sigmoid) growth model to represent bounded expansion. The logistic model was specified on a fractional scale \(y_{\mathrm{frac}}=y/c\), where the carrying capacity \(c\) was given a mildly informative Normal prior centered at \(1.5\times\) the maximum observed urban area with a standard deviation equal to \(0.3\times\) that mean, thereby allowing capacity to vary while anchoring it to empirical bounds. The fractional logistic mean was parameterized as \(\mu_{\mathrm{frac}}(x)=L+\frac{K-L}{1+\exp[-r(x-t_{\mathrm{mid}})]}\), with \(L\) and \(K\) (lower and upper asymptotes) given logit-Normal priors, intrinsic rate \(r\), and midpoint \(t_{\mathrm{mid}}\); area-scale predictions were obtained via \(\mu(x)=c\,\mu_{\mathrm{frac}}(x)\). Observations for both urban and agricultural models were modeled using a Student's \(t\) likelihood to reduce sensitivity to outliers, and posterior inference was performed with MCMC (NUTS) in PyMC. Posterior predictive simulations to 2060 were summarized by medians and 50\% credible intervals to convey parameter and predictive uncertainty. 
 
 
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{figures/bays_agricultural.pdf}
     \caption{
@@ -327,7 +340,7 @@ We modeled temporal changes in agricultural and urban area within a Bayesian fra
 
 
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.97\textwidth]{figures/bays_urban.pdf}
     \caption{
@@ -365,7 +378,7 @@ To explore plausible future trajectories, we considered five scenarios by combin
 \end{enumerate}
 
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.5\textwidth]{figures/scenarios.pdf}
     \caption{
@@ -393,7 +406,7 @@ Three nested Census aggregates were therefore tested as candidate references: la
 
 Each product was scored against each aggregate over all matched province-year pairs. Census years were paired with the nearest product year within two years, and the realised offset is reported rather than assumed. Table~\ref{tab:reference_definition} gives the result.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Effect of the Census reference definition on measured agreement. Cell values are the mean absolute percentage error across matched province-year pairs; the ratio columns give the median of EO area divided by Census area, where 1.00 denotes no systematic bias. Widening the reference reduces mean error across the five products, but not uniformly.}
 \label{tab:reference_definition}
@@ -426,7 +439,7 @@ With the reference fixed, the five products were compared on three questions tha
 
 Agreement with the Census was assessed first. Provincial cropland area was extracted for every product and year and compared against the Census aggregate adopted in Section~\ref{subsec:reference_definition}. Table~\ref{tab:product_skill} summarises the outcome and Figure~\ref{fig:product_intercomparison}a shows the underlying province-year pairs.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Agreement between each product and the Census of Agriculture (crops + summerfallow + tame pasture) across matched province-year pairs. Spearman correlation is computed on provincial areas.}
 \label{tab:product_skill}
@@ -447,14 +460,14 @@ Every product ranks the provinces almost perfectly, with Spearman correlations b
 
 The national time series (Figure~\ref{fig:eo_vs_census_canada}) shows the same structure at the aggregate scale: the three Census definitions span 35.3--45.9~Mha, Copernicus and ESRI fall inside that band, and AAFC, NRCan and the Annual Crop Inventory sit above its upper edge. Disaggregated by province (Figure~\ref{fig:eo_vs_census_provinces}), the overestimate is strongly uneven: Nova Scotia and New Brunswick run near twice the Census, while Manitoba and Saskatchewan are close to parity.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/product_intercomparison.png}
 \caption{Product intercomparison. (a) Provincial cropland area from each product against the Census reference on logarithmic axes, with the 1:1 line; points above the line overestimate. (b) Median area ratio under each of the three candidate Census definitions, showing that the ordering of products is not stable across definitions. (c) Mean absolute percentage difference between each pair of products over co-observed province-years.}
 \label{fig:product_intercomparison}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/eo_vs_census_canada.png}
 \caption{National cropland area, 2000--2025. Five satellite products against the three nested Census definitions. The excursion in the Annual Crop Inventory between 2011 and 2017 is discussed under temporal stability.}
@@ -469,7 +482,7 @@ The Annual Crop Inventory is the most affected. Its national total runs from 51.
 
 Taken together, ESRI offers the most defensible basis for national cropland accounting over the satellite era --- small bias against the Census, correct provincial ordering, a genuine annual series from 2017, and independent corroboration from Copernicus. The Annual Crop Inventory remains indispensable for crop-type detail and is the only long annual record, but its area totals require correction and its interannual differences should not be interpreted as land-use change.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/eo_vs_census_provinces.png}
 \caption{Provincial cropland area, 2000--2025, for each product against the three Census definitions. The overestimate is strongly uneven between provinces, and largest where fields are smallest.}
@@ -480,6 +493,7 @@ These results have a definite scope. The comparison is of provincial area totals
 
 \subsection{Exploratory Analysis}
 \label{subsec:exploratory-analysis}
+\revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 
 Pearson correlation analysis (Figure~\ref{fig:correlations-heatmap}) identified a strong collinear relationship between clay and sand content ($r = -0.80$), which necessitated the removal of the sand variable to preserve model stability. A dominant environmental gradient was observed where lower elevations were strongly correlated with higher soil pH ($r = -0.60$), higher cation exchange capacity ($r = -0.54$), and closer proximity to urban centers. These associations confirm that settlement patterns and agricultural suitability in the study region are physically constrained to fertile, low-lying sediment basins.
 
@@ -513,11 +527,12 @@ The frequency distributions of topographic, edaphic, and anthropogenic covariate
 
 
 \subsection{Model Architecture and Complexity Selection}
+\revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 To determine the necessary functional form of the accessibility predictors, we conducted a structural comparison between three candidate architectures using spatially stratified cross-validation. The performance of each architecture is visualized in Figure \ref{fig:model_comparison}.
 
 The \textbf{Baseline Linear Model}, which assumed monotonic relationships for all features, achieved a mean Average Precision (AP) of 0.8090. While robust, this architecture failed to capture the non-linear trade-offs associated with infrastructure accessibility. Augmenting the distance-based predictors with quadratic terms (Quadratic Model) resulted in a significant performance gain, increasing the AP to 0.8324. This improvement confirms the presence of non-linear "Goldilocks" effects in the accessibility variables—specifically, that agricultural suitability peaks at intermediate distances from infrastructure rather than following a strict linear decay. The \textbf{Full Polynomial Model}, which included pairwise interactions between distance features (e.g., $\text{Distance}_{\text{Road}} \times \text{Distance}_{\text{City}}$), achieved an AP of 0.8349. However, the marginal performance gain ($\Delta \text{AP} < 0.001$) failed to meet the parsimony threshold ($>0.003$) established a priori. Consequently, the \textbf{Quadratic-Only model} was selected as the optimal architecture, effectively capturing necessary non-linearities while avoiding the computational overhead and overfitting risks associated with high-order interaction terms.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.5\textwidth]{figures/model_architecture_comparison.pdf}
     \caption{Structural comparison of model architectures. The Quadratic model (center) provided a significant performance boost over the linear baseline by capturing non-linear distance effects. The addition of interaction terms in the Polynomial model (right) yielded negligible further improvement, justifying the selection of the parsimonious quadratic architecture.}
@@ -527,9 +542,10 @@ The \textbf{Baseline Linear Model}, which assumed monotonic relationships for al
 
 
 \subsection{Sample Size Sufficiency and Convergence}
+\revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 To assess the adequacy of the training data size and diagnosing bias-variance trade-offs, we computed learning curves using a stratified subsampling approach. As illustrated in Figure \ref{fig:learning_curve}, the model demonstrates rapid convergence, with training and cross-validation scores stabilizing after approximately 2,000 samples. The minimal gap between the training score (red) and cross-validation score (green) indicates that the model is not suffering from high variance (overfitting). Furthermore, the stabilization of the Average Precision (AP) at a high level ($\sim$0.85) suggests that the selected quadratic architecture is sufficiently complex to capture the underlying environmental drivers without learning noise. This plateau confirms that the full dataset provides ample statistical power and that further data collection would likely yield diminishing returns in predictive performance.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     % Ensure you save the plot as 'learning_curve.pdf'
     \includegraphics[width=0.7\textwidth]{figures/learning_curve.pdf}
@@ -541,9 +557,10 @@ To assess the adequacy of the training data size and diagnosing bias-variance tr
 
 
 \subsection{Hyperparameter Optimization}
+\revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 Following architecture selection, the regularization strength ($C$) of the quadratic model was tuned via grid search to balance sensitivity and precision. As illustrated in Figure \ref{fig:hyperparameter_tuning}, model performance exhibited a rapid ascent followed by a stable plateau, indicating that increasing model complexity beyond a certain threshold yielded negligible returns. While the absolute maximum Average Precision was observed at a relaxed regularization setting ($C \approx 5.69 \times 10^5$), we selected a \textbf{parsimonious optimum} of $C = 8.29 \times 10^{-3}$. This value achieved performance statistically equivalent to the maximum (within 0.005 AP) while imposing significantly stronger regularization. This decision prioritizes model generalizability, ensuring that the selected quadratic features represent robust environmental signals rather than overfitting to noise in the training blocks.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/hyperparameter_tuning.pdf}
     \caption{Hyperparameter tuning of the regularization strength ($C$).}
@@ -553,10 +570,11 @@ Following architecture selection, the regularization strength ($C$) of the quadr
 
 
 \subsection{Model Performance and Spatial Generalization}
+\revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 The final parsimonious quadratic model ($C \approx 0.008$) demonstrated stability and robustness when evaluated on unseen spatial blocks. As summarized in Table \ref{tab:model_performance}, the generalization gap—the difference in performance between the training and testing partitions—was negligible, confirming that the model has captured spatially invariant environmental drivers rather than overfitting to local artifacts. On the unseen testing set, the model achieved an ROC-AUC of 0.957, decreasing by only 0.003 relative to the training set. Critically, the model maintained high sensitivity for the minority agricultural class, with a Recall of 0.81. This indicates that the model successfully identifies over 80\% of agricultural land even in regions geographically distinct from the training data. The Precision of 0.78 suggests a moderate rate of false positives; however, in the context of land suitability modeling, these errors frequently represent ``suitable but uncultivated'' areas—land that is biophysically viable for agriculture but currently occupied by other land uses.
 
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Performance evaluation of the final parsimonious quadratic model.}
     \label{tab:model_performance}
@@ -580,9 +598,10 @@ The final parsimonious quadratic model ($C \approx 0.008$) demonstrated stabilit
 
 
 \subsection{Drivers of Agricultural Suitability}
+\revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 The feature importance analysis indicates that agricultural suitability in the study area is governed by a complex interplay between non-linear accessibility requirements and rigid biophysical constraints (Figure \ref{fig:feature_importance}). The high ranking of quadratic terms (Squared) indicates that accessibility variables influence suitability through non-linear relationships rather than simple linear gradients. 
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{figures/feature_importance_coefficients.pdf}
     \caption{Permutation Feature Importance ranking of predictors for agricultural suitability.}
@@ -590,12 +609,14 @@ The feature importance analysis indicates that agricultural suitability in the s
 \end{figure}
 
 \subsubsection{The Non-Linearity of Accessibility}
+\revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 Accessibility to markets and infrastructure emerged as the dominant driver of the model's predictive power (Table \ref{tab:top_features}). Notably, the squared terms for \textit{Distance to Paved Roads} and \textit{Distance to Secondary Cities} ranked as the two most influential predictors, with Permutation Importance scores of 0.46 and 0.41, respectively. The structure of the model coefficients reveals a distinct non-monotonic relationship. For paved roads, the model fits a positive linear term ($\beta_{\text{linear}} = +2.78$) counterbalanced by a dominant negative quadratic term ($\beta_{\text{squared}} = -3.93$). This concave functional form implies a "spatial optimization" effect: suitability is suppressed in the immediate peri-urban fringe (likely due to land use competition or urbanization) and declines in remote hinterlands, peaking at intermediate distances where market access is balanced with land availability.
 
 \subsubsection{Biophysical Constraints}
+\revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 Among environmental drivers, \textit{Depth to Bedrock} was identified as the primary biophysical constraint (Importance: 0.25, Table \ref{tab:top_features}). The substantial positive coefficient ($\beta = +1.52$) suggests that shallow soils act as a hard threshold for cultivation, overriding favorable accessibility. Soil chemistry played a secondary but significant supporting role, with higher soil pH (closer to neutral) exhibiting a positive association ($\beta = +0.95$). Topographic effects aligned with agronomic expectations. Relative to flat terrain, the model imposed significant penalties on both \textit{Upland} areas ($\beta = -1.20$) and \textit{Lowland/Depression} features ($\beta = -1.33$). This confirms that agricultural activity in the region is spatially concentrated on stable, planar landforms, effectively filtering out areas prone to erosion (uplands) or drainage impedance (lowlands).
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Top 5 predictors of agricultural suitability based on Permutation Feature Importance. The prevalence of squared terms highlights the non-linear influence of accessibility factors.}
 \label{tab:top_features}
@@ -616,7 +637,7 @@ Among environmental drivers, \textit{Depth to Bedrock} was identified as the pri
 \subsection{Agricultural Suitability Map}
 Figure \ref{fig:final_map} presents the final predicted agricultural suitability map for the study area, generated using the parsimonious quadratic logistic regression model. The map visualizes the probability of land being biophysically suitable for agriculture at 100m grid resolution. The spatial patterns reveal a distinct north-south gradient in suitability. High-probability areas (probabilities $>0.75$) are heavily concentrated in the southern and southeastern portions of the study area. This distribution is consistent with the biophysical drivers identified in the feature importance analysis, reflecting the model's preference for the flatter terrain, deeper soil profiles, and more favorable climatic conditions characteristic of the St. Lawrence Lowlands. Conversely, the northern regions, dominated by the rugged terrain and shallow bedrock of the Canadian Shield, are correctly classified with very low suitability probabilities ($<0.25$), demonstrating the model's ability to distinguish non-arable landscapes at a regional scale.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     % Ensure the file path matches where you saved the PDF in Python
     \includegraphics[width=0.9\textwidth]{figures/agricultural_suitability_map.pdf}
@@ -633,6 +654,7 @@ Figure \ref{fig:final_map} presents the final predicted agricultural suitability
 
 
 \section{Overall Trends}
+\revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 
 At the national scale, this hybrid framework highlights two distinct mechanisms of landscape transformation:
 
@@ -642,6 +664,7 @@ At the national scale, this hybrid framework highlights two distinct mechanisms 
 \end{itemize}
 
 \section{Provincial Comparison}
+\revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 
 Combining absolute urban growth with relative agricultural decay completely reshapes the comparative geography of Canadian land use:
 
@@ -652,6 +675,7 @@ Combining absolute urban growth with relative agricultural decay completely resh
 \end{itemize}
 
 \section{Model Evaluation}
+\revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 
 \begin{itemize}
     \item \textbf{High Confidence in Urban Constancy:} The linear models for urban expansion show strong statistical reliability. For example, Quebec's linear urban slope of 8,105 ha/yr carries a relatively tight standard deviation of 3,323. Modeling urban sprawl as a linear constant avoids the highly unstable variance seen when attempting to fit exponential curves to city boundaries.
@@ -660,6 +684,7 @@ Combining absolute urban growth with relative agricultural decay completely resh
 \end{itemize}
 
 \section{Key Insights \& Hidden Patterns}
+\revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 
 \begin{itemize}
     \item \textbf{The Squeeze in Central Canada:} Ontario and Quebec represent the most intense conflict zones in this hybrid model. Ontario is experiencing the country’s highest absolute urban sprawl ($\sim$11.4k ha/yr), which is simultaneously driving a moderately high compounding agricultural loss ($\sim$0.8\% per year). Because both occur in the same highly constrained geographic corridors (the St. Lawrence Lowlands and the Golden Horseshoe), the linear urban growth is acting as the direct physical driver of the compounding agricultural decay.
@@ -668,6 +693,7 @@ Combining absolute urban growth with relative agricultural decay completely resh
 \end{itemize}
 
 \section{Scientific Implications}
+\revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 
 \begin{itemize}
     \item \textbf{Rethinking Land-Use Protection:} If agricultural loss compounds while urban growth remains linear, current land conservation policies are misaligned. Protecting large swaths of the Prairies may be politically popular, but from a systems-survival perspective, urgent intervention is needed in Atlantic Canada and British Columbia, where the proportional decay threatens to functionally eliminate local agriculture within a generation.

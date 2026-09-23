@@ -281,7 +281,7 @@ def build_tex(ns):
     A("")
 
     # target scheme
-    A(r"\begin{table}[htbp]")
+    A(r"\begin{table}[H]")
     A(r"\centering")
     A(r"\caption{The harmonised class scheme. Greenhouses, which only the "
       r"Annual Crop Inventory maps separately, are counted under Other; every "
@@ -303,7 +303,7 @@ def build_tex(ns):
         missing = [c for c in assign if c not in names]
         if missing:
             raise SystemExit(f"{src}: codes {missing} mapped but unnamed")
-        A(r"\begin{table}[htbp]")
+        A(r"\begin{table}[H]")
         A(r"\centering")
         A(f"\\caption{{{esc(title)} to harmonised classes. "
           f"Native resolution {res}; vintages used: {years}.}}")
