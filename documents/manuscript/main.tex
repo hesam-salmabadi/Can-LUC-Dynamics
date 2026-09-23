@@ -170,7 +170,31 @@ First, the Census counts \textit{land in census farms}, defined from 2021 onward
 
 Second, the accounting unit differs. The Census records land \textit{as reported by the operator}, in whole parcels; the satellite products record spectral signature, pixel by pixel. A farm parcel containing a hedgerow, a farm lane and a drainage ditch is reported by its operator as one area of cropland, while the same parcel resolves into several cover types at 30~m. This difference has no fixed sign and is examined directly in Section~\ref{subsec:reference_definition}.
 
-The 2021 Census also changed its definition of a census farm to the CRA-reporting basis described above, which Statistics Canada identifies as a significant conceptual change. Comparisons spanning 2021 and earlier years are therefore not strictly like-for-like, and this is noted wherever it affects a result.
+\paragraph{Documented discontinuities in the Census series.}
+The Census categories are not perfectly stable over time. Statistics Canada documents the changes explicitly in the metadata accompanying table 32-10-0153 \citep{statcan_landuse_historical}, and those falling within or close to the study period are reproduced in Table~\ref{tab:census_footnotes}. They are reported here because each one moves a category boundary that this study relies on, and because they are a property of the reference rather than of the satellite products --- a divergence coinciding with one of these dates is evidence about the Census, not about a classifier.
+
+\begin{table}[htbp]
+\centering
+\caption{Documented changes to Census of Agriculture land-use categories, from the metadata accompanying table 32-10-0153 \citep{statcan_landuse_historical}. Only changes bearing on the categories used in this study are listed.}
+\label{tab:census_footnotes}
+\begin{tabular}{p{1.9cm} p{4.0cm} p{7.2cm}}
+\hline
+\textbf{From} & \textbf{Category affected} & \textbf{Change} \\
+\hline
+1976 & All other land & Defined as the sum of all remaining land-use categories, i.e.\ a residual rather than a surveyed quantity \\[3pt]
+1991 & Summerfallow & Summerfallow was traditionally overstated where the practice is uncommon; a question on weed-control method significantly reduced over-reporting \\[3pt]
+1996 & Tame or seeded pasture & Replaced the earlier term \textit{improved land for pasture or grazing}; some respondents may have reported differently, affecting comparability with earlier censuses \\[3pt]
+1996 & Land in crops / All other land & Operators uncertain whether land will be planted may report it as idle land, a component of \textit{all other land}, rather than as crops \\[3pt]
+1996 & All other land & Area in Christmas trees included \\[3pt]
+2006 & All other land & A separate question on woodlands and wetlands was added, and is included in \textit{all other land} \\[3pt]
+2011 & Land in crops / Summerfallow & In Alberta, Saskatchewan and Manitoba, land reported as \textit{too wet to seed} was classified as \textit{all other land} rather than as crops or summerfallow \\
+\hline
+\end{tabular}
+\end{table}
+
+Two of these bear directly on the results that follow. The 1996 idle-land provision and the 2011 \textit{too wet to seed} rule both move area out of the two categories forming the core of the reference aggregate and into the residual \textit{all other land}. The 2011 rule is the sharper of the two because it is confined to a single census year and to the three Prairie provinces: for Alberta, Saskatchewan and Manitoba, the 2011 values of crops and summerfallow are depressed by an administrative reclassification rather than by any change on the ground, while the satellite products --- which classify a field by its appearance, and are indifferent to whether it was sown --- register no such change. Any Prairie discrepancy at 2011 should be read with this in mind.
+
+The 2021 Census additionally changed its definition of a census farm to the CRA-reporting basis described above, which Statistics Canada identifies as a significant conceptual change. Comparisons spanning 2021 and earlier years are therefore not strictly like-for-like, and this is noted wherever it affects a result.
 
 \subsection{Study Extent}
 
