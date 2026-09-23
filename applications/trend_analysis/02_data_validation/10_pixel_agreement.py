@@ -75,9 +75,22 @@ VARS = {
 ORDER = list(VARS)
 
 
-def latest_common_year(a, b):
-    shared = set(VARS[a][1]) & set(VARS[b][1])
-    return max(shared) if shared else None
+TARGET_YEAR = 2020
+
+
+def year_for(product):
+    """The vintage each product contributes to the 2020 comparison.
+
+    Pinning one year matters. Choosing each pair's latest common year instead
+    put NRCan against Copernicus at 2015 and ACI against ESRI at 2025, so two
+    products could appear less alike merely because their maps were a decade
+    apart. All five are compared at 2020, which four of them publish directly.
+    Copernicus ends in 2019 and contributes that vintage; the substitution is
+    reported in the output rather than hidden, and one year of drift is small
+    against the decade it replaces.
+    """
+    years = VARS[product][1]
+    return TARGET_YEAR if TARGET_YEAR in years else max(years)
 
 
 PRUIDS = [10, 11, 12, 13, 24, 35, 46, 47, 48, 59]
@@ -86,21 +99,22 @@ PRUIDS = [10, 11, 12, 13, 24, 35, 46, 47, 48, 59]
 def common_mask(ds):
     """Pixels in the ten provinces that all five products observe.
 
-    Each product is checked at its own latest year, since that is the vintage
-    the pair comparisons use.
+    Each product is checked at the vintage it contributes to the comparison:
+    2020 for four of them, 2019 for Copernicus.
     """
     prov = ds["province"].data
     m = da.zeros(prov.shape, dtype=bool)
     for code in PRUIDS:
         m = m | (prov == code)
-    for name, (var, years) in VARS.items():
-        m = m & (ds[var].sel(time=max(years)).data != NODATA)
+    for name in VARS:
+        m = m & (ds[VARS[name][0]].sel(time=year_for(name)).data != NODATA)
     return m
 
 
-def compare(ds, a, b, year, mask):
-    A = ds[VARS[a][0]].sel(time=year).data
-    B = ds[VARS[b][0]].sel(time=year).data
+def compare(ds, a, b, mask):
+    ya, yb = year_for(a), year_for(b)
+    A = ds[VARS[a][0]].sel(time=ya).data
+    B = ds[VARS[b][0]].sel(time=yb).data
 
     both = mask & (A != NODATA) & (B != NODATA)
     ca, cb = (A == CROPLAND) & both, (B == CROPLAND) & both
@@ -115,7 +129,7 @@ def compare(ds, a, b, year, mask):
         n_both, same, inter, union, na, nb)
 
     return {
-        "A": a, "B": b, "Year": int(year),
+        "A": a, "B": b, "Year_A": int(ya), "Year_B": int(yb),
         "n_observed_Mpx": int(n_both) / 1e6,
         "overall_agree_pct": 100.0 * same / n_both if n_both else np.nan,
         "cropland_iou_pct": 100.0 * inter / union if union else np.nan,
@@ -144,11 +158,9 @@ def main():
     rows = []
     pairs = [(x, y) for x, y in itertools.combinations(ORDER, 2)]
     for i, (x, y) in enumerate(pairs, 1):
-        yr = latest_common_year(x, y)
-        if yr is None:
-            print(f"[{i}/{len(pairs)}] {x} vs {y}: no common year"); continue
-        print(f"[{i}/{len(pairs)}] {x} vs {y} @ {yr} ...", flush=True)
-        r = compare(ds, x, y, yr, mask)
+        print(f"[{i}/{len(pairs)}] {x} ({year_for(x)}) vs {y} ({year_for(y)}) ...",
+              flush=True)
+        r = compare(ds, x, y, mask)
         rows.append(r)
         print(f"      overall {r['overall_agree_pct']:.1f}%   "
               f"cropland IoU {r['cropland_iou_pct']:.1f}%   "
