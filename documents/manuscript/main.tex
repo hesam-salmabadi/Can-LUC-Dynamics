@@ -103,38 +103,39 @@ Data array structure of the multi-layer xarray Dataset used for land use modelin
 
 \subsection{Land Use and Land Cover Data}\label{subsec:land-use}
 
-Land use and land cover data were derived from the Agriculture and Agri-Food Canada (AAFC) Land Use product. Maps for the years 2000, 2005, 2010, 2015, and 2020 were obtained from the AAFC geospatial data portal (\url{https://agriculture.canada.ca/atlas/data_donnees/landuse/}). A detailed description of the dataset specifications is provided in Appendix~\ref{appendix:data_landuse}. To facilitate analysis, the original AAFC semantic classes were aggregated into five broad categories: \textit{Agriculture}, \textit{Urban (Settlement)}, \textit{Natural Vegetation}, \textit{Wetland}, and \textit{Water}. The classification scheme mapping the original land use codes to these harmonized categories is summarized in Table~\ref{tab:class_mapping_summary}.
+No single land cover product covers the full period, extent and thematic detail this study requires, so five were assembled into a common data cube (Table~\ref{tab:lulc_products}). Two are Canadian and three are global. The AAFC Land Use product \citep{aafc_landuse} supplies the long baseline, with five-yearly maps from 2000; the AAFC Annual Crop Inventory supplies the only annual national series and the only crop-type detail; the NRCan Land Cover of Canada, Copernicus CGLS-LC100 and Esri/Impact Observatory products supply independent views built from different sensors and different classifiers.
 
+Using several products is not redundancy. Each is a model output rather than an observation, and their disagreements are informative: where independent products converge the estimate is better supported, and where they diverge the divergence localises the uncertainty. Section~\ref{subsec:driving-factors} onward therefore treats product identity as an explicit dimension of the analysis rather than selecting one product in advance.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
-\caption{Summary of harmonized five-class land use/land cover (LULC) mapping for AAFC dataset.}
-\label{tab:class_mapping_summary}
-\begin{tabular}{p{3.4 cm} p{8 cm}}
+\caption{Land cover products assembled for this study. Native resolution is the product's own grid; all were resampled onto a common 30~m and 100~m analysis grid.}
+\label{tab:lulc_products}
+\begin{tabular}{p{3.5cm} p{1.6cm} p{1.9cm} p{5.6cm}}
 \hline
-\textbf{Major Class} & \textbf{} \\ 
+\textbf{Product} & \textbf{Native res.} & \textbf{Vintages} & \textbf{Basis} \\
 \hline
-
-\textbf{Agriculture} &
-51, 52 — Cropland; 55, 56 — Land converted to cropland; 61 — Managed grassland \\[4pt]
-
-\textbf{Urban} &
-21--29, 81--89 — Settlements (including forested and vegetated settlements), roads \\[4pt]
-
-\textbf{Natural Vegetation} &
-41, 43, 47, 49 — Forest and regenerating forest; 62--69 — Unmanaged and mixed grassland (natural) \\[4pt]
-
-\textbf{Wetland} &
-71--79 — Non-forest wetlands and peatlands; 42, 44, 48 — Forested or regenerating wetland forest \\[4pt]
-
-\textbf{Water} &
-31 — Open water \\[4pt]
-
-\textbf{Other (Excluded)} &
-91, 92 — Rock, barren surfaces, beaches, snow, or ice (unmapped) \\ 
+AAFC Land Use & 30~m & 2000--2020, 5-yearly & Multi-source meta-analysis, IPCC land-use protocol \\[3pt]
+AAFC Annual Crop Inventory & 30~m & 2011--2024, annual & Decision tree on optical and radar imagery, crop-insurance ground data \\[3pt]
+NRCan Land Cover of Canada & 30~m & 2010, 2015, 2020 & Landsat-based national land cover \\[3pt]
+Copernicus CGLS-LC100 & 100~m & 2015--2019, annual & PROBA-V, global 23-class legend \\[3pt]
+Esri / Impact Observatory & 10~m & 2017--2024, annual & Sentinel-2, deep-learning classifier \\
 \hline
 \end{tabular}
 \end{table}
+
+\paragraph{Harmonisation.}
+The five legends are mutually incompatible, ranging from nine classes (Esri) to over eighty (the Annual Crop Inventory, which enumerates individual crops). Each was reclassified onto a common seven-class scheme --- \textit{Cropland}, \textit{Grassland}, \textit{Forest}, \textit{Water}, \textit{Wetland}, \textit{Urban}, \textit{Artificial surface} --- with an eighth category, \textit{Other}, absorbing barren ground, snow and ice. The complete code-level crosswalk for every product is given in Appendix~\ref{appendix:class_crosswalk}.
+
+Three harmonisation decisions affect the results directly and are stated here rather than buried in the appendix.
+
+\textit{Pasture and forages count as cropland.} Annual Crop Inventory code 122 covers tame grasses, alfalfa and clover grown for hay, pasture or seed --- a cultivated, harvested crop by the product's own definition. It is therefore mapped to \textit{Cropland} rather than \textit{Grassland}, matching how Copernicus already treats comparable managed vegetation. The consequence for validation is that the like-for-like Census of Agriculture aggregate is cropland plus summerfallow plus tame pasture, not cropland alone.
+
+\textit{Shrubland is grouped with forest.} NRCan codes 8 and 11, Annual Crop Inventory code 50 and Copernicus code 20 are all shrubland. They are mapped to \textit{Forest} as woody vegetation. This is a judgment rather than a fact, and it is not a minor one: the two NRCan shrubland codes alone account for roughly 10\% of Canada's land pixels.
+
+\textit{Cloud is excluded, not classified.} Cloud-flagged pixels (Annual Crop Inventory 10, Esri 10) and absent input (Copernicus 0) are set to no-data and dropped from analysis. Folding them into \textit{Other} would treat an observation failure as a terrain type.
+
+Only grassland required a scheme change during the work. Managed and unmanaged grassland were initially separate classes, but only the Annual Crop Inventory can distinguish them; the other four products structurally cannot. The distinction was therefore not a national signal but an artefact of which product happened to be the source, and the two classes were merged into a single \textit{Grassland} class.
 
 
 \subsection{Study Extent}
@@ -589,6 +590,11 @@ Landuse/Landcover maps cover all regions of Canada south of 60$^{\circ}$N, at a 
 \caption{Historical trends between 2000 and 2020 derived from the AAFC land use and land cover datasets for the five major classes: (a) Agriculture, (b) Urban (Settlement), (c) Natural vegetatation, (d) Wetland, and (e) Water.}
 \label{appendix:fig_landuse_timeseries_plot}
 \end{figure}
+
+% Generated by etl_jobs/2_zarr_compilation/export_class_crosswalk.py directly
+% from the pipeline lookup tables. Re-run that script after changing them;
+% do not edit class_crosswalk.tex by hand.
+\input{class_crosswalk}
 
 \subsection{Extended Data: Driving Factors}\label{appendix:data_driving_factors}
 
