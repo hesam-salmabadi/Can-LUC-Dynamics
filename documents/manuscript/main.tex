@@ -501,7 +501,30 @@ The upper block is the three Canadian products; the lower block is every pairing
 \end{minipage}
 \end{table}
 
-For trend analysis the decisive property is not accuracy in any single year but whether a product moves only when the land moves. Canadian cropland does not change by several percent annually; a product that does is responding to its own sensor and method changes. Median absolute year-over-year change in provincial cropland area was 0.05\% for Copernicus, 3.3\% for ESRI and 4.4\% for the Annual Crop Inventory. AAFC and NRCan are published at five-year intervals and provide no consecutive annual pairs, so their stability is untested rather than good.
+For trend analysis the decisive property is not accuracy in any single year but whether a product moves only when the land moves. Canadian cropland does not change by several percent a year; a product that does is responding to its own sensor and method changes. Table~\ref{tab:stability} reports how much each product's provincial cropland area shifts between observations, over a one-year and a five-year step. The five-year column is the one that matters for comparison, because AAFC and NRCan publish only at five-year intervals and cannot be scored annually at all.
+
+\begin{table}[H]
+\centering
+\caption{Median absolute change in provincial cropland area between observations of the same province, pooled over all provinces and all steps of the given length. Cropland does not move quickly, so a large value indicates the product responding to its own sensor and method changes rather than to the land.}
+\label{tab:stability}
+\begin{tabular}{l l r r r r}
+\hline
+\textbf{Product} & \textbf{Years} & \textbf{1-yr (\%)} & \textbf{$n$} & \textbf{5-yr (\%)} & \textbf{$n$} \\
+\hline
+AAFC & 2000--2020 & --- & 0 & \textbf{0.3} & 40 \\
+NRCan & 2010--2020 & --- & 0 & 0.6 & 20 \\
+ESRI & 2017--2025 & 2.9 & 80 & 3.2 & 40 \\
+ACI & 2011--2025 & 2.7 & 138 & \textbf{9.2} & 98 \\
+Copernicus & 2015--2019 & 0.0 & 40 & --- & 0 \\
+\hline
+\end{tabular}
+\vspace{3pt}
+\par\noindent\begin{minipage}{\textwidth}\footnotesize
+AAFC and NRCan have no consecutive annual pairs; Copernicus has no five-year pair, its record spanning 2015--2019.
+\end{minipage}
+\end{table}
+
+Over five years AAFC and NRCan move least, at 0.3\% and 0.6\%, and the Annual Crop Inventory moves most at 9.2\% --- fifteen to thirty times more than either, over the same interval and the same provinces. ESRI sits between them at 3.2\%. The annual column adds little: over one year the Annual Crop Inventory and ESRI are indistinguishable at 2.7\% and 2.9\%, and the Annual Crop Inventory's instability only separates from the rest once the interval is long enough for its input changes to accumulate. Copernicus at 0.0\% is not precision but a product that barely updates between years, and its four-year record is too short for the five-year comparison.
 
 \begin{figure}[H]
 \centering
@@ -519,7 +542,7 @@ For trend analysis the decisive property is not accuracy in any single year but 
 
 Figure~\ref{fig:eo_vs_census_canada} shows this directly at the national scale. Copernicus and ESRI hold within the band spanned by the three Census definitions, 35.3--45.9~Mha, while AAFC and NRCan sit above its upper edge but move little. The Annual Crop Inventory is the one series that travels. Disaggregated by province in Figure~\ref{fig:eo_vs_census_provinces}, the same instability appears wherever the Annual Crop Inventory is plotted, and is largest in the small eastern provinces where a few thousand hectares move the percentage sharply.
 
-The Annual Crop Inventory is the most affected. Its national total runs from 51.2~Mha in 2011 to 43.2~Mha in 2017 and back to 48.1~Mha in 2025, an excursion of roughly 8~Mha. No physical process redistributes Canadian cropland on that scale within fourteen years, and the trajectory instead tracks documented changes in the product's own inputs: predominantly RADARSAT in 2011--2012, Landsat-8 alone in 2013, Sentinel-2 added from 2016 and RCM from 2021. Fitting a trend to this series without correction would report a large decline followed by a recovery, neither of which occurred. The Copernicus figure of 0.05\% should be read with equal caution in the opposite direction: a product that barely changes between years is not thereby precise, and its five-year record is too short to establish stability.
+The national series shows where that movement comes from. The Annual Crop Inventory's total runs from 51.2~Mha in 2011 to 43.2~Mha in 2017 and back to 48.1~Mha in 2025, an excursion of roughly 8~Mha. No physical process redistributes Canadian cropland on that scale within fourteen years, and the trajectory instead tracks documented changes in the product's own inputs: predominantly RADARSAT in 2011--2012, Landsat-8 alone in 2013, Sentinel-2 added from 2016 and RCM from 2021. Fitting a trend to this series without correction would report a large decline followed by a recovery, neither of which occurred.
 
 Taken together, no product is best on every criterion, and the choice depends on what the data is for. For national area accounting the Annual Crop Inventory, AAFC and NRCan are equivalent on the weighted measure and better than the two global products, but the Annual Crop Inventory cannot be used for trends without correction and AAFC and NRCan have no annual series to test. For provincial comparison ESRI is the strongest single choice among the products with a real annual record: the lowest unweighted error, and the highest cropland agreement with the Canadian products of either global map. It cannot be said to be corroborated by Copernicus --- the two agree on provincial totals but place cropland no more similarly than either does with the Canadian products. Copernicus is further limited by a record ending in 2019 and by the largest weighted error in the set.
 

@@ -184,31 +184,37 @@ def pairwise(df):
 
 
 def stability(df):
-    """Year-on-year volatility, for products with a real annual time series.
+    """How much each product moves between observations of the same province.
 
-    A product whose provincial area jumps between consecutive years is either
-    seeing real change or reacting to its own sensor/method changes. Cropland
-    does not move that fast, so a high figure is a defect -- and it is the
-    defect that matters most for trend analysis.
+    Reported over two intervals. The annual figure is only available for the
+    three products with a real annual series. The five-year figure is available
+    for all of them, and is the only basis on which AAFC and NRCan -- published
+    at five-year intervals -- can be compared with the rest at all; without it
+    their stability reads as untested when in fact it is the best in the set.
+
+    Both are the median of |percentage change| pooled over every province and
+    every step of that length, so a product is not rewarded for having more
+    steps. Cropland does not move quickly, so a large value is the product
+    reacting to its own sensor and method changes rather than to the land.
     """
     recs = []
     for p in EO_ORDER:
         s = df[df["Source"] == p]
-        vals = []
-        for prov, g in s.groupby("Province_Name"):
-            g = g.sort_values("Year")
-            consec = g[g["Year"].diff() == 1]
-            if len(consec) < 3:
-                continue
-            step = g["Area_Mha"].pct_change()[g["Year"].diff() == 1].abs()
-            vals.append(step.mean() * 100)
+        steps = {1: [], 5: []}
+        for _, g in s.groupby("Province_Name"):
+            a = g.set_index("Year")["Area_Mha"].sort_index()
+            for gap in (1, 5):
+                for y in a.index:
+                    if y + gap in a.index and a[y] > 0:
+                        steps[gap].append(abs(a[y + gap] - a[y]) / a[y] * 100)
         years = sorted(s["Year"].unique())
-        annual = sum(np.diff(years) == 1) if len(years) > 1 else 0
         recs.append({
             "Product": p,
             "Years": f"{min(years)}-{max(years)}" if years else "-",
-            "N_annual_steps": int(annual),
-            "Median_YoY_change_pct": np.median(vals) if vals else np.nan,
+            "N_1yr": len(steps[1]),
+            "Median_1yr_pct": np.median(steps[1]) if steps[1] else np.nan,
+            "N_5yr": len(steps[5]),
+            "Median_5yr_pct": np.median(steps[5]) if steps[5] else np.nan,
         })
     return pd.DataFrame(recs)
 
@@ -308,11 +314,9 @@ def main():
     print("3. TEMPORAL STABILITY")
     print("=" * 78)
     print(st.round(2).to_string(index=False))
-    print("\n  Median_YoY_change_pct is the typical absolute year-on-year swing")
-    print("  in provincial cropland area. Real cropland does not move more than")
-    print("  a few % a year, so a large value is the product reacting to its own")
-    print("  sensor or method changes -- the single most disqualifying defect")
-    print("  for trend analysis. Blank = no consecutive annual years to measure.")
+    print("\n  Median absolute change in provincial cropland area over a 1-year")
+    print("  and a 5-year step. The 5-year column is the only one every product")
+    print("  can be scored on, since AAFC and NRCan publish at 5-year intervals.")
 
     sk.to_csv(os.path.join(FIGS_DIR, "07_skill_vs_census.csv"), index=False)
     pw.to_csv(os.path.join(FIGS_DIR, "07_product_pairs.csv"), index=False)
