@@ -544,7 +544,7 @@ Figure~\ref{fig:eo_vs_census_canada} shows this directly at the national scale. 
 
 The national series shows where that movement comes from. The Annual Crop Inventory's total runs from 51.2~Mha in 2011 to 43.2~Mha in 2017 and back to 48.1~Mha in 2025, an excursion of roughly 8~Mha. No physical process redistributes Canadian cropland on that scale within fourteen years, and the trajectory instead tracks documented changes in the product's own inputs: predominantly RADARSAT in 2011--2012, Landsat-8 alone in 2013, Sentinel-2 added from 2016 and RCM from 2021. Fitting a trend to this series without correction would report a large decline followed by a recovery, neither of which occurred.
 
-Taken together, no product is best on every criterion, and the choice depends on what the data is for. For national area accounting the Annual Crop Inventory, AAFC and NRCan are equivalent on the weighted measure and better than the two global products, but the Annual Crop Inventory cannot be used for trends without correction and AAFC and NRCan have no annual series to test. For provincial comparison ESRI is the strongest single choice among the products with a real annual record: the lowest unweighted error, and the highest cropland agreement with the Canadian products of either global map. It cannot be said to be corroborated by Copernicus --- the two agree on provincial totals but place cropland no more similarly than either does with the Canadian products. Copernicus is further limited by a record ending in 2019 and by the largest weighted error in the set.
+Taken together, no product is best on every criterion, and the choice depends on what the data is for. For a single national estimate of cropland area, the Annual Crop Inventory, NRCan and AAFC are equivalent, misplacing 7.9 to 8.3\% of the national total against 9.7\% for ESRI and 11.2\% for Copernicus. For change measured at five-year steps AAFC is the clear choice, combining that accuracy with by far the least spurious movement, 0.3\% against 9.2\% for the Annual Crop Inventory. For change measured annually the position is weaker: only three products have an annual series, the Annual Crop Inventory moves 9.2\% over five years and cannot be used for trends without correction, Copernicus ends in 2019 and has the largest weighted error in the set, and ESRI is left as the only workable option rather than a strong one --- its 3.2\% five-year movement is ten times AAFC's, and its weighted error is fourth of the five.
 
 What the comparison establishes most firmly is negative. The Annual Crop Inventory's interannual differences cannot be read as land-use change; NRCan disagrees with every other product and with the Census under both measures; and AAFC and the Annual Crop Inventory are not independent evidence. Those conclusions hold under either error measure and under both the area and pixel comparisons, which the ranking of the remaining products does not. To that list the pixel comparison adds one more: every pair of products disputes between a sixth and a third of Canada's cropland pixels, so none of them can stand in for another at field scale.
 
@@ -790,6 +790,38 @@ Landuse/Landcover maps cover all regions of Canada south of 60$^{\circ}$N, at a 
 % from the pipeline lookup tables. Re-run that script after changing them;
 % do not edit class_crosswalk.tex by hand.
 \input{class_crosswalk}
+
+\subsection{Extended Data: Stability by Province}\label{appendix:stability_province}
+
+Table~\ref{tab:stability} reports one median per product across all provinces. That figure conceals how unevenly the instability is distributed, and Table~\ref{tab:stability_province} gives it province by province.
+
+\begin{table}[H]
+\centering
+\caption{Median absolute change in cropland area between observations five years apart, by province. Provinces are ordered by cropland area. Copernicus is omitted: its record spans 2015--2019 and contains no five-year pair.}
+\label{tab:stability_province}
+\begin{tabular}{l r r r r}
+\hline
+\textbf{Province} & \textbf{AAFC} & \textbf{NRCan} & \textbf{ESRI} & \textbf{ACI} \\
+\hline
+Saskatchewan & 0.1 & 0.4 & 1.8 & 6.4 \\
+Alberta & 0.2 & 0.4 & 4.8 & 12.2 \\
+Manitoba & 0.0 & 0.5 & 2.6 & 8.7 \\
+Ontario & 0.7 & 0.6 & 0.8 & 4.0 \\
+Quebec & 0.6 & 1.1 & 0.9 & 5.5 \\
+British Columbia & 0.1 & 4.0 & 10.8 & 13.1 \\
+Prince Edward Island & 0.2 & 1.9 & 1.0 & 9.0 \\
+New Brunswick & 0.6 & 3.6 & 10.0 & 11.6 \\
+Nova Scotia & 0.2 & 4.0 & 10.9 & 17.4 \\
+Newfoundland and Labrador & 2.0 & \textbf{291.0} & 18.6 & 40.3 \\
+\hline
+\textit{All provinces pooled} & \textit{0.3} & \textit{0.6} & \textit{3.2} & \textit{9.2} \\
+\hline
+\end{tabular}
+\end{table}
+
+Three things are visible here that the pooled figure hides. AAFC is stable everywhere, not merely on average: it stays below 1\% in every province except Newfoundland. The Annual Crop Inventory is unstable everywhere, from 4.0\% in Ontario to 17.4\% in Nova Scotia, so its movement is a property of the product rather than of any one region. ESRI splits sharply by province, holding below 2\% in Saskatchewan, Ontario, Quebec and Prince Edward Island but exceeding 10\% in British Columbia, New Brunswick and Nova Scotia --- the same provinces where it disagrees most with the Census.
+
+NRCan's 291\% in Newfoundland is not a typographical error. The province holds 0.01~Mha of cropland and NRCan effectively gains or loses all of it between epochs, which is consistent with the $-96.3\%$ error against the Census in Table~\ref{tab:province_error}. It has no effect on any national figure and is reported because a product behaving this way in one province is a caution about using it in the others.
 
 \subsection{Extended Data: Driving Factors}\label{appendix:data_driving_factors}
 
