@@ -393,11 +393,11 @@ Each product was scored against each aggregate over all matched province-year pa
 \cline{2-4}\cline{6-8}\cline{10-12}
 \textbf{Product} & crop & +fal. & +tame & & crop & +fal. & +tame & & crop & +fal. & +tame \\
 \hline
-AAFC        & $+32$ & $+30$ & $+14$ & & 39.2 & 38.3 & 23.7 & & 24.5 & 22.2 & 8.3 \\
+AAFC        & $+32$ & $+30$ & $+14$ & & 39.2 & 38.3 & 23.7 & & 24.5 & 22.2 \\
 ACI         & $+29$ & $+29$ & $+22$ & & 38.8 & 37.9 & 27.2 & & 20.4 & 18.2 & \textbf{7.9} \\
-NRCan       & $+35$ & $+34$ & $+18$ & & 55.9 & 55.0 & 42.4 & & 22.9 & 20.6 & 8.2 \\
-Copernicus  & $+5$ & $+4$ & $\mathbf{-4}$ & & 16.4 & 16.0 & \textbf{18.3} & & 6.3 & 4.7 & 11.2 \\
-ESRI        & $+5$ & $+4$ & $\mathbf{-9}$ & & 17.6 & 16.9 & 19.6 & & 9.4 & 7.4 & 9.7 \\
+NRCan       & $+35$ & $+34$ & $+18$ & & 55.9 & 55.0 & 42.4 & & 22.9 & 20.6 \\
+Copernicus  & $+5$ & $+4$ & $\mathbf{-4}$ & & 16.4 & 16.0 & \textbf{18.3} & & 6.3 & 4.7 \\
+ESRI        & $+5$ & $+4$ & $\mathbf{-9}$ & & 17.6 & 16.9 & 19.6 & & 9.4 & 7.4 \\
 \hline
 \textit{Mean} & & & & & 33.6 & 32.8 & \textit{26.2} & & 16.7 & 14.6 & \textit{9.1} \\
 \hline
@@ -459,6 +459,8 @@ Because Canadian cropland is so unevenly distributed, a single average of provin
 
 Where each product fails is more useful than any average, and Table~\ref{tab:province_error} gives it directly. The pattern is consistent and splits the products in two. Across the Prairies, which hold 84\% of national cropland, the three Canadian products stay within 7\% and the two global products run 9--18\% low, with Copernicus worst in Alberta at $-17.5\%$. In the small eastern provinces the relationship inverts: the Annual Crop Inventory and NRCan overestimate New Brunswick and Nova Scotia by 67--105\%, while Copernicus is within 14\% of both. British Columbia is the sharpest single failure, where Copernicus maps 57\% less cropland than the Census reports.
 
+These are large errors on small areas, and how much they matter depends entirely on the question. For national or Prairie accounting they are close to irrelevant: New Brunswick and Nova Scotia together are 0.6\% of Canadian cropland, so NRCan's 105\% overestimate there moves the national total by about 0.15\%. For work on the Maritime provinces themselves they are not usable as they stand: an error of 40 to 105\% is larger than any agricultural change these provinces have plausibly undergone, so a trend computed from these products there would be reporting its own error. This does not rule out satellite work in the region --- it rules out taking these products' provincial area totals at face value. Either the products must be corrected against a Maritime-specific reference first, or the analysis must rest on something other than total area, such as field-level classification validated locally.
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.72\textwidth]{figures/census_scatter.png}
@@ -470,37 +472,27 @@ Figure~\ref{fig:census_scatter} plots the same comparison point by point, and th
 
 One Prairie result looks anomalous but is not. Against crops plus summerfallow plus tame pasture, AAFC is 13.1\% high in Manitoba against 3.6\% in Alberta and 6.9\% in Saskatchewan, and no other product shows the pattern (Table~\ref{tab:province_error}; AAFC 2015 and 2020 against the 2016 and 2021 Censuses). Against land in crops alone, however, AAFC overestimates by 22--23\% in Manitoba, 22--23\% in Saskatchewan and 26--28\% in Alberta, so the three provinces are indistinguishable and Manitoba is unremarkable. The explanation is that AAFC counts seeded forage as cropland while the Census counts it separately, as tame pasture. AAFC therefore reports more than the Census figure for land in crops in every Prairie province, by a similar margin each time. Adding tame pasture to the Census side closes that gap --- but by different amounts, because the provinces hold different quantities of it: tame pasture is 17.0\% of Alberta's crops-fallow-pasture total, 10.4\% of Saskatchewan's and only 6.8\% of Manitoba's. Alberta's reference grows enough to absorb nearly all of AAFC's excess, Manitoba's barely grows, and the residual 13.1\% is what is left over there. The Annual Crop Inventory shows no equivalent pattern because its code 122 already places pasture inside cropland, so its class matches the widened reference whatever a province's pasture share.
 
-These are large errors on small areas, and how much they matter depends entirely on the question. For national or Prairie accounting they are close to irrelevant: New Brunswick and Nova Scotia together are 0.6\% of Canadian cropland, so NRCan's 105\% overestimate there moves the national total by about 0.15\%. For work on the Maritime provinces themselves they are not usable as they stand: an error of 40 to 105\% is larger than any agricultural change these provinces have plausibly undergone, so a trend computed from these products there would be reporting its own error. This does not rule out satellite work in the region --- it rules out taking these products' provincial area totals at face value. Either the products must be corrected against a Maritime-specific reference first, or the analysis must rest on something other than total area, such as field-level classification validated locally.
-
-Five products constitute five pieces of evidence only if they fail independently. Two tests were run: whether the products report the same provincial areas, and whether they place cropland on the same ground. Only the second answers the question, because two products can report identical hectares for a province while disagreeing about every field in it --- one product's false positives cancelling the other's false negatives in the sum.
-
-Provincial area totals were compared first and answered little: AAFC and the Annual Crop Inventory differ by only 12.5\%, which the provenance already predicts since AAFC's inputs include the Annual Crop Inventory and NRCan. Those figures are retained as the last column of Table~\ref{tab:pixel_agreement} for comparison, but the pixel test is what the rest of this paragraph rests on.
-
-The pixel comparison gives a different and more useful answer (Table~\ref{tab:pixel_agreement}). Every pair was cross-tabulated cell by cell on a single common footprint --- pixels inside the ten provinces that all five products observe --- and scored by cropland intersection over union: of all pixels either product calls cropland, the fraction both do. Unlike an area difference, this cannot be inflated by offsetting errors.
-
-Two things follow. First, the products are much less alike than their area totals suggest: the closest pair in the set, the Annual Crop Inventory and NRCan, still disagree about 17\% of cropland pixels, and the furthest, AAFC and Copernicus, disagree about 31\%. Every pair disputes between a sixth and a third of the cropland, so no two of these products are interchangeable at field scale whatever their provincial totals say.
-
-Second, the ordering changes. On area, Copernicus and ESRI looked like the second-closest pair, which invited reading their agreement as independent corroboration. Pixel by pixel they are seventh of ten at 71.8\%, and every pairing among the three Canadian products is higher --- 78.7 to 83.0\%. The three Canadian products form a genuine family, as their shared inputs would predict, while Copernicus and ESRI agree with each other no more closely than either agrees with the Canadian products. Their earlier apparent convergence was agreement on totals, not on location.
+Five products are five pieces of evidence only if they fail independently. Table~\ref{tab:pixel_agreement} tests this directly, cross-tabulating every pair cell by cell at 2020 and scoring them by cropland intersection over union: of all pixels either product calls cropland, the fraction both do. Two results follow. The products are much less alike than their provincial totals suggest --- the closest pair, the Annual Crop Inventory and NRCan, still disagree about 17\% of cropland pixels, and the furthest, AAFC and Copernicus, about 31\% --- so no two of these products are interchangeable at field scale. And the three Canadian products form a family, agreeing with one another at 78.7 to 83.0\% while agreeing with the two global products at 68.7 to 73.7\%, which their shared inputs predict: AAFC's sources include both the Annual Crop Inventory and NRCan. Copernicus and ESRI, by contrast, agree with each other at 71.8\%, no more closely than either agrees with the Canadian products, so their similar provincial totals do not amount to independent corroboration.
 
 \begin{table}[H]
 \centering
 \caption{Pixel-by-pixel agreement between products at 100~m, all pairs at 2020 on one common footprint of 268~Mpx. Cropland IoU is the share of pixels called cropland by either product that both call cropland; it falls when two products place cropland differently even when they agree on how much exists, which an area comparison cannot detect. Agreement over all classes is dominated by forest and water and discriminates less.}
 \label{tab:pixel_agreement}
-\begin{tabular}{l r r r}
+\begin{tabular}{l r r}
 \hline
-\textbf{Pair} & \textbf{Cropland IoU (\%)} & \textbf{All classes (\%)} & \textbf{Area diff.\ (\%)} \\
+\textbf{Pair} & \textbf{Cropland IoU (\%)} & \textbf{All classes (\%)} \\
 \hline
-ACI -- NRCan & \textbf{83.0} & 83.2 & 23.3 \\
-AAFC -- ACI & 81.2 & 82.8 & 12.5 \\
-AAFC -- NRCan & 78.7 & 78.4 & 28.5 \\
+ACI -- NRCan & \textbf{83.0} & 83.2 \\
+AAFC -- ACI & 81.2 & 82.8 \\
+AAFC -- NRCan & 78.7 & 78.4 \\
 \hline
-ACI -- ESRI & 73.7 & 77.9 & 32.5 \\
-AAFC -- ESRI & 73.2 & 73.2 & 33.9 \\
-NRCan -- ESRI & 73.1 & 79.9 & 44.9 \\
-Copernicus -- ESRI & 71.8 & 81.7 & 21.2 \\
-NRCan -- Copernicus & 69.5 & 79.3 & 50.2 \\
-ACI -- Copernicus & 69.3 & 80.1 & 29.1 \\
-AAFC -- Copernicus & \textbf{68.7} & 74.7 & 31.2 \\
+ACI -- ESRI & 73.7 & 77.9 \\
+AAFC -- ESRI & 73.2 & 73.2 \\
+NRCan -- ESRI & 73.1 & 79.9 \\
+Copernicus -- ESRI & 71.8 & 81.7 \\
+NRCan -- Copernicus & 69.5 & 79.3 \\
+ACI -- Copernicus & 69.3 & 80.1 \\
+AAFC -- Copernicus & \textbf{68.7} & 74.7 \\
 \hline
 \end{tabular}
 \vspace{3pt}
@@ -508,8 +500,6 @@ AAFC -- Copernicus & \textbf{68.7} & 74.7 & 31.2 \\
 The upper block is the three Canadian products; the lower block is every pairing that crosses between the Canadian and the global products. All five are compared at 2020 except Copernicus, whose record ends in 2019 and which contributes that vintage. Pinning the year matters: scoring each pair at its own latest common year instead placed NRCan against Copernicus in 2015 and the Annual Crop Inventory against ESRI in 2025, so two products could appear less alike merely because their maps were a decade apart.
 
 The footprint is the set of pixels inside the ten provinces that all five products observe. Without it each pair sits on a different extent --- the Annual Crop Inventory, AAFC and NRCan carry nodata outside the agricultural extent while Copernicus and ESRI cover the northern territories as well --- and the values are not comparable between rows.
-
-The last column repeats the provincial-total difference for comparison. It ranks the pairs differently: Copernicus and ESRI are second closest on area and seventh on location.
 \end{minipage}
 \end{table}
 
