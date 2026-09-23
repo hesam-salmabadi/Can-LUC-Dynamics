@@ -255,13 +255,6 @@ A suite of topographic, edaphic, and anthropogenic variables was assembled to tr
 \end{tabular}
 \end{table}
 
-
-
-
-
-
-
-
 \section{Methods}\label{sec:methods}
 
 \subsection{Agricultural Suitability Modeling}\label{sec:suitability_modeling}
@@ -302,25 +295,14 @@ To rigorously assess the necessity of capturing non-linear relationships, partic
 \subsubsection{Model Interpretation and Feature Importance}\label{subsubsec:interpretation}
 To interpret the driving factors of agricultural suitability, we employed a dual approach combining Permutation Feature Importance and standardized coefficient analysis. While logistic regression coefficients indicate the directionality of relationships (positive or negative association), they can be misleading indicators of importance when features exhibit multicollinearity or scale differences, even after standardization. Therefore, we utilized Permutation Feature Importance to robustly rank predictors. This technique evaluates the importance of a feature by randomly shuffling its values in the test set while keeping other features static. The decrease in the model's performance (measured by Average Precision) is calculated for each shuffled feature; a larger drop indicates higher importance. This method effectively isolates the marginal contribution of each term to the model's predictive power, independent of the model's internal weights. We performed 10 random permutations for each feature to generate stability estimates (mean and standard deviation of the performance drop).
 
-
-
-
-
-
-
 \subsection{Modeling Neighborhood Effects}\label{subsec:neighborhood-effect}
 
 \textbf{[Content forthcoming]}
-
-
-
 
 \subsection{Scenario Design and Demand Modeling}\label{subsec:scenario-design}
 \revnote{Needs complete revision, not just extension. Fitting a trend to the handful of time points available is not a defensible basis for demand projection -- decide on an approach before rewriting, then redo nationally.}
 
 We modeled temporal changes in agricultural and urban area within a Bayesian framework to infer historical trends (2000–2020) and to generate scenario-based projections to 2060 (please see Appendix for more detail on historical trends for each class). For the agricultural class, we fitted three complementary models: (i) an asymptotic model \(\mu(x)=y_{\infty}+\Delta e^{-\lambda x}\), which enforces an eventual plateau by estimating the asymptote \(y_{\infty}\), an offset \(\Delta\), and a rate parameter \(\lambda\), thereby representing natural saturation limits; (ii) a linear trend model \(\mu(x)=a+bx\) that captures constant-rate change; and (iii) a piecewise linear scenario model with a fixed changepoint \(\tau=2020\), defined as \(\mu(x)=a+b_{1}(x-\tau)\) for \(x\le\tau\) and \(\mu(x)=a+b_{2}(x-\tau)\) for \(x>\tau\), with continuity at \(\tau\) and a positive-centered prior on \(b_{2}\) to encode an assumed post-2020 expansion. Because no observations exist after 2020, uncertainty in future agricultural trajectories is driven predominantly by the prior on \(b_{2}\) and by uncertainty in the estimated 2020 intercept. For the urban class, we implemented two Bayesian formulations: (i) a linear trend \(\mu(x)=a+bx\) with weakly informative priors, and (ii) a logistic (sigmoid) growth model to represent bounded expansion. The logistic model was specified on a fractional scale \(y_{\mathrm{frac}}=y/c\), where the carrying capacity \(c\) was given a mildly informative Normal prior centered at \(1.5\times\) the maximum observed urban area with a standard deviation equal to \(0.3\times\) that mean, thereby allowing capacity to vary while anchoring it to empirical bounds. The fractional logistic mean was parameterized as \(\mu_{\mathrm{frac}}(x)=L+\frac{K-L}{1+\exp[-r(x-t_{\mathrm{mid}})]}\), with \(L\) and \(K\) (lower and upper asymptotes) given logit-Normal priors, intrinsic rate \(r\), and midpoint \(t_{\mathrm{mid}}\); area-scale predictions were obtained via \(\mu(x)=c\,\mu_{\mathrm{frac}}(x)\). Observations for both urban and agricultural models were modeled using a Student's \(t\) likelihood to reduce sensitivity to outliers, and posterior inference was performed with MCMC (NUTS) in PyMC. Posterior predictive simulations to 2060 were summarized by medians and 50\% credible intervals to convey parameter and predictive uncertainty. 
-
-
 
 \begin{figure}[H]
     \centering
@@ -337,9 +319,6 @@ We modeled temporal changes in agricultural and urban area within a Bayesian fra
     \label{fig:agricultural-bayesian-models}
 \end{figure}
 
-
-
-
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.97\textwidth]{figures/bays_urban.pdf}
@@ -353,9 +332,6 @@ We modeled temporal changes in agricultural and urban area within a Bayesian fra
     }
     \label{fig:urban-bayesian-models}
 \end{figure}
-
-
-
 
 To explore plausible future trajectories, we considered five scenarios by combining predictions from different models for agricultural and urban area. For each scenario, annual time series for agriculture and urban were generated using posterior medians from the respective Bayesian models. In Scenario~4, agricultural expansion was modeled using the first quartile ($Q_\text{1}$, 25th percentile) of the posterior distribution for the post-2020 piecewise linear slope as a conservative scenario. All scenarios were constructed by combining these class-specific projections with constant values for water and wetland, and the forest area was calculated as the residual needed to maintain consistency in total land area. Specifically:
 
@@ -445,6 +421,16 @@ With the reference fixed, the five products were compared on three questions tha
 
 Agreement with the Census was assessed first. Provincial cropland area was extracted for every product and year and compared against the Census aggregate adopted in Section~\ref{subsec:reference_definition}, whose error figures are given in Table~\ref{tab:reference_definition}. Figure~\ref{fig:product_intercomparison}a shows the underlying province-year pairs.
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/product_intercomparison.png}
+\caption{Product intercomparison, all panels over the ten provinces at the 2016 and 2021 Censuses.
+\textbf{(a)} Each point is one province in one Census year: satellite cropland area on the vertical axis against the Census reference on the horizontal, both logarithmic because provincial cropland spans three orders of magnitude from Newfoundland at 0.01~Mha to Saskatchewan at 18.7~Mha. The dashed line is 1:1, so a point above it means the product maps more cropland than the Census reports. Colour identifies the product and marker shape repeats that identity. The cluster at the upper right is the Prairies, where all five products are close to the line; the scatter at the lower left is the Maritimes, where they diverge by up to a factor of two.
+\textbf{(b)} Median satellite-to-Census area ratio under each of the three candidate Census definitions, one bar per product. The dashed line at 1.0 is parity. Bars fall as the definition widens because the reference grows; only Copernicus and ESRI cross below parity at the widest definition.
+\textbf{(c)} Mean absolute percentage difference between each pair of products, over province-years where both are observed. This matrix involves the Census not at all --- it measures whether the products are independent of each other. Darker is greater disagreement. The pale cell at AAFC--ACI marks the closest pair in the set.}
+\label{fig:product_intercomparison}
+\end{figure}
+
 \begin{table}[H]
 \centering
 \caption{Signed percentage error by province, averaged over the 2016 and 2021 Censuses, against crops + summerfallow + tame pasture. Positive means the product maps more cropland than the Census reports. Provinces are ordered by cropland area; the last column gives each province\textquotesingle s cropland as a percentage of the Canadian total, so the weight each row carries in any national figure is visible. The first three rows account for 84\% of Canadian cropland; the last four for under 1\%.}
@@ -476,22 +462,25 @@ Because Canadian cropland is so unevenly distributed, a single average of provin
 
 Where each product fails is more useful than any average, and Table~\ref{tab:province_error} gives it directly. The pattern is consistent and splits the products in two. Across the Prairies, which hold 84\% of national cropland, the three Canadian products stay within 7\% and the two global products run 9--18\% low, with Copernicus worst in Alberta at $-17.5\%$. In the small eastern provinces the relationship inverts: the Annual Crop Inventory and NRCan overestimate New Brunswick and Nova Scotia by 67--105\%, while Copernicus is within 14\% of both. British Columbia is the sharpest single failure, where Copernicus maps 57\% less cropland than the Census reports.
 
-These are large errors on small areas, and how much they matter depends entirely on the question. For national or Prairie accounting they are close to irrelevant: New Brunswick and Nova Scotia together are 0.6\% of Canadian cropland, so NRCan's 105\% overestimate there moves the national total by about 0.15\%. For any analysis that treats the Maritime provinces as subjects in their own right they are disqualifying.
+One result in the Prairie block does not fit that pattern and is worth resolving. AAFC is within 3.6\% in Alberta and 6.9\% in Saskatchewan but 13.1\% high in Manitoba --- roughly double its error in either neighbour, and the largest Prairie discrepancy of any product except Copernicus in Alberta. The other four products put Manitoba between $-2.2$ and $+9.2\%$, so this is specific to AAFC rather than a property of the province, and Manitoba is large enough at 5.1~Mha and 11.6\% of national cropland for the discrepancy to matter.
+\revnote{AAFC reads 13.1\% high in Manitoba against 3.6\% in Alberta and 6.9\% in Saskatchewan, and no other product shows it. Cause not yet established --- candidates are the treatment of tame pasture in the AAFC legend, or an interaction with the 2011 \textit{too wet to seed} reclassification, which affected Manitoba most. Resolve before the Prairie numbers are used.}
+
+These are large errors on small areas, and how much they matter depends entirely on the question. For national or Prairie accounting they are close to irrelevant: New Brunswick and Nova Scotia together are 0.6\% of Canadian cropland, so NRCan's 105\% overestimate there moves the national total by about 0.15\%. For work on the Maritime provinces themselves they are not usable as they stand: an error of 40 to 105\% is larger than any agricultural change these provinces have plausibly undergone, so a trend computed from these products there would be reporting its own error. This does not rule out satellite work in the region --- it rules out taking these products' provincial area totals at face value. Either the products must be corrected against a Maritime-specific reference first, or the analysis must rest on something other than total area, such as field-level classification validated locally.
 
 The national time series (Figure~\ref{fig:eo_vs_census_canada}) shows the same structure at the aggregate scale: the three Census definitions span 35.3--45.9~Mha, Copernicus and ESRI fall inside that band, and AAFC, NRCan and the Annual Crop Inventory sit above its upper edge. Disaggregated by province (Figure~\ref{fig:eo_vs_census_provinces}), the overestimate is strongly uneven: Nova Scotia and New Brunswick run near twice the Census, while Manitoba and Saskatchewan are close to parity.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{figures/product_intercomparison.png}
-\caption{Product intercomparison. (a) Provincial cropland area from each product against the Census reference on logarithmic axes, with the 1:1 line; points above the line overestimate. (b) Median area ratio under each of the three candidate Census definitions, showing that the ordering of products is not stable across definitions. (c) Mean absolute percentage difference between each pair of products over co-observed province-years.}
-\label{fig:product_intercomparison}
-\end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/eo_vs_census_canada.png}
 \caption{National cropland area, 2000--2025. Five satellite products against the three nested Census definitions. The excursion in the Annual Crop Inventory between 2011 and 2017 is discussed under temporal stability.}
 \label{fig:eo_vs_census_canada}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/eo_vs_census_provinces.png}
+\caption{Provincial cropland area, 2000--2025, for each product against the three Census definitions. The overestimate is strongly uneven between provinces, and largest where fields are smallest.}
+\label{fig:eo_vs_census_provinces}
 \end{figure}
 
 Five products constitute five pieces of evidence only if they fail independently. Each pair was therefore compared directly, on province-years where both are observed (Figure~\ref{fig:product_intercomparison}c). AAFC and the Annual Crop Inventory differ by only 12.5\%, by a wide margin the closest pair in the set; both are produced by the same agency from overlapping inputs, and they should be treated as one opinion rather than two independent votes. Copernicus and ESRI are the next closest at 21.2\%, and this pairing carries more weight: they are independently produced global products, built from different sensors by different organisations, and they are also the two that agree most closely with the Census. NRCan is the consistent outlier, differing from Copernicus by 50.2\% and from ESRI by 44.9\%.
@@ -503,13 +492,6 @@ The Annual Crop Inventory is the most affected. Its national total runs from 51.
 Taken together, no product is best on every criterion, and the choice depends on what the data is for. For national area accounting the Annual Crop Inventory, AAFC and NRCan are equivalent on the weighted measure and better than the two global products, but the Annual Crop Inventory cannot be used for trends without correction and AAFC and NRCan have no annual series to test. For provincial comparison ESRI is the strongest single choice: the lowest unweighted error of the products with a real annual record, the highest rank correlation with the Census at 0.992, and independent agreement with Copernicus. Copernicus itself is limited by a record ending in 2019 and by the largest weighted error in the set.
 
 What the comparison establishes most firmly is negative. The Annual Crop Inventory's interannual differences cannot be read as land-use change; NRCan disagrees with every other product and with the Census under both measures; and AAFC and the Annual Crop Inventory are not independent evidence. Those conclusions hold under either error measure, which the ranking of the remaining products does not.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{figures/eo_vs_census_provinces.png}
-\caption{Provincial cropland area, 2000--2025, for each product against the three Census definitions. The overestimate is strongly uneven between provinces, and largest where fields are smallest.}
-\label{fig:eo_vs_census_provinces}
-\end{figure}
 
 These results have a definite scope. The comparison is of provincial area totals, not of maps. Two products can report identical provincial hectares while disagreeing about the classification of every individual field, and a product can score well through errors that offset within a province. These results therefore constrain which products are usable for area accounting; they do not establish per-pixel accuracy, which requires a probability sample of interpreted reference locations and is treated separately.
 
@@ -544,10 +526,6 @@ The frequency distributions of topographic, edaphic, and anthropogenic covariate
     \label{fig:feature-distributions}
 \end{figure}
 
-
-
-
-
 \subsection{Model Architecture and Complexity Selection}
 \revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 To determine the necessary functional form of the accessibility predictors, we conducted a structural comparison between three candidate architectures using spatially stratified cross-validation. The performance of each architecture is visualized in Figure \ref{fig:model_comparison}.
@@ -561,8 +539,6 @@ The \textbf{Baseline Linear Model}, which assumed monotonic relationships for al
     \label{fig:model_comparison}
 \end{figure}
 
-
-
 \subsection{Sample Size Sufficiency and Convergence}
 \revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 To assess the adequacy of the training data size and diagnosing bias-variance trade-offs, we computed learning curves using a stratified subsampling approach. As illustrated in Figure \ref{fig:learning_curve}, the model demonstrates rapid convergence, with training and cross-validation scores stabilizing after approximately 2,000 samples. The minimal gap between the training score (red) and cross-validation score (green) indicates that the model is not suffering from high variance (overfitting). Furthermore, the stabilization of the Average Precision (AP) at a high level ($\sim$0.85) suggests that the selected quadratic architecture is sufficiently complex to capture the underlying environmental drivers without learning noise. This plateau confirms that the full dataset provides ample statistical power and that further data collection would likely yield diminishing returns in predictive performance.
@@ -575,9 +551,6 @@ To assess the adequacy of the training data size and diagnosing bias-variance tr
     \label{fig:learning_curve}
 \end{figure}
 
-
-
-
 \subsection{Hyperparameter Optimization}
 \revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 Following architecture selection, the regularization strength ($C$) of the quadratic model was tuned via grid search to balance sensitivity and precision. As illustrated in Figure \ref{fig:hyperparameter_tuning}, model performance exhibited a rapid ascent followed by a stable plateau, indicating that increasing model complexity beyond a certain threshold yielded negligible returns. While the absolute maximum Average Precision was observed at a relaxed regularization setting ($C \approx 5.69 \times 10^5$), we selected a \textbf{parsimonious optimum} of $C = 8.29 \times 10^{-3}$. This value achieved performance statistically equivalent to the maximum (within 0.005 AP) while imposing significantly stronger regularization. This decision prioritizes model generalizability, ensuring that the selected quadratic features represent robust environmental signals rather than overfitting to noise in the training blocks.
@@ -588,8 +561,6 @@ Following architecture selection, the regularization strength ($C$) of the quadr
     \caption{Hyperparameter tuning of the regularization strength ($C$).}
     \label{fig:hyperparameter_tuning}
 \end{figure}
-
-
 
 \subsection{Model Performance and Spatial Generalization}
 \revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
@@ -614,10 +585,6 @@ The final parsimonious quadratic model ($C \approx 0.008$) demonstrated stabilit
         \bottomrule
     \end{tabular}
 \end{table}
-
-
-
-
 
 \subsection{Drivers of Agricultural Suitability}
 \revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
@@ -667,14 +634,6 @@ Figure \ref{fig:final_map} presents the final predicted agricultural suitability
     \label{fig:final_map}
 \end{figure}
 
-
-
-
-
-
-
-
-
 \section{Overall Trends}
 \revnote{Ontario pilot only. Must be re-run for all of Canada before this stands as a national result.}
 
@@ -722,18 +681,6 @@ Combining absolute urban growth with relative agricultural decay completely resh
     \item \textbf{Methodological Best Practices:} This hybrid approach demonstrates that applying uniform mathematical models (e.g., forcing all land classes into linear or all into exponential models) obscures critical geospatial realities. Urban growth behaves like a physical creeping footprint (linear), while agriculture behaves like an ecological population under stress (exponential decay). Future remote sensing models should inherently adopt mixed-method frameworks when projecting distinct land-use ontologies.
 \end{itemize}
 
-
-
-
-
-
-
-
-
-
-
-
-
 \section{Analysis of Spatial Neighborhood Effects}
 [Content forthcoming]
 
@@ -760,8 +707,6 @@ Combining absolute urban growth with relative agricultural decay completely resh
 
 \section{Conclusions}
 [Content forthcoming]
-
-
 
 % Start the appendix
 \appendix
@@ -807,13 +752,6 @@ Edaphic conditions were represented by soil property covariates---including soil
 \label{appendix:fig_driving_factors}
 \end{figure}
 
-
-
-
-
-
-
-
 \section{Future Scenarios}
 
 1- the absolute values for each class the uncertainty  EO are estimating the almost similar  arae for urban and agricutlru (the trends though are not the same )
@@ -826,25 +764,12 @@ a table showing the absolute values for urban area per province from Agriculture
 the census shows great decline in agricultural area 
 the remote sesning based shows varied trend 
 
-
-
-
-
-
 3- we can check with anciallry data to support our claim
 1 census data for agricultural area : this one does not support our rs based data (pasture and grass land are included in census therefore we have bigger area from cenus compre to EO)
 2- cenus data for poplulation: this one supports the urban growth trend we see in the remote sensing data (expcept for new foundland and labrador where population is declining but urban area is increasing)
 3- deforestaion rate in ontario quebec and bs (this should be constant ) should be different from Alberta saskatchewan and manitoba (this should be increasing)  
 
-
-
-
-
-
-
 Crop land from census 
-
-
 
 \bibliographystyle{plainnat}  % or another style, e.g., abbrvnat, unsrtnat
 \bibliography{ref,dataset}    % your .bib files
