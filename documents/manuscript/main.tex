@@ -409,9 +409,16 @@ Bias is the median of satellite area divided by Census area, expressed as a perc
 \end{minipage}
 \end{table}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/definition_bias.png}
+\caption{Median ratio of satellite cropland area to Census area under each candidate Census definition, over the ten provinces at the 2016 and 2021 Censuses. For each product and definition the ratio is computed for all 20 province-year points and the median is plotted; the dashed line at 1.0 is where satellite and Census areas are equal. Bars fall as the reference widens because the Census aggregate grows. Only Copernicus and ESRI cross below the line at the widest definition.}
+\label{fig:definition_bias}
+\end{figure}
+
 Widening the reference improves agreement on both measures. Mean unweighted error falls from 33.6\% against crops alone to 26.2\% against the widest aggregate, and the area-weighted figure falls further, from 16.7\% to 9.1\%. On that basis crops plus summerfallow plus tame pasture is adopted as the reference definition throughout.
 
-The improvement is not uniform, and the bias columns show why. AAFC, the Annual Crop Inventory and NRCan overestimate under every definition, by 29--35\% against crops alone, and adding tame pasture to the reference closes much of that gap. Copernicus and ESRI start close to parity at $+4$ to $+5\%$ and cross to $-4$ and $-9\%$ once pasture is included: they are the only two products that change sign, and the widest definition overshoots what they measure. The most economical reading is that their \textit{Cropland} classes already include seeded forage: this is explicit for the Annual Crop Inventory, where code 122 is mapped to \textit{Cropland} by construction, and implicit for AAFC, whose IPCC-aligned cropland definition admits perennial forage. Copernicus and ESRI appear to map something closer to annual cropland proper, and adding pasture to the reference therefore moves the target away from what they measure.
+The improvement is not uniform, and the bias columns of Table~\ref{tab:reference_definition}, plotted in Figure~\ref{fig:definition_bias}, show why. AAFC, the Annual Crop Inventory and NRCan overestimate under every definition, by 29--35\% against crops alone, and adding tame pasture to the reference closes much of that gap. Copernicus and ESRI start close to parity at $+4$ to $+5\%$ and cross to $-4$ and $-9\%$ once pasture is included: they are the only two products that change sign, and the widest definition overshoots what they measure. The most economical reading is that their \textit{Cropland} classes already include seeded forage: this is explicit for the Annual Crop Inventory, where code 122 is mapped to \textit{Cropland} by construction, and implicit for AAFC, whose IPCC-aligned cropland definition admits perennial forage. Copernicus and ESRI appear to map something closer to annual cropland proper, and adding pasture to the reference therefore moves the target away from what they measure.
 
 No single definition makes every product unbiased, and none should be expected to: the products do not share a definition of cropland with each other, let alone with the Census. What the exercise establishes is that the reference must be stated explicitly, because the choice moves measured bias by up to 18 percentage points and reverses its sign for two of the five products.
 
@@ -420,18 +427,6 @@ No single definition makes every product unbiased, and none should be expected t
 With the reference fixed, the five products were compared on three questions: how closely does each track the Census, are the products independent of one another, and does each one change only when the land changes.
 
 Agreement with the Census was assessed first. Provincial cropland area was extracted for every product and year and compared against the Census aggregate adopted in Section~\ref{subsec:reference_definition}, whose error figures are given in Table~\ref{tab:reference_definition}.
-
-Figure~\ref{fig:product_intercomparison}a plots every province-year pair behind those figures, and the shape of the scatter is the first result. All five products track the 1:1 line across three orders of magnitude, so none is systematically confused about which provinces hold cropland and which do not. The agreement is much tighter at the top of the range than at the bottom: in the Prairie cluster the products sit close to the line and close to each other, while in the Maritime scatter they separate by up to a factor of two and fall on both sides of it. The dispersion is therefore not uniform noise but a property of province size, and it is the reason a single averaged error statistic is misleading here.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{figures/product_intercomparison.png}
-\caption{Product intercomparison. Every quantity here is a provincial \textit{area total} in hectares; no panel compares maps pixel by pixel, so two products can agree closely while disagreeing about individual fields.
-\textbf{(a)} Satellite cropland area against the Census reference. Each point is one province in one Census year, using 2016 and 2021 for all five products --- 20 points each. Both axes are logarithmic because provincial cropland runs from 0.01~Mha in Newfoundland to 18.7~Mha in Saskatchewan, and a linear axis would compress eight provinces into the corner. The dashed line marks equality: a point on it means the product and the Census report the same area, above it means the product maps more, below it less. Each product is given both a colour and its own marker shape, so the products remain distinguishable in greyscale and to colourblind readers. The tight cluster at the upper right is the Prairies; the scattered points at the lower left are the Maritimes.
-\textbf{(b)} For each product and each candidate Census definition, the ratio of satellite area to Census area is computed for all 20 province-year points and the median of those 20 values is plotted. For Copernicus against the widest definition the individual ratios run from 0.42 in British Columbia to 1.42 in New Brunswick, and their median is 0.96 --- the bar shown. The dashed line at 1.0 is where satellite and Census areas are equal.
-\textbf{(c)} Disagreement between products, with the Census playing no part. For each pair, the absolute difference in provincial area is expressed as a percentage of their mean and averaged over every province-year both products observe. The year coverage differs by pair because the products do: AAFC and the Annual Crop Inventory overlap only in 2015 and 2020 (20 points), the Annual Crop Inventory and ESRI overlap across 2017--2025 (90 points). Darker cells mean greater disagreement.}
-\label{fig:product_intercomparison}
-\end{figure}
 
 \begin{table}[H]
 \centering
@@ -463,6 +458,15 @@ Newfoundland & 0.01 & $+21.7$ & $+13.6$ & $-96.3$ & $-34.6$ & $-45.7$ & 0.0 \\
 Because Canadian cropland is so unevenly distributed, a single average of provincial percentage errors is not a useful summary: Saskatchewan and Alberta hold 72\% of it and Newfoundland holds 0.02\%, so an unweighted mean is driven by provinces that contain almost no cropland. The area-weighted error in Table~\ref{tab:reference_definition} is the figure that answers how much of Canada's cropland a product misplaces, and on it the three Canadian products are close to indistinguishable at 7.9--8.3\%, with ESRI at 9.7\% and Copernicus at 11.2\%.
 
 Where each product fails is more useful than any average, and Table~\ref{tab:province_error} gives it directly. The pattern is consistent and splits the products in two. Across the Prairies, which hold 84\% of national cropland, the three Canadian products stay within 7\% and the two global products run 9--18\% low, with Copernicus worst in Alberta at $-17.5\%$. In the small eastern provinces the relationship inverts: the Annual Crop Inventory and NRCan overestimate New Brunswick and Nova Scotia by 67--105\%, while Copernicus is within 14\% of both. British Columbia is the sharpest single failure, where Copernicus maps 57\% less cropland than the Census reports.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/census_scatter.png}
+\caption{Provincial cropland area from each product against the Census reference, one point per province per Census year, 2016 and 2021. Both axes are logarithmic because provincial cropland runs from 0.01~Mha in Newfoundland to 18.7~Mha in Saskatchewan and a linear axis would compress eight provinces into the corner. The dashed line marks equality: above it the product maps more cropland than the Census reports, below it less. Each product carries both a colour and its own marker shape so the products stay distinguishable in greyscale. The tight cluster at the upper right is the Prairies; the scatter at the lower left is the Maritimes.}
+\label{fig:census_scatter}
+\end{figure}
+
+Figure~\ref{fig:census_scatter} plots the same comparison point by point, and the shape of the scatter carries one further result. All five products track the 1:1 line across three orders of magnitude, so none is systematically confused about which provinces hold cropland. The agreement is much tighter at the top of the range than at the bottom: the Prairie points sit close to the line and close to each other, while the Maritime points separate by up to a factor of two and fall on both sides of it. The dispersion is a property of province size rather than uniform noise, which is why the two error measures in Table~\ref{tab:reference_definition} disagree so sharply.
 
 One result in the Prairie block appears anomalous and is worth resolving, because it turns out not to be. AAFC is 13.1\% high in Manitoba against 3.6\% in Alberta and 6.9\% in Saskatchewan, roughly double its error in either neighbour, and no other product shows it. Manitoba is 11.6\% of national cropland, so the discrepancy is large enough to matter.
 
