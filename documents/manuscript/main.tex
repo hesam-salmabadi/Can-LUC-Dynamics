@@ -103,7 +103,7 @@ Data array structure of the multi-layer xarray Dataset used for land use modelin
 
 \subsection{Land Use and Land Cover Data}\label{subsec:land-use}
 
-No single land cover product covers the full period, extent and thematic detail this study requires, so five were assembled into a common data cube (Table~\ref{tab:lulc_products}). Two are Canadian and three are global. The AAFC Land Use product \citep{aafc_landuse} supplies the long baseline, with five-yearly maps from 2000; the AAFC Annual Crop Inventory supplies the only annual national series and the only crop-type detail; the NRCan Land Cover of Canada, Copernicus CGLS-LC100 and Esri/Impact Observatory products supply independent views built from different sensors and different classifiers.
+No single land cover product covers the full period, extent and thematic detail this study requires, so five were assembled into a common data cube (Table~\ref{tab:lulc_products}). Two are Canadian and three are global. The AAFC Land Use product \citep{aafc_landuse} supplies the long baseline, with five-yearly maps from 2000; the AAFC Annual Crop Inventory \citep{aafc_aci} supplies the only annual national series and the only crop-type detail; the NRCan Land Cover of Canada \citep{nrcan_landcover}, Copernicus CGLS-LC100 \citep{esa_copernicus_2022} and Esri/Impact Observatory \citep{esri_lulc} products supply independent views built from different sensors and different classifiers.
 
 Using several products is not redundancy. Each is a model output rather than an observation, and their disagreements are informative: where independent products converge the estimate is better supported, and where they diverge the divergence localises the uncertainty. Section~\ref{subsec:driving-factors} onward therefore treats product identity as an explicit dimension of the analysis rather than selecting one product in advance.
 
@@ -137,6 +137,38 @@ Three harmonisation decisions affect the results directly and are stated here ra
 
 Only grassland required a scheme change during the work. Managed and unmanaged grassland were initially separate classes, but only the Annual Crop Inventory can distinguish them; the other four products structurally cannot. The distinction was therefore not a national signal but an artefact of which product happened to be the source, and the two classes were merged into a single \textit{Grassland} class.
 
+
+\subsection{Census of Agriculture Reference Data}\label{subsec:census}
+
+The Census of Agriculture is used as the reference against which the satellite products are evaluated. It is a complete enumeration rather than a sample: every agricultural operation in Canada reports its land use directly, at five-year intervals (2001, 2006, 2011, 2016, 2021 over the period considered here). Provincial totals were obtained from Statistics Canada table 32-10-0153 \citep{statcan_landuse_historical}.
+
+The Census partitions the total area of farms into four mutually exclusive land-use categories, which sum exactly to the reported total (Table~\ref{tab:census_classes}). This exhaustive structure is what makes it usable as a reference: any aggregate formed from these categories has an unambiguous definition, and the aggregates are strictly nested.
+
+\begin{table}[htbp]
+\centering
+\caption{Census of Agriculture land-use categories. The four component categories sum exactly to the total area of farms. Values are national totals for 2021, in Mha.}
+\label{tab:census_classes}
+\begin{tabular}{p{3.1cm} r p{8.2cm}}
+\hline
+\textbf{Category} & \textbf{2021} & \textbf{Definition} \\
+\hline
+Land in crops & 37.9 & Land seeded to annual or perennial field crops, fruit, vegetables, sod and nursery products \\[3pt]
+Summerfallow & 0.5 & Cultivated land deliberately left unsown for a season to control weeds or conserve moisture \\[3pt]
+Tame or seeded pasture & 4.8 & Land seeded to forage and used for grazing or hay, including improved pasture \\[3pt]
+All other land & 18.9 & Residual: natural land for pasture, farm woodland and wetland, idle land, farmyards, buildings and lanes \\[3pt]
+\hline
+\textbf{Total area of farms} & \textbf{62.2} & Sum of the four categories above \\
+\hline
+\end{tabular}
+\end{table}
+
+Two properties of the Census constrain how it can be read as ground truth, and both are asymmetries with respect to the satellite products rather than random error.
+
+First, the Census counts \textit{land in census farms}, defined from 2021 onward as an operation reporting revenues or expenses to the Canada Revenue Agency. Cultivated land belonging to operations below that reporting threshold is invisible to the Census while remaining plainly visible to a satellite. The Census is therefore a lower bound on cultivated area, not an unbiased estimate of it, and the direction of that bias is known.
+
+Second, the accounting unit differs. The Census records land \textit{as reported by the operator}, in whole parcels; the satellite products record spectral signature, pixel by pixel. A farm parcel containing a hedgerow, a farm lane and a drainage ditch is reported by its operator as one area of cropland, while the same parcel resolves into several cover types at 30~m. This difference has no fixed sign and is examined directly in Section~\ref{subsec:reference_definition}.
+
+The 2021 Census also changed its definition of a census farm to the CRA-reporting basis described above, which Statistics Canada identifies as a significant conceptual change. Comparisons spanning 2021 and earlier years are therefore not strictly like-for-like, and this is noted wherever it affects a result.
 
 \subsection{Study Extent}
 
@@ -330,6 +362,103 @@ To explore plausible future trajectories, we considered five scenarios by combin
 \textit{How we combine Suitability + Neighborhood + Scenarios to generate the final maps}
 
 \section{Results}
+
+\subsection{Selecting a Like-for-Like Reference Definition}\label{subsec:reference_definition}
+
+Before any product can be judged against the Census, the two sides must be made to mean the same thing. The satellite \textit{Cropland} class and the Census category \textit{land in crops} are not equivalent, and the gap between them is not a detail: it determines both the size and the sign of every error reported afterwards.
+
+Three nested Census aggregates were therefore tested as candidate references: land in crops alone; crops plus summerfallow; and crops plus summerfallow plus tame or seeded pasture. The first is the narrowest reading of ``cropland''. The second adds cultivated land that happens to be unsown in the census year --- spectrally bare, but inside the field boundary and part of the cropping system. The third adds seeded forage, which the harmonisation already folds into the satellite \textit{Cropland} class for the Annual Crop Inventory (Section~\ref{subsec:land-use}) and which several products appear to capture implicitly.
+
+Each product was scored against each aggregate over all matched province-year pairs. Census years were paired with the nearest product year within two years, and the realised offset is reported rather than assumed. Table~\ref{tab:reference_definition} gives the result.
+
+\begin{table}[htbp]
+\centering
+\caption{Effect of the Census reference definition on measured agreement. Cell values are the mean absolute percentage error across matched province-year pairs; the ratio columns give the median of EO area divided by Census area, where 1.00 denotes no systematic bias. Widening the reference reduces mean error across the five products, but not uniformly.}
+\label{tab:reference_definition}
+\begin{tabular}{l ccc c ccc}
+\hline
+& \multicolumn{3}{c}{\textbf{MAPE (\%)}} & & \multicolumn{3}{c}{\textbf{Median EO / Census}} \\
+\cline{2-4}\cline{6-8}
+\textbf{Product} & crop & +fallow & +tame & & crop & +fallow & +tame \\
+\hline
+AAFC        & 36.0 & 33.1 & \textbf{18.8} & & 1.31 & 1.26 & 1.13 \\
+ACI         & 43.2 & 41.6 & \textbf{28.7} & & 1.37 & 1.34 & 1.22 \\
+NRCan       & 54.4 & 53.0 & \textbf{40.3} & & 1.34 & 1.34 & 1.17 \\
+Copernicus  & \textbf{16.4} & 16.0 & 18.3 & & 1.05 & 1.04 & 0.96 \\
+ESRI        & \textbf{17.6} & 16.9 & 19.6 & & 1.05 & 1.04 & 0.91 \\
+\hline
+\textit{Mean} & 33.5 & 32.1 & \textit{\textbf{25.1}} & & \multicolumn{3}{c}{\textit{mean $|$ratio $-$ 1$|$: 0.224, 0.206, \textbf{0.129}}} \\
+\hline
+\end{tabular}
+\end{table}
+
+Widening the reference improves agreement on average. Mean absolute percentage error falls from 33.5\% against crops alone to 25.1\% against the widest aggregate, and mean absolute bias falls from 23.8\% to 15.8\%. Measured as departure from unity, the mean absolute deviation of the area ratio nearly halves, from 0.224 to 0.129. On that basis crops plus summerfallow plus tame pasture is adopted as the reference definition throughout.
+
+The improvement is not uniform, and the pattern of exceptions is itself a result. AAFC, the Annual Crop Inventory and NRCan all improve substantially when tame pasture is added --- AAFC roughly halves its error --- while Copernicus and ESRI become slightly worse, moving from a 4--5\% overestimate against crops alone to a 4--9\% underestimate against the widest aggregate. The three products that improve are precisely the three that overestimate cropland under every definition. The most economical reading is that their \textit{Cropland} classes already include seeded forage: this is explicit for the Annual Crop Inventory, where code 122 is mapped to \textit{Cropland} by construction, and implicit for AAFC, whose IPCC-aligned cropland definition admits perennial forage. Copernicus and ESRI appear to map something closer to annual cropland proper, and adding pasture to the reference therefore moves the target away from what they measure.
+
+No single definition makes every product unbiased, and none should be expected to: the products do not share a definition of cropland with each other, let alone with the Census. What the exercise establishes is that the reference must be stated explicitly, because the choice moves measured bias by up to 18 percentage points and reverses its sign for two of the five products.
+
+\subsection{Intercomparison of Land Cover Products}\label{subsec:product_intercomparison}
+
+With the reference fixed, the five products were compared on three questions that a user of the data must answer in order: how closely does each track the Census, are the products independent of one another, and does each one change only when the land changes.
+
+\paragraph{Agreement with the Census.}
+Provincial cropland area was extracted for every product and year and compared against the Census aggregate adopted in Section~\ref{subsec:reference_definition}. Table~\ref{tab:product_skill} summarises the outcome and Figure~\ref{fig:product_intercomparison}a shows the underlying province-year pairs.
+
+\begin{table}[htbp]
+\centering
+\caption{Agreement between each product and the Census of Agriculture (crops + summerfallow + tame pasture) across matched province-year pairs. Spearman correlation is computed on provincial areas.}
+\label{tab:product_skill}
+\begin{tabular}{l c r r r r r}
+\hline
+\textbf{Product} & \textbf{$n$} & \textbf{Median ratio} & \textbf{Bias (\%)} & \textbf{MAPE (\%)} & \textbf{MAE (Mha)} & \textbf{Spearman} \\
+\hline
+Copernicus & 20 & 0.96 & $-7.9$ & 18.3 & 0.49 & 0.986 \\
+AAFC       & 50 & 1.13 & $+17.0$ & 18.8 & 0.31 & 0.975 \\
+ESRI       & 20 & 0.91 & $-8.8$ & 19.6 & 0.42 & 0.992 \\
+ACI        & 30 & 1.22 & $+26.0$ & 28.7 & 0.51 & 0.976 \\
+NRCan      & 30 & 1.17 & $+19.3$ & 40.3 & 0.37 & 0.974 \\
+\hline
+\end{tabular}
+\end{table}
+
+Every product ranks the provinces almost perfectly, with Spearman correlations between 0.974 and 0.992. The products agree on \textit{where} cropland is; they disagree on \textit{how much}. Errors are systematic rather than scattered --- the bias column accounts for most of the mean absolute error in every case --- which means they are correctable in principle, but must not be ignored.
+
+The national time series (Figure~\ref{fig:eo_vs_census_canada}) shows the same structure at the aggregate scale: the three Census definitions span 35.3--45.9~Mha, Copernicus and ESRI fall inside that band, and AAFC, NRCan and the Annual Crop Inventory sit above its upper edge. Disaggregated by province (Figure~\ref{fig:eo_vs_census_provinces}), the overestimate is strongly uneven: Nova Scotia and New Brunswick run near twice the Census, while Manitoba and Saskatchewan are close to parity.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/product_intercomparison.png}
+\caption{Product intercomparison. (a) Provincial cropland area from each product against the Census reference on logarithmic axes, with the 1:1 line; points above the line overestimate. (b) Median area ratio under each of the three candidate Census definitions, showing that the ordering of products is not stable across definitions. (c) Mean absolute percentage difference between each pair of products over co-observed province-years.}
+\label{fig:product_intercomparison}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/eo_vs_census_canada.png}
+\caption{National cropland area, 2000--2025. Five satellite products against the three nested Census definitions. The excursion in the Annual Crop Inventory between 2011 and 2017 is discussed under temporal stability.}
+\label{fig:eo_vs_census_canada}
+\end{figure}
+
+\paragraph{Independence of the products.}
+Five products constitute five pieces of evidence only if they fail independently. Each pair was therefore compared directly, on province-years where both are observed (Figure~\ref{fig:product_intercomparison}c). AAFC and the Annual Crop Inventory differ by only 12.5\%, by a wide margin the closest pair in the set; both are produced by the same agency from overlapping inputs, and they should be treated as one opinion rather than two independent votes. Copernicus and ESRI are the next closest at 21.2\%, and this pairing carries more weight: they are independently produced global products, built from different sensors by different organisations, and they are also the two that agree most closely with the Census. NRCan is the consistent outlier, differing from Copernicus by 50.2\% and from ESRI by 44.9\%.
+
+\paragraph{Temporal stability.}
+For trend analysis the decisive property is not accuracy in any single year but whether a product moves only when the land moves. Canadian cropland does not change by several percent annually; a product that does is responding to its own sensor and method changes. Median absolute year-over-year change in provincial cropland area was 0.05\% for Copernicus, 3.3\% for ESRI and 4.4\% for the Annual Crop Inventory. AAFC and NRCan are published at five-year intervals and provide no consecutive annual pairs, so their stability is untested rather than good.
+
+The Annual Crop Inventory is the most affected. Its national total runs from 51.2~Mha in 2011 to 43.2~Mha in 2017 and back to 48.1~Mha in 2025, an excursion of roughly 8~Mha. No physical process redistributes Canadian cropland on that scale within fourteen years, and the trajectory instead tracks documented changes in the product's own inputs: predominantly RADARSAT in 2011--2012, Landsat-8 alone in 2013, Sentinel-2 added from 2016 and RCM from 2021. Fitting a trend to this series without correction would report a large decline followed by a recovery, neither of which occurred. The Copernicus figure of 0.05\% should be read with equal caution in the opposite direction: a product that barely changes between years is not thereby precise, and its five-year record is too short to establish stability.
+
+Taken together, ESRI offers the most defensible basis for national cropland accounting over the satellite era --- small bias against the Census, correct provincial ordering, a genuine annual series from 2017, and independent corroboration from Copernicus. The Annual Crop Inventory remains indispensable for crop-type detail and is the only long annual record, but its area totals require correction and its interannual differences should not be interpreted as land-use change.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/eo_vs_census_provinces.png}
+\caption{Provincial cropland area, 2000--2025, for each product against the three Census definitions. The overestimate is strongly uneven between provinces, and largest where fields are smallest.}
+\label{fig:eo_vs_census_provinces}
+\end{figure}
+
+\paragraph{Scope of these results.}
+The comparison is of provincial area totals, not of maps. Two products can report identical provincial hectares while disagreeing about the classification of every individual field, and a product can score well through errors that offset within a province. These results therefore constrain which products are usable for area accounting; they do not establish per-pixel accuracy, which requires a probability sample of interpreted reference locations and is treated separately.
 
 \subsection{Exploratory Analysis}
 \label{subsec:exploratory-analysis}
