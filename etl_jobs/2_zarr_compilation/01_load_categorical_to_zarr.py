@@ -49,6 +49,27 @@ OTHER = 7
 NODATA_CLASS = -9999
 
 
+# =========================================================
+# CLASS 2 IS "FOREST AND SHRUBLAND", NOT "FOREST"
+# =========================================================
+#
+# Renamed 2026-09-23. The membership is unchanged -- shrubland has always been
+# mapped here (NRCan 8 and 11, ACI 50, Copernicus 20) -- but the class was
+# labelled "Forest", which understated its contents and invited anyone reading
+# a forest area to take it as pure forest.
+#
+# The grouping matters because shrubland has no class of its own in this scheme
+# and forest and grassland are both defensible destinations for it. NRCan 8 and
+# 11 alone are roughly a tenth of Canada's land pixels, so the choice moves a
+# large area between two reported classes with nothing on the ground changing.
+# Naming the class for what it holds makes that visible rather than hidden.
+#
+# DOWNSTREAM: report class 2 as "forest and shrubland". Do not label it as
+# forest, and do not compare it against a forest-only reference without
+# accounting for the shrubland component.
+# =========================================================
+
+
 def _build_aafc_lut(default=OTHER):
     """AAFC Land Use code -> 7-class scheme.
 
@@ -71,7 +92,7 @@ def _build_aafc_lut(default=OTHER):
     lut = np.full(256, default, dtype=np.int16)
     lut[[51, 52, 55, 56]] = 0                          # 0: Cropland
     lut[[63, 64, 65, 66, 67, 68, 69]] = 1              # 1: Grassland
-    lut[[41, 43, 47, 49]] = 2                          # 2: Forest
+    lut[[41, 43, 47, 49]] = 2                          # 2: Forest and shrubland
     lut[31] = 3                                        # 3: Water
     lut[[42, 44, 48,                                   # 4: Wetland (forest wetland
          73, 74, 75, 76, 78, 79]] = 4                  #    + wetland by ecozone)
@@ -120,7 +141,7 @@ def _build_nrcan_lut(default=OTHER):
     lut = np.full(256, default, dtype=np.int16)
     lut[15] = 0                                        # 0: Cropland
     lut[[10, 12]] = 1                                  # 1: Grassland
-    lut[[1, 2, 5, 6, 8, 11]] = 2                       # 2: Forest (+shrubland)
+    lut[[1, 2, 5, 6, 8, 11]] = 2                       # 2: Forest and shrubland (8, 11)
     lut[18] = 3                                        # 3: Water
     lut[14] = 4                                        # 4: Wetland
     lut[17] = 5                                        # 5: Urban
@@ -157,7 +178,7 @@ def _build_aci_lut(default=OTHER):
     lut[[120, 121, 122, 130, 131]] = 0                 # 0: Cropland (+ 122 pasture/forage)
     lut[132:200] = 0                                   #    all crop types
     lut[110] = 1                                       # 1: Grassland
-    lut[[50, 200, 210, 220, 230]] = 2                  # 2: Forest (+shrubland 50)
+    lut[[50, 200, 210, 220, 230]] = 2                  # 2: Forest and shrubland (50)
     lut[20] = 3                                        # 3: Water
     lut[[80, 85]] = 4                                  # 4: Wetland (+peatland)
     lut[34] = 5                                        # 5: Urban
@@ -231,7 +252,7 @@ def _build_copernicus_lut(default=OTHER):
     lut = np.full(256, default, dtype=np.int16)
     lut[40] = 0                                          # 0: Cropland
     lut[30] = 1                                          # 1: Grassland
-    lut[[111, 112, 113, 114, 115, 116,                   # 2: Forest
+    lut[[111, 112, 113, 114, 115, 116,                   # 2: Forest and shrubland
          121, 122, 123, 124, 125, 126, 20]] = 2          #    (+ shrubs)
     lut[[80, 200]] = 3                                   # 3: Water
     lut[90] = 4                                          # 4: Wetland
@@ -280,7 +301,7 @@ def _build_esri_lut(default=OTHER):
     lut = np.full(256, default, dtype=np.int16)
     lut[5] = 0                                           # 0: Cropland
     lut[11] = 1                                          # 1: Grassland
-    lut[2] = 2                                           # 2: Forest (trees)
+    lut[2] = 2                                           # 2: Forest and shrubland (trees only here)
     lut[1] = 3                                           # 3: Water
     lut[4] = 4                                           # 4: Wetland (flooded veg)
     lut[7] = 5                                           # 5: Urban (built area)

@@ -46,7 +46,13 @@ OUT_TEX = os.path.join(REPO, "documents", "manuscript", "class_crosswalk.tex")
 TARGET = {
     0: "Cropland",
     1: "Grassland",
-    2: "Forest",
+    # Renamed from "Forest" 2026-09-23. The class has always contained
+    # shrubland as well (NRCan 8/11, ACI 50, Copernicus 20), so calling it
+    # Forest understated what was in it and invited the reader to treat the
+    # forest figure as pure forest. Named for its contents instead. Not called
+    # "natural land": grassland and wetland are equally natural, so that name
+    # would not identify which class is meant.
+    2: "Forest and shrubland",
     3: "Water",
     4: "Wetland",
     5: "Urban",
