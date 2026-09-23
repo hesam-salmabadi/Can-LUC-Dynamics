@@ -447,12 +447,13 @@ Agreement with the Census was assessed first. Provincial cropland area was extra
 
 \begin{table}[H]
 \centering
-\caption{Signed percentage error by province, averaged over the 2016 and 2021 Censuses, against crops + summerfallow + tame pasture. Positive means the product maps more cropland than the Census reports. Provinces are ordered by cropland area, with their share of the national total in the last column. The first three rows account for 84\% of Canadian cropland; the last four for under 1\%.}
+\caption{Signed percentage error by province, averaged over the 2016 and 2021 Censuses, against crops + summerfallow + tame pasture. Positive means the product maps more cropland than the Census reports. Provinces are ordered by cropland area; the last column gives each province\textquotesingle s cropland as a percentage of the Canadian total, so the weight each row carries in any national figure is visible. The first three rows account for 84\% of Canadian cropland; the last four for under 1\%.}
 \label{tab:province_error}
 \small
 \begin{tabular}{l r rrrrr r}
 \hline
-\textbf{Province} & \textbf{Census (Mha)} & \textbf{AAFC} & \textbf{ACI} & \textbf{NRCan} & \textbf{Coper.} & \textbf{ESRI} & \textbf{\% of CA} \\
+\textbf{Province} & \textbf{Census} & \textbf{AAFC} & \textbf{ACI} & \textbf{NRCan} & \textbf{Coper.} & \textbf{ESRI} & \textbf{Share of national} \\
+ & \textbf{(Mha)} & & & & & & \textbf{cropland (\%)} \\
 \hline
 Saskatchewan & 18.7 & $+6.9$ & $+5.1$ & $+6.0$ & $-8.8$ & $-9.4$ & 43.1 \\
 Alberta & 12.7 & $+3.6$ & $-3.8$ & $-2.0$ & $-17.5$ & $-8.9$ & 29.1 \\
@@ -472,8 +473,6 @@ Newfoundland & 0.01 & $+21.7$ & $+13.6$ & $-96.3$ & $-34.6$ & $-45.7$ & 0.0 \\
 \end{table}
 
 Because Canadian cropland is so unevenly distributed, a single average of provincial percentage errors is not a useful summary: Saskatchewan and Alberta hold 72\% of it and Newfoundland holds 0.02\%, so an unweighted mean is driven by provinces that contain almost no cropland. The area-weighted error in Table~\ref{tab:reference_definition} is the figure that answers how much of Canada's cropland a product misplaces, and on it the three Canadian products are close to indistinguishable at 7.9--8.3\%, with ESRI at 9.7\% and Copernicus at 11.2\%.
-
-The unweighted mean is reported in the same table only because it is the conventional measure and because the gap between the two is itself informative: Copernicus and ESRI rank first and second on it and last and fourth on the weighted figure. Nothing further is built on it.
 
 Where each product fails is more useful than any average, and Table~\ref{tab:province_error} gives it directly. The pattern is consistent and splits the products in two. Across the Prairies, which hold 84\% of national cropland, the three Canadian products stay within 7\% and the two global products run 9--18\% low, with Copernicus worst in Alberta at $-17.5\%$. In the small eastern provinces the relationship inverts: the Annual Crop Inventory and NRCan overestimate New Brunswick and Nova Scotia by 67--105\%, while Copernicus is within 14\% of both. British Columbia is the sharpest single failure, where Copernicus maps 57\% less cropland than the Census reports.
 
