@@ -50,7 +50,12 @@ TARGET = {
     3: "Water",
     4: "Wetland",
     5: "Urban",
-    6: "Artificial surface",
+    # Named "Artificial surface" until 2026-09-23. The label was misleading:
+    # Urban (5) is also artificial, and this class holds greenhouses and
+    # nothing else -- ACI code 35 is the only code in any product that reaches
+    # it. Renamed to what it contains. The class NUMBER is unchanged, so no
+    # stored data is affected.
+    6: "Greenhouses",
     7: "Other",
     -9999: "Excluded (not observed)",
 }
@@ -269,8 +274,9 @@ def build_tex(ns):
     A(r"\begin{table}[htbp]")
     A(r"\centering")
     A(r"\caption{The harmonised seven-class scheme. Class 6 is reachable from "
-      r"the Annual Crop Inventory alone; no other product separates "
-      r"greenhouses from built-up land.}")
+      r"the Annual Crop Inventory alone, which is the only product that maps "
+      r"greenhouses separately; every other product records them as built-up "
+      r"land.}")
     A(r"\label{tab:target_scheme}")
     A(r"\begin{tabular}{cl}")
     A(r"\hline")

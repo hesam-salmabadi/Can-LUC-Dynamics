@@ -45,7 +45,106 @@
 
 \textbf{[Content forthcoming]}
 
+\section{Data}\label{sec:data}
 
+\subsection{Land Use and Land Cover Data}\label{subsec:land-use}
+
+Several land cover products cover Canada, and it is not known in advance which of them should be used. None is error-free, their accuracies are reported in incompatible ways or not at all, and no published comparison establishes which best represents agricultural land at the provincial scale. Choosing one on reputation, familiarity or convenience would embed an unexamined assumption at the base of everything built on top of it.
+
+Five candidate products were therefore assembled into a common data cube (Table~\ref{tab:lulc_products}) so that the choice could be made by measurement rather than assumption. Two are Canadian and three are global. The AAFC Land Use product \citep{aafc_landuse} supplies the long baseline, with five-yearly maps from 2000; the AAFC Annual Crop Inventory \citep{aafc_aci} supplies the only annual national series and the only crop-type detail; the NRCan Land Cover of Canada \citep{nrcan_landcover}, Copernicus CGLS-LC100 \citep{esa_copernicus_2022} and Esri/Impact Observatory \citep{esri_lulc} products are built from different sensors and different classifiers.
+
+Each product is a model output, not an observation, and carries its own error. Because those errors cannot be read off the products themselves, all five are evaluated against an independent reference --- the Census of Agriculture (Section~\ref{subsec:census}) --- and the product carried forward is the one that agreement with that reference supports. The evaluation is reported in Sections~\ref{subsec:reference_definition} and~\ref{subsec:product_intercomparison}. It is a selection procedure rather than an ensemble: the products are candidates to be tested, not votes to be averaged, and Section~\ref{subsec:product_intercomparison} shows that two of the five are close enough to each other to constitute a single opinion, which averaging would silently double-count.
+
+\begin{table}[htbp]
+\centering
+\caption{Land cover products assembled for this study. Native resolution is the product's own grid; all were resampled onto a common 30~m and 100~m analysis grid.}
+\label{tab:lulc_products}
+\begin{tabular}{p{3.5cm} p{1.6cm} p{1.9cm} p{5.6cm}}
+\hline
+\textbf{Product} & \textbf{Native res.} & \textbf{Vintages} & \textbf{Basis} \\
+\hline
+AAFC Land Use & 30~m & 2000--2020, 5-yearly & Multi-source meta-analysis, IPCC land-use protocol \\[3pt]
+AAFC Annual Crop Inventory & 30~m & 2011--2024, annual & Decision tree on optical and radar imagery, crop-insurance ground data \\[3pt]
+NRCan Land Cover of Canada & 30~m & 2010, 2015, 2020 & Landsat-based national land cover \\[3pt]
+Copernicus CGLS-LC100 & 100~m & 2015--2019, annual & PROBA-V, global 23-class legend \\[3pt]
+Esri / Impact Observatory & 10~m & 2017--2024, annual & Sentinel-2, deep-learning classifier \\
+\hline
+\end{tabular}
+\end{table}
+
+The five legends are mutually incompatible, ranging from nine classes (Esri) to over eighty (the Annual Crop Inventory, which enumerates individual crops). Each was reclassified onto a common seven-class scheme of cropland, grassland, forest, water, wetland, urban and greenhouses, with an eighth category, other, absorbing barren ground, snow and ice. Greenhouses form a class of their own only because the Annual Crop Inventory maps them separately while every other product records them as built-up land; at 4{,}011~ha nationally in 2021 the class is negligible in area, but assigning it to either cropland or urban would have imposed a choice the source data does not support. The complete code-level crosswalk for every product is given in Appendix~\ref{appendix:class_crosswalk}.
+
+Four decisions in that reclassification bear on the results and are set out here. The first concerns pasture. Annual Crop Inventory code 122 covers tame grasses, alfalfa and clover grown for hay, pasture or seed, which its own definition describes as periodically cultivated; it is a harvested crop rather than natural cover, and is therefore mapped to cropland rather than grassland, matching how Copernicus already treats comparable managed vegetation. The consequence for validation is that the like-for-like Census aggregate becomes cropland plus summerfallow plus tame pasture rather than cropland alone, which Section~\ref{subsec:reference_definition} tests directly.
+
+The second concerns shrubland, which NRCan codes 8 and 11, Annual Crop Inventory code 50 and Copernicus code 20 all describe. These are mapped to forest on the grounds that shrubland is woody vegetation. This is a judgment rather than a fact, and not a minor one, since the two NRCan shrubland codes alone account for roughly a tenth of Canada's land pixels; grouping them with grassland instead would move that area between two classes without any change in the underlying data.
+
+The third concerns cloud. Pixels flagged as cloud by the Annual Crop Inventory and Esri, and pixels with no input in Copernicus, are set to no-data and dropped rather than assigned to the other category, because an observation failure is not a land cover type and recording it as one would let cloud frequency masquerade as terrain.
+
+The fourth concerns grassland, which was the only class to change during the work. Managed and unmanaged grassland were initially kept apart, but only the Annual Crop Inventory can tell them apart. The distinction would therefore have recorded which product supplied a pixel rather than what grew on it, and the two were merged into a single grassland class.
+
+
+\subsection{Census of Agriculture Reference Data}\label{subsec:census}
+
+The Census of Agriculture is used as the reference against which the satellite products are evaluated. It is a complete enumeration rather than a sample: every agricultural operation in Canada reports its land use directly, at five-year intervals (2001, 2006, 2011, 2016, 2021 over the period considered here). Provincial totals were obtained from Statistics Canada table 32-10-0153 \citep{statcan_landuse_historical}.
+
+The Census partitions the total area of farms into four mutually exclusive land-use categories, which sum exactly to the reported total (Table~\ref{tab:census_classes}). This exhaustive structure is what makes it usable as a reference: any aggregate formed from these categories has an unambiguous definition, and the aggregates are strictly nested.
+
+\begin{table}[htbp]
+\centering
+\caption{Census of Agriculture land-use categories. The four component categories sum exactly to the total area of farms. Values are national totals for 2021, in Mha.}
+\label{tab:census_classes}
+\begin{tabular}{p{3.1cm} r p{8.2cm}}
+\hline
+\textbf{Category} & \textbf{2021} & \textbf{Definition} \\
+\hline
+Land in crops & 37.9 & Land seeded to annual or perennial field crops, fruit, vegetables, sod and nursery products \\[3pt]
+Summerfallow & 0.5 & Cultivated land deliberately left unsown for a season to control weeds or conserve moisture \\[3pt]
+Tame or seeded pasture & 4.8 & Land seeded to forage and used for grazing or hay, including improved pasture \\[3pt]
+All other land & 18.9 & Residual: natural land for pasture, farm woodland and wetland, idle land, farmyards, buildings and lanes \\[3pt]
+\hline
+\textbf{Total area of farms} & \textbf{62.2} & Sum of the four categories above \\
+\hline
+\end{tabular}
+\end{table}
+
+Two properties of the Census constrain how it can be read as ground truth, and both are asymmetries with respect to the satellite products rather than random error.
+
+First, the Census counts \textit{land in census farms}, defined from 2021 onward as an operation reporting revenues or expenses to the Canada Revenue Agency. Cultivated land belonging to operations below that reporting threshold is invisible to the Census while remaining plainly visible to a satellite. The Census is therefore a lower bound on cultivated area, not an unbiased estimate of it, and the direction of that bias is known.
+
+Second, the accounting unit differs. The Census records land \textit{as reported by the operator}, in whole parcels; the satellite products record spectral signature, pixel by pixel. A farm parcel containing a hedgerow, a farm lane and a drainage ditch is reported by its operator as one area of cropland, while the same parcel resolves into several cover types at 30~m. This difference has no fixed sign and is examined directly in Section~\ref{subsec:reference_definition}.
+
+The Census categories are also not perfectly stable over time. Statistics Canada documents the changes explicitly in the metadata accompanying table 32-10-0153 \citep{statcan_landuse_historical}, and those falling within or close to the study period are reproduced in Table~\ref{tab:census_footnotes}. They are reported here because each one moves a category boundary that this study relies on, and because they are a property of the reference rather than of the satellite products --- a divergence coinciding with one of these dates is evidence about the Census, not about a classifier.
+
+\begin{table}[htbp]
+\centering
+\caption{Documented changes to Census of Agriculture land-use categories, from the metadata accompanying table 32-10-0153 \citep{statcan_landuse_historical}. Only changes bearing on the categories used in this study are listed.}
+\label{tab:census_footnotes}
+\begin{tabular}{p{1.9cm} p{4.0cm} p{7.2cm}}
+\hline
+\textbf{From} & \textbf{Category affected} & \textbf{Change} \\
+\hline
+1976 & All other land & Defined as the sum of all remaining land-use categories, i.e.\ a residual rather than a surveyed quantity \\[3pt]
+1991 & Summerfallow & Summerfallow was traditionally overstated where the practice is uncommon; a question on weed-control method significantly reduced over-reporting \\[3pt]
+1996 & Tame or seeded pasture & Replaced the earlier term \textit{improved land for pasture or grazing}; some respondents may have reported differently, affecting comparability with earlier censuses \\[3pt]
+1996 & Land in crops / All other land & Operators uncertain whether land will be planted may report it as idle land, a component of \textit{all other land}, rather than as crops \\[3pt]
+1996 & All other land & Area in Christmas trees included \\[3pt]
+2006 & All other land & A separate question on woodlands and wetlands was added, and is included in \textit{all other land} \\[3pt]
+2011 & Land in crops / Summerfallow & In Alberta, Saskatchewan and Manitoba, land reported as \textit{too wet to seed} was classified as \textit{all other land} rather than as crops or summerfallow \\
+\hline
+\end{tabular}
+\end{table}
+
+Two of these bear directly on the results that follow. The 1996 idle-land provision and the 2011 \textit{too wet to seed} rule both move area out of the two categories forming the core of the reference aggregate and into the residual \textit{all other land}. The 2011 rule is the sharper of the two because it is confined to a single census year and to the three Prairie provinces: for Alberta, Saskatchewan and Manitoba, the 2011 values of crops and summerfallow are depressed by an administrative reclassification rather than by any change on the ground, while the satellite products --- which classify a field by its appearance, and are indifferent to whether it was sown --- register no such change. Any Prairie discrepancy at 2011 should be read with this in mind.
+
+The 2021 Census additionally changed its definition of a census farm to the CRA-reporting basis described above, which Statistics Canada identifies as a significant conceptual change. Comparisons spanning 2021 and earlier years are therefore not strictly like-for-like, and this is noted wherever it affects a result.
+
+\subsection{Data Engineering and the Analysis-Ready Cube}\label{subsec:data_engineering}
+
+\textbf{[Content forthcoming]}
+
+The five land cover products, the Census tables and the driving factors arrive in different projections, resolutions, tiling schemes and file formats, and none of them can be compared with another until that is resolved. Figure~\ref{fig:workflow} shows the processing chain used to reconcile them: each source is reprojected to a common equal-area coordinate system, resampled onto a shared master grid, reclassified onto the harmonised scheme of Section~\ref{subsec:land-use}, and written into a single multi-layer array.
+
+The result is the analysis-ready cube shown in Figure~\ref{fig:ds_structure}. Every product occupies one variable on identical spatial and temporal axes, so a comparison between two products, or between a product and a driving factor, is an operation on aligned arrays rather than a reconciliation exercise repeated for each analysis. Equal-area projection is what makes the area totals in Section~\ref{subsec:reference_definition} meaningful: pixel counts convert to hectares by a single constant, independent of latitude.
 
 \begin{figure}[htbp]
 \centering
@@ -82,8 +181,6 @@
 \label{fig:workflow}
 \end{figure}
 
-
-
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/ds_structure.pdf}
@@ -92,109 +189,6 @@ Data array structure of the multi-layer xarray Dataset used for land use modelin
 }
 \label{fig:ds_structure}
 \end{figure}
-
-
-
-
-
-
-
-\section{Data}\label{sec:data}
-
-\subsection{Land Use and Land Cover Data}\label{subsec:land-use}
-
-Several land cover products cover Canada, and it is not known in advance which of them should be used. None is error-free, their accuracies are reported in incompatible ways or not at all, and no published comparison establishes which best represents agricultural land at the provincial scale. Choosing one on reputation, familiarity or convenience would embed an unexamined assumption at the base of everything built on top of it.
-
-Five candidate products were therefore assembled into a common data cube (Table~\ref{tab:lulc_products}) so that the choice could be made by measurement rather than assumption. Two are Canadian and three are global. The AAFC Land Use product \citep{aafc_landuse} supplies the long baseline, with five-yearly maps from 2000; the AAFC Annual Crop Inventory \citep{aafc_aci} supplies the only annual national series and the only crop-type detail; the NRCan Land Cover of Canada \citep{nrcan_landcover}, Copernicus CGLS-LC100 \citep{esa_copernicus_2022} and Esri/Impact Observatory \citep{esri_lulc} products are built from different sensors and different classifiers.
-
-Each product is a model output, not an observation, and carries its own error. Because those errors cannot be read off the products themselves, all five are evaluated against an independent reference --- the Census of Agriculture (Section~\ref{subsec:census}) --- and the product carried forward is the one that agreement with that reference supports. The evaluation is reported in Sections~\ref{subsec:reference_definition} and~\ref{subsec:product_intercomparison}. It is a selection procedure rather than an ensemble: the products are candidates to be tested, not votes to be averaged, and Section~\ref{subsec:product_intercomparison} shows that two of the five are close enough to each other to constitute a single opinion, which averaging would silently double-count.
-
-\begin{table}[htbp]
-\centering
-\caption{Land cover products assembled for this study. Native resolution is the product's own grid; all were resampled onto a common 30~m and 100~m analysis grid.}
-\label{tab:lulc_products}
-\begin{tabular}{p{3.5cm} p{1.6cm} p{1.9cm} p{5.6cm}}
-\hline
-\textbf{Product} & \textbf{Native res.} & \textbf{Vintages} & \textbf{Basis} \\
-\hline
-AAFC Land Use & 30~m & 2000--2020, 5-yearly & Multi-source meta-analysis, IPCC land-use protocol \\[3pt]
-AAFC Annual Crop Inventory & 30~m & 2011--2024, annual & Decision tree on optical and radar imagery, crop-insurance ground data \\[3pt]
-NRCan Land Cover of Canada & 30~m & 2010, 2015, 2020 & Landsat-based national land cover \\[3pt]
-Copernicus CGLS-LC100 & 100~m & 2015--2019, annual & PROBA-V, global 23-class legend \\[3pt]
-Esri / Impact Observatory & 10~m & 2017--2024, annual & Sentinel-2, deep-learning classifier \\
-\hline
-\end{tabular}
-\end{table}
-
-\paragraph{Harmonisation.}
-The five legends are mutually incompatible, ranging from nine classes (Esri) to over eighty (the Annual Crop Inventory, which enumerates individual crops). Each was reclassified onto a common seven-class scheme --- \textit{Cropland}, \textit{Grassland}, \textit{Forest}, \textit{Water}, \textit{Wetland}, \textit{Urban}, \textit{Artificial surface} --- with an eighth category, \textit{Other}, absorbing barren ground, snow and ice. \textit{Artificial surface} holds greenhouses alone: the Annual Crop Inventory is the only product that identifies them separately, and at 4{,}011~ha nationally in 2021 the class is negligible in area, but folding greenhouses into either \textit{Cropland} or \textit{Urban} would have forced an arbitrary choice. The complete code-level crosswalk for every product is given in Appendix~\ref{appendix:class_crosswalk}.
-
-Three harmonisation decisions affect the results directly.
-
-\textit{Pasture and forages count as cropland.} Annual Crop Inventory code 122 covers tame grasses, alfalfa and clover grown for hay, pasture or seed --- a cultivated, harvested crop by the product's own definition. It is therefore mapped to \textit{Cropland} rather than \textit{Grassland}, matching how Copernicus already treats comparable managed vegetation. The consequence for validation is that the like-for-like Census of Agriculture aggregate is cropland plus summerfallow plus tame pasture, not cropland alone.
-
-\textit{Shrubland is grouped with forest.} NRCan codes 8 and 11, Annual Crop Inventory code 50 and Copernicus code 20 are all shrubland. They are mapped to \textit{Forest} as woody vegetation. This is a judgment rather than a fact, and it is not a minor one: the two NRCan shrubland codes alone account for roughly 10\% of Canada's land pixels.
-
-\textit{Cloud is excluded, not classified.} Cloud-flagged pixels (Annual Crop Inventory 10, Esri 10) and absent input (Copernicus 0) are set to no-data and dropped from analysis. Folding them into \textit{Other} would treat an observation failure as a terrain type.
-
-Managed and unmanaged grassland were initially kept apart, but only the Annual Crop Inventory can tell them apart. The distinction would therefore have recorded which product supplied the pixel rather than what grew on it, and the two were merged into a single \textit{Grassland} class.
-
-
-\subsection{Census of Agriculture Reference Data}\label{subsec:census}
-
-The Census of Agriculture is used as the reference against which the satellite products are evaluated. It is a complete enumeration rather than a sample: every agricultural operation in Canada reports its land use directly, at five-year intervals (2001, 2006, 2011, 2016, 2021 over the period considered here). Provincial totals were obtained from Statistics Canada table 32-10-0153 \citep{statcan_landuse_historical}.
-
-The Census partitions the total area of farms into four mutually exclusive land-use categories, which sum exactly to the reported total (Table~\ref{tab:census_classes}). This exhaustive structure is what makes it usable as a reference: any aggregate formed from these categories has an unambiguous definition, and the aggregates are strictly nested.
-
-\begin{table}[htbp]
-\centering
-\caption{Census of Agriculture land-use categories. The four component categories sum exactly to the total area of farms. Values are national totals for 2021, in Mha.}
-\label{tab:census_classes}
-\begin{tabular}{p{3.1cm} r p{8.2cm}}
-\hline
-\textbf{Category} & \textbf{2021} & \textbf{Definition} \\
-\hline
-Land in crops & 37.9 & Land seeded to annual or perennial field crops, fruit, vegetables, sod and nursery products \\[3pt]
-Summerfallow & 0.5 & Cultivated land deliberately left unsown for a season to control weeds or conserve moisture \\[3pt]
-Tame or seeded pasture & 4.8 & Land seeded to forage and used for grazing or hay, including improved pasture \\[3pt]
-All other land & 18.9 & Residual: natural land for pasture, farm woodland and wetland, idle land, farmyards, buildings and lanes \\[3pt]
-\hline
-\textbf{Total area of farms} & \textbf{62.2} & Sum of the four categories above \\
-\hline
-\end{tabular}
-\end{table}
-
-Two properties of the Census constrain how it can be read as ground truth, and both are asymmetries with respect to the satellite products rather than random error.
-
-First, the Census counts \textit{land in census farms}, defined from 2021 onward as an operation reporting revenues or expenses to the Canada Revenue Agency. Cultivated land belonging to operations below that reporting threshold is invisible to the Census while remaining plainly visible to a satellite. The Census is therefore a lower bound on cultivated area, not an unbiased estimate of it, and the direction of that bias is known.
-
-Second, the accounting unit differs. The Census records land \textit{as reported by the operator}, in whole parcels; the satellite products record spectral signature, pixel by pixel. A farm parcel containing a hedgerow, a farm lane and a drainage ditch is reported by its operator as one area of cropland, while the same parcel resolves into several cover types at 30~m. This difference has no fixed sign and is examined directly in Section~\ref{subsec:reference_definition}.
-
-\paragraph{Documented discontinuities in the Census series.}
-The Census categories are not perfectly stable over time. Statistics Canada documents the changes explicitly in the metadata accompanying table 32-10-0153 \citep{statcan_landuse_historical}, and those falling within or close to the study period are reproduced in Table~\ref{tab:census_footnotes}. They are reported here because each one moves a category boundary that this study relies on, and because they are a property of the reference rather than of the satellite products --- a divergence coinciding with one of these dates is evidence about the Census, not about a classifier.
-
-\begin{table}[htbp]
-\centering
-\caption{Documented changes to Census of Agriculture land-use categories, from the metadata accompanying table 32-10-0153 \citep{statcan_landuse_historical}. Only changes bearing on the categories used in this study are listed.}
-\label{tab:census_footnotes}
-\begin{tabular}{p{1.9cm} p{4.0cm} p{7.2cm}}
-\hline
-\textbf{From} & \textbf{Category affected} & \textbf{Change} \\
-\hline
-1976 & All other land & Defined as the sum of all remaining land-use categories, i.e.\ a residual rather than a surveyed quantity \\[3pt]
-1991 & Summerfallow & Summerfallow was traditionally overstated where the practice is uncommon; a question on weed-control method significantly reduced over-reporting \\[3pt]
-1996 & Tame or seeded pasture & Replaced the earlier term \textit{improved land for pasture or grazing}; some respondents may have reported differently, affecting comparability with earlier censuses \\[3pt]
-1996 & Land in crops / All other land & Operators uncertain whether land will be planted may report it as idle land, a component of \textit{all other land}, rather than as crops \\[3pt]
-1996 & All other land & Area in Christmas trees included \\[3pt]
-2006 & All other land & A separate question on woodlands and wetlands was added, and is included in \textit{all other land} \\[3pt]
-2011 & Land in crops / Summerfallow & In Alberta, Saskatchewan and Manitoba, land reported as \textit{too wet to seed} was classified as \textit{all other land} rather than as crops or summerfallow \\
-\hline
-\end{tabular}
-\end{table}
-
-Two of these bear directly on the results that follow. The 1996 idle-land provision and the 2011 \textit{too wet to seed} rule both move area out of the two categories forming the core of the reference aggregate and into the residual \textit{all other land}. The 2011 rule is the sharper of the two because it is confined to a single census year and to the three Prairie provinces: for Alberta, Saskatchewan and Manitoba, the 2011 values of crops and summerfallow are depressed by an administrative reclassification rather than by any change on the ground, while the satellite products --- which classify a field by its appearance, and are indifferent to whether it was sown --- register no such change. Any Prairie discrepancy at 2011 should be read with this in mind.
-
-The 2021 Census additionally changed its definition of a census farm to the CRA-reporting basis described above, which Statistics Canada identifies as a significant conceptual change. Comparisons spanning 2021 and earlier years are therefore not strictly like-for-like, and this is noted wherever it affects a result.
 
 \subsection{Study Extent}
 
@@ -428,8 +422,7 @@ No single definition makes every product unbiased, and none should be expected t
 
 With the reference fixed, the five products were compared on three questions that a user of the data must answer in order: how closely does each track the Census, are the products independent of one another, and does each one change only when the land changes.
 
-\paragraph{Agreement with the Census.}
-Provincial cropland area was extracted for every product and year and compared against the Census aggregate adopted in Section~\ref{subsec:reference_definition}. Table~\ref{tab:product_skill} summarises the outcome and Figure~\ref{fig:product_intercomparison}a shows the underlying province-year pairs.
+Agreement with the Census was assessed first. Provincial cropland area was extracted for every product and year and compared against the Census aggregate adopted in Section~\ref{subsec:reference_definition}. Table~\ref{tab:product_skill} summarises the outcome and Figure~\ref{fig:product_intercomparison}a shows the underlying province-year pairs.
 
 \begin{table}[htbp]
 \centering
@@ -466,10 +459,8 @@ The national time series (Figure~\ref{fig:eo_vs_census_canada}) shows the same s
 \label{fig:eo_vs_census_canada}
 \end{figure}
 
-\paragraph{Independence of the products.}
 Five products constitute five pieces of evidence only if they fail independently. Each pair was therefore compared directly, on province-years where both are observed (Figure~\ref{fig:product_intercomparison}c). AAFC and the Annual Crop Inventory differ by only 12.5\%, by a wide margin the closest pair in the set; both are produced by the same agency from overlapping inputs, and they should be treated as one opinion rather than two independent votes. Copernicus and ESRI are the next closest at 21.2\%, and this pairing carries more weight: they are independently produced global products, built from different sensors by different organisations, and they are also the two that agree most closely with the Census. NRCan is the consistent outlier, differing from Copernicus by 50.2\% and from ESRI by 44.9\%.
 
-\paragraph{Temporal stability.}
 For trend analysis the decisive property is not accuracy in any single year but whether a product moves only when the land moves. Canadian cropland does not change by several percent annually; a product that does is responding to its own sensor and method changes. Median absolute year-over-year change in provincial cropland area was 0.05\% for Copernicus, 3.3\% for ESRI and 4.4\% for the Annual Crop Inventory. AAFC and NRCan are published at five-year intervals and provide no consecutive annual pairs, so their stability is untested rather than good.
 
 The Annual Crop Inventory is the most affected. Its national total runs from 51.2~Mha in 2011 to 43.2~Mha in 2017 and back to 48.1~Mha in 2025, an excursion of roughly 8~Mha. No physical process redistributes Canadian cropland on that scale within fourteen years, and the trajectory instead tracks documented changes in the product's own inputs: predominantly RADARSAT in 2011--2012, Landsat-8 alone in 2013, Sentinel-2 added from 2016 and RCM from 2021. Fitting a trend to this series without correction would report a large decline followed by a recovery, neither of which occurred. The Copernicus figure of 0.05\% should be read with equal caution in the opposite direction: a product that barely changes between years is not thereby precise, and its five-year record is too short to establish stability.
@@ -483,8 +474,7 @@ Taken together, ESRI offers the most defensible basis for national cropland acco
 \label{fig:eo_vs_census_provinces}
 \end{figure}
 
-\paragraph{Scope of these results.}
-The comparison is of provincial area totals, not of maps. Two products can report identical provincial hectares while disagreeing about the classification of every individual field, and a product can score well through errors that offset within a province. These results therefore constrain which products are usable for area accounting; they do not establish per-pixel accuracy, which requires a probability sample of interpreted reference locations and is treated separately.
+These results have a definite scope. The comparison is of provincial area totals, not of maps. Two products can report identical provincial hectares while disagreeing about the classification of every individual field, and a product can score well through errors that offset within a province. These results therefore constrain which products are usable for area accounting; they do not establish per-pixel accuracy, which requires a probability sample of interpreted reference locations and is treated separately.
 
 \subsection{Exploratory Analysis}
 \label{subsec:exploratory-analysis}
