@@ -50,15 +50,18 @@ TARGET = {
     3: "Water",
     4: "Wetland",
     5: "Urban",
-    # Named "Artificial surface" until 2026-09-23. The label was misleading:
-    # Urban (5) is also artificial, and this class holds greenhouses and
-    # nothing else -- ACI code 35 is the only code in any product that reaches
-    # it. Renamed to what it contains. The class NUMBER is unchanged, so no
-    # stored data is affected.
-    6: "Greenhouses",
     7: "Other",
     -9999: "Excluded (not observed)",
 }
+
+#: Classes the cube stores separately but that are folded together for
+#: analysis and for publication. ACI code 35 (Greenhouses) is the only code in
+#: any product reaching class 6; it is Other in substance, and keeping it apart
+#: would imply a distinction only one of the five products can make. The cube
+#: still stores 6 -- changing the LUT would force a full rebuild -- so the fold
+#: happens here and in any downstream aggregation. See the TODO block in
+#: 01_load_categorical_to_zarr.py::_build_aci_lut.
+FOLD = {6: 7}
 
 # --- published legends -------------------------------------------------------
 
@@ -181,7 +184,8 @@ def mapped_codes(ns, source, names):
     out = {}
     for code in sorted(names):
         if probe[code] != ns["UNMAPPED"]:
-            out[code] = int(real[code])
+            cls = int(real[code])
+            out[code] = FOLD.get(cls, cls)
     return out
 
 
@@ -273,10 +277,9 @@ def build_tex(ns):
     # target scheme
     A(r"\begin{table}[htbp]")
     A(r"\centering")
-    A(r"\caption{The harmonised seven-class scheme. Class 6 is reachable from "
-      r"the Annual Crop Inventory alone, which is the only product that maps "
-      r"greenhouses separately; every other product records them as built-up "
-      r"land.}")
+    A(r"\caption{The harmonised class scheme. Greenhouses, which only the "
+      r"Annual Crop Inventory maps separately, are counted under Other; every "
+      r"other product records them as built-up land.}")
     A(r"\label{tab:target_scheme}")
     A(r"\begin{tabular}{cl}")
     A(r"\hline")

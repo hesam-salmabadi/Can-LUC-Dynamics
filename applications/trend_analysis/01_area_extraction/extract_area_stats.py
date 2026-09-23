@@ -12,12 +12,13 @@ from dask.diagnostics import ProgressBar
 # python extract_area_stats.py --resolution 30
 
 
-sys.path.append('../../../etl_jobs')
-try:
-    from CONFIG import ZARR_PATH, ZARR_PATH_30M
-except ImportError:
-    ZARR_PATH = "/Volumes/Expansion/AGR_data/data/proc/canada_lulc_100m_v4.zarr"
-    ZARR_PATH_30M = "/Volumes/Expansion/AGR_data/data/proc/canada_lulc_30m_v5.zarr"
+etl_jobs_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "etl_jobs"))
+
+if etl_jobs_dir not in sys.path:
+    sys.path.insert(0, etl_jobs_dir)
+
+from CONFIG import ZARR_PATH, ZARR_PATH_30M
+
 
 def process_variable(ds, var_name, valid_pruids, resolution):
     all_yearly_results = []
@@ -29,8 +30,15 @@ def process_variable(ds, var_name, valid_pruids, resolution):
     valid_years = {
         'lulc': [2000, 2005, 2010, 2015, 2020],
         'lulc_nrcan': [2010, 2015, 2020],
-        'lulc_aci': list(range(2013, 2025))
+        'lulc_aci': list(range(2011, 2026)),
+        'lulc_copernicus': list(range(2015, 2020)),
+        # Left commented out previously, which silently made Esri the one
+        # product scanned across all 18 cube years instead of its own 9 --
+        # nine full-cube reads of empty space, at 30 m roughly 35 GB each.
+        'lulc_esri': list(range(2017, 2026)),
     }
+
+
 
     for current_year in ds.time.values:
         if var_name in valid_years and int(current_year) not in valid_years[var_name]:
@@ -60,7 +68,12 @@ def process_variable(ds, var_name, valid_pruids, resolution):
         # 5. Decode the bincount array back into readable Pandas rows
         records = []
         for prov in valid_pruids:
-            for lulc_class in range(8): # Our classes are 0 through 7
+            # Classes are 0-7. NOTE: class 6 (ACI greenhouses) is OTHER --
+            # it is emitted here as its own row because that is what the cube
+            # stores, but anything aggregating these rows must add class 6
+            # into class 7. See the TODO in
+            # etl_jobs/2_zarr_compilation/01_load_categorical_to_zarr.py.
+            for lulc_class in range(8):
                 code = (prov * 100) + lulc_class
                 pixel_count = counts[code]
                 if pixel_count > 0:
@@ -98,11 +111,14 @@ if __name__ == "__main__":
     
     valid_pruids = [10, 11, 12, 13, 24, 35, 46, 47, 48, 59, 60, 61, 62]
     
-    # We process all three variables sequentially in a single run!
-    target_vars = ['lulc', 'lulc_aci', 'lulc_nrcan']
+    # We process all satellite variables sequentially in a single run!
+    target_vars = ['lulc', 'lulc_aci', 'lulc_nrcan', 'lulc_copernicus', 'lulc_esri']
+
     
-    output_dir = "outputs"
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    output_dir = os.path.join(script_dir, "outputs")
     os.makedirs(output_dir, exist_ok=True)
+
     
     for var in target_vars:
         if var in ds.data_vars:

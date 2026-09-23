@@ -161,7 +161,24 @@ def _build_aci_lut(default=OTHER):
     lut[20] = 3                                        # 3: Water
     lut[[80, 85]] = 4                                  # 4: Wetland (+peatland)
     lut[34] = 5                                        # 5: Urban
-    lut[35] = 6                                        # 6: Artificial surface
+    # ============================================================
+    # TODO -- class 6 IS "OTHER". FOLD IT DOWNSTREAM.
+    # ============================================================
+    # ACI code 35 (Greenhouses) is the ONLY code in ANY of the five products
+    # that reaches class 6. Decision taken 2026-09-23: greenhouses belong in
+    # Other (7), not in a class of their own -- 4,011 ha nationally in 2021,
+    # and no other product can distinguish them, so a dedicated class buys
+    # nothing and implies a distinction the data cannot support.
+    #
+    # The LUT is deliberately NOT changed here yet, because doing so would
+    # invalidate both v6 cubes and force a full rebuild. Until that rebuild
+    # happens:
+    #
+    #     TREAT CLASS 6 AS CLASS 7 IN ALL DOWNSTREAM CALCULATIONS.
+    #
+    # On the next cube rebuild, change the line below to OTHER and delete this
+    # block. Anything aggregating by class must fold 6 into 7 until then.
+    lut[35] = 6                                        # 6: Greenhouses -> treat as Other
     lut[[30, 60]] = OTHER                              # 7: exposed/barren, burnt area
     #   60 is "Forest Fire / Burnt Area -- land that has experienced fire this
     #   season" (ACI spec p.27). A fresh burn is spectrally bare, and code 30
