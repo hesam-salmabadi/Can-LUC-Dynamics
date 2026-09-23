@@ -505,7 +505,7 @@ For trend analysis the decisive property is not accuracy in any single year but 
 
 \begin{table}[H]
 \centering
-\caption{Change in provincial cropland area between two observations of the same province separated by the stated interval, as a median over every available step of that length. \textit{Size} is the median absolute change and measures how much the product moves; \textit{net} is the median signed change and measures where it ends up. A product whose size is large but whose net is near zero is oscillating rather than trending. Every available step is used, not one fixed period: AAFC contributes 2000--2005, 2005--2010, 2010--2015 and 2015--2020, the Annual Crop Inventory ten overlapping steps from 2011--2016 to 2020--2025. $n$ is the number of five-year steps.}
+\caption{Change in provincial cropland area between two observations of the same province separated by the stated interval, as a median over every available step of that length. \textit{Size} is how far the product moves at each step and \textit{net} is whether those moves add up or cancel. Both are medians over the same steps: size ignores the sign of each change, net keeps it. The Annual Crop Inventory in Saskatchewan gives ten steps of $-8.5$, $-11.9$, $-12.6$, $-4.3$, $-0.9$, $-1.7$, $+8.6$, $+10.0$, $+3.8$ and $+4.2\%$ --- size 6.4\%, because a typical step is that large, but net $-1.3\%$, because six fall and four rise and they cancel. NRCan in the same province gives $+0.3$ and $+0.4\%$, so size and net are both 0.4\%: with every step in the same direction there is nothing to cancel. Size much larger than net means the product is thrashing rather than trending. Every available step is used, not one fixed period: AAFC contributes 2000--2005, 2005--2010, 2010--2015 and 2015--2020, the Annual Crop Inventory ten overlapping steps from 2011--2016 to 2020--2025. $n$ is the number of five-year steps.}
 \label{tab:stability}
 \begin{tabular}{l l r r r r}
 \hline
@@ -799,7 +799,7 @@ Table~\ref{tab:stability} reports one median per product across all provinces. T
 
 \begin{table}[H]
 \centering
-\caption{Change in cropland area between two observations five years apart, by province, over every available five-year step rather than one fixed period. \textit{Size} is the median absolute change, \textit{net} the median signed change; where the two are equal every step moved in the same direction. Provinces are ordered by cropland area. Copernicus is omitted: its record spans 2015--2019 and contains no five-year pair.}
+\caption{Change in cropland area between two observations five years apart, by province, over every available five-year step rather than one fixed period. \textit{Size} is how far the product moves at each step, ignoring direction; \textit{net} keeps the direction, so it shows whether those moves accumulate or cancel. Where the two are equal every step moved the same way. Provinces are ordered by cropland area. Copernicus is omitted: its record spans 2015--2019 and contains no five-year pair.}
 \label{tab:stability_province}
 \begin{tabular}{l rr rr rr rr}
 \hline
