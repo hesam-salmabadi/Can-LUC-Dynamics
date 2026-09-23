@@ -505,7 +505,7 @@ For trend analysis the decisive property is not accuracy in any single year but 
 
 \begin{table}[H]
 \centering
-\caption{Median absolute change in provincial cropland area between observations of the same province, pooled over all provinces and all steps of the given length. Cropland does not move quickly, so a large value indicates the product responding to its own sensor and method changes rather than to the land.}
+\caption{Median absolute change in provincial cropland area between two observations of the same province separated by the stated interval. Every available step of that length is used, not one fixed period: AAFC contributes 2000--2005, 2005--2010, 2010--2015 and 2015--2020, while the Annual Crop Inventory contributes ten overlapping steps from 2011--2016 to 2020--2025. Cropland does not move quickly, so a large value indicates the product responding to its own sensor and method changes rather than to the land.}
 \label{tab:stability}
 \begin{tabular}{l l r r r r}
 \hline
@@ -520,7 +520,7 @@ Copernicus & 2015--2019 & 0.0 & 40 & --- & 0 \\
 \end{tabular}
 \vspace{3pt}
 \par\noindent\begin{minipage}{\textwidth}\footnotesize
-AAFC and NRCan have no consecutive annual pairs; Copernicus has no five-year pair, its record spanning 2015--2019.
+AAFC and NRCan have no consecutive annual pairs; Copernicus has no five-year pair, its record spanning 2015--2019. Two limitations follow from the products' differing coverage. They are not measured over the same era --- AAFC spans 2000--2020, the Annual Crop Inventory 2011--2025 and ESRI 2017--2025 --- and no five-year step is common to all four, since ESRI begins in 2017. The Annual Crop Inventory's ten steps also overlap, so they are not independent. Neither weakens the comparison much: in Saskatchewan, AAFC's four steps give 0.0, 0.1, 0.3 and 0.1\% against the Annual Crop Inventory's median of 6.4\%, a gap far larger than any difference in period could produce.
 \end{minipage}
 \end{table}
 
@@ -797,7 +797,7 @@ Table~\ref{tab:stability} reports one median per product across all provinces. T
 
 \begin{table}[H]
 \centering
-\caption{Median absolute change in cropland area between observations five years apart, by province. Provinces are ordered by cropland area. Copernicus is omitted: its record spans 2015--2019 and contains no five-year pair.}
+\caption{Median absolute change in cropland area between two observations five years apart, by province, over every available five-year step rather than one fixed period. Provinces are ordered by cropland area. Copernicus is omitted: its record spans 2015--2019 and contains no five-year pair.}
 \label{tab:stability_province}
 \begin{tabular}{l r r r r}
 \hline
