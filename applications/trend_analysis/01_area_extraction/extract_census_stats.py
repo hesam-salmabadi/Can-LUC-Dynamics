@@ -3,7 +3,7 @@ import pandas as pd
 import glob
 import os
 
-def process_census_data(input_folder, output_csv, resolution):
+def process_census_data(input_folder, output_csv):
     # Standard mapping for province codes
     province_codes = {
         "Newfoundland and Labrador": 10, "Prince Edward Island": 11, 
@@ -59,14 +59,12 @@ def process_census_data(input_folder, output_csv, resolution):
         df_census['Province'] = df_census['Province'].astype(int)
         df_census['Year'] = df_census['Year'].astype(int)
         
-        # Dynamic back-calculation of Pixel_Count based on target resolution
-        # 30m resolution = 0.09 Hectares/pixel
-        # 100m resolution = 1.0 Hectares/pixel
-        divisor = 0.09 if resolution == 30 else 1.0
-        df_census['Pixel_Count'] = (df_census['Area_Hectares'] / divisor).astype(int)
-        
-        # Reorder to the standard format
-        final_cols = ['Year', 'Province', 'LULC_Product', 'LULC_Class', 'Pixel_Count', 'Area_Hectares']
+        # No Pixel_Count column. The Census is an enumeration of farm returns,
+        # not a raster: it has no pixels and no resolution. Earlier versions
+        # back-calculated a pixel count from a resolution argument, which
+        # invented a quantity that does not exist and put "30m" in the filename
+        # of a table that is not gridded at all.
+        final_cols = ['Year', 'Province', 'LULC_Product', 'LULC_Class', 'Area_Hectares']
         all_records.append(df_census[final_cols])
         
     if len(all_records) > 0:
@@ -83,11 +81,12 @@ def process_census_data(input_folder, output_csv, resolution):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Extract Census Area Statistics")
-    parser.add_argument("--resolution", type=int, choices=[100, 30], default=30)
-    args = parser.parse_args()
+    parser.parse_args()
 
-    input_folder = "../data/census"
-    output_csv = f"outputs/area_stats_census_agr_{args.resolution}m.csv"
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    input_folder = os.path.join(script_dir, "..", "data", "census")
+    output_csv = os.path.join(script_dir, "outputs", "area_stats_census_agr.csv")
     
     os.makedirs(os.path.dirname(output_csv), exist_ok=True)
-    process_census_data(input_folder, output_csv, args.resolution)
+    process_census_data(input_folder, output_csv)
+

@@ -134,7 +134,7 @@ def main():
     # --- Agriculture (Class 0 + 1) ---
     aafc_agr = load_and_aggregate(os.path.join(data_dir, "area_stats_lulc_30m.csv"), "AAFC", [0, 1])
     aci_agr = load_and_aggregate(os.path.join(data_dir, "area_stats_lulc_aci_30m.csv"), "ACI", [0, 1])
-    census_agr = load_and_aggregate(os.path.join(data_dir, "area_stats_census_agr_30m.csv"), "Census", [0, 1])
+    census_agr = load_and_aggregate(os.path.join(data_dir, "area_stats_census_agr.csv"), "Census", [0, 1])
 
     combined_agr = pd.concat([aafc_agr, aci_agr, census_agr], ignore_index=True)
     if not combined_agr.empty:

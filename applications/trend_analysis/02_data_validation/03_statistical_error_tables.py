@@ -37,7 +37,7 @@ def main():
     print("Loading datasets...")
     aafc = load_data(os.path.join(data_dir, "area_stats_lulc_30m.csv"), "AAFC")
     aci = load_data(os.path.join(data_dir, "area_stats_lulc_aci_30m.csv"), "ACI")
-    census = load_data(os.path.join(data_dir, "area_stats_census_agr_30m.csv"), "Census")
+    census = load_data(os.path.join(data_dir, "area_stats_census_agr.csv"), "Census")
 
     if census.empty:
         print("No census data found.")
