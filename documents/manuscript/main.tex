@@ -408,34 +408,34 @@ Each product was scored against each aggregate over all matched province-year pa
 
 \begin{table}[H]
 \centering
-\caption{Effect of the Census reference definition on measured agreement, over the ten provinces at the 2016 and 2021 Censuses. Each product is compared against three nested Census aggregates: land in crops alone; crops plus summerfallow; and crops plus summerfallow plus tame pasture. MAPE averages the percentage error of each province equally; WAPE divides total absolute error by total Census area, so each province counts in proportion to how much cropland it holds. Widening the reference lowers both, but the two metrics rank the products in nearly opposite orders.}
+\caption{Effect of the Census reference definition, over the ten provinces at the 2016 and 2021 Censuses ($n=20$ each). Bias is signed: positive means the product maps more cropland than the Census reports, negative means less. MAPE averages each province's percentage error equally; WAPE divides total absolute error by total Census area, so provinces count in proportion to the cropland they hold. Widening the reference reduces error on both measures, but only the two global products change sign.}
 \label{tab:reference_definition}
-\begin{tabular}{l ccc c ccc}
+\small
+\begin{tabular}{l ccc c ccc c ccc}
 \hline
-& \multicolumn{3}{c}{\textbf{MAPE (\%)} -- provinces equal} & & \multicolumn{3}{c}{\textbf{WAPE (\%)} -- weighted by area} \\
-\cline{2-4}\cline{6-8}
-\textbf{Product} & crop & +fallow & +tame & & crop & +fallow & +tame \\
+& \multicolumn{3}{c}{\textbf{Bias, over $+$ / under $-$}} & & \multicolumn{3}{c}{\textbf{MAPE (\%)}} & & \multicolumn{3}{c}{\textbf{WAPE (\%)}} \\
+\cline{2-4}\cline{6-8}\cline{10-12}
+\textbf{Product} & crop & +fal. & +tame & & crop & +fal. & +tame & & crop & +fal. & +tame \\
 \hline
-AAFC        & 39.2 & 38.3 & 23.7 & & 24.5 & 22.2 & 8.3 \\
-ACI         & 38.8 & 37.9 & 27.2 & & 20.4 & 18.2 & \textbf{7.9} \\
-NRCan       & 55.9 & 55.0 & 42.4 & & 22.9 & 20.6 & 8.2 \\
-Copernicus  & 16.4 & 16.0 & \textbf{18.3} & & 6.3 & 4.7 & 11.2 \\
-ESRI        & 17.6 & 16.9 & 19.6 & & 9.4 & 7.4 & 9.7 \\
+AAFC        & $+32$ & $+30$ & $+14$ & & 39.2 & 38.3 & 23.7 & & 24.5 & 22.2 & 8.3 \\
+ACI         & $+29$ & $+29$ & $+22$ & & 38.8 & 37.9 & 27.2 & & 20.4 & 18.2 & \textbf{7.9} \\
+NRCan       & $+35$ & $+34$ & $+18$ & & 55.9 & 55.0 & 42.4 & & 22.9 & 20.6 & 8.2 \\
+Copernicus  & $+5$ & $+4$ & $\mathbf{-4}$ & & 16.4 & 16.0 & \textbf{18.3} & & 6.3 & 4.7 & 11.2 \\
+ESRI        & $+5$ & $+4$ & $\mathbf{-9}$ & & 17.6 & 16.9 & 19.6 & & 9.4 & 7.4 & 9.7 \\
 \hline
-\textit{Mean} & 33.6 & 32.8 & \textit{26.2} & & 16.7 & 14.6 & \textit{9.1} \\
+\textit{Mean} & & & & & 33.6 & 32.8 & \textit{26.2} & & 16.7 & 14.6 & \textit{9.1} \\
 \hline
 \end{tabular}
+\normalsize
 \vspace{3pt}
 \par\noindent\begin{minipage}{\textwidth}\footnotesize
-$n = 20$ for every product: ten provinces at two Censuses. Restricting to 2016 and 2021 is deliberate. Over all available Census years AAFC would be scored on five and Copernicus on two, and AAFC's additional years happen to be ones where it agrees better, which improves its apparent accuracy through sample composition rather than through performance. On equal evidence AAFC's MAPE against the widest definition rises from 18.8\% to 23.7\% and it falls from second to third.
-
-Where a Census year has no exact counterpart, the nearest product year within two years is used: AAFC 2015 and 2020, NRCan 2015 and 2020, ESRI 2017 and 2021. Copernicus is the weakest case and is flagged rather than hidden: its record ends in 2019, so its 2021 comparison uses the 2019 map and is a two-year extrapolation. Its figures should be read as provisional relative to the other four.
+Bias is the median of satellite area divided by Census area, expressed as a percentage departure from parity. Where a Census year has no exact counterpart, the nearest product year within two years is used: AAFC 2015 and 2020, NRCan 2015 and 2020, ESRI 2017 and 2021. Copernicus has no 2021 map --- its record ends in 2019 --- so its 2021 comparison is a two-year extrapolation and its figures are weaker evidence than the other four.
 \end{minipage}
 \end{table}
 
 Widening the reference improves agreement on both measures. Mean unweighted error falls from 33.6\% against crops alone to 26.2\% against the widest aggregate, and the area-weighted figure falls further, from 16.7\% to 9.1\%. On that basis crops plus summerfallow plus tame pasture is adopted as the reference definition throughout.
 
-The improvement is not uniform, and the pattern of exceptions is itself a result. AAFC, the Annual Crop Inventory and NRCan all improve substantially when tame pasture is added --- AAFC roughly halves its error --- while Copernicus and ESRI become slightly worse, moving from a 4--5\% overestimate against crops alone to a 4--9\% underestimate against the widest aggregate. The three products that improve are precisely the three that overestimate cropland under every definition. The most economical reading is that their \textit{Cropland} classes already include seeded forage: this is explicit for the Annual Crop Inventory, where code 122 is mapped to \textit{Cropland} by construction, and implicit for AAFC, whose IPCC-aligned cropland definition admits perennial forage. Copernicus and ESRI appear to map something closer to annual cropland proper, and adding pasture to the reference therefore moves the target away from what they measure.
+The improvement is not uniform, and the bias columns show why. AAFC, the Annual Crop Inventory and NRCan overestimate under every definition, by 29--35\% against crops alone, and adding tame pasture to the reference closes much of that gap. Copernicus and ESRI start close to parity at $+4$ to $+5\%$ and cross to $-4$ and $-9\%$ once pasture is included: they are the only two products that change sign, and the widest definition overshoots what they measure. The most economical reading is that their \textit{Cropland} classes already include seeded forage: this is explicit for the Annual Crop Inventory, where code 122 is mapped to \textit{Cropland} by construction, and implicit for AAFC, whose IPCC-aligned cropland definition admits perennial forage. Copernicus and ESRI appear to map something closer to annual cropland proper, and adding pasture to the reference therefore moves the target away from what they measure.
 
 No single definition makes every product unbiased, and none should be expected to: the products do not share a definition of cropland with each other, let alone with the Census. What the exercise establishes is that the reference must be stated explicitly, because the choice moves measured bias by up to 18 percentage points and reverses its sign for two of the five products.
 
