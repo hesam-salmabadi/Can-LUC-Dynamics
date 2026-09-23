@@ -127,9 +127,9 @@ Esri / Impact Observatory & 10~m & 2017--2024, annual & Sentinel-2, deep-learnin
 \end{table}
 
 \paragraph{Harmonisation.}
-The five legends are mutually incompatible, ranging from nine classes (Esri) to over eighty (the Annual Crop Inventory, which enumerates individual crops). Each was reclassified onto a common seven-class scheme --- \textit{Cropland}, \textit{Grassland}, \textit{Forest}, \textit{Water}, \textit{Wetland}, \textit{Urban}, \textit{Artificial surface} --- with an eighth category, \textit{Other}, absorbing barren ground, snow and ice. The complete code-level crosswalk for every product is given in Appendix~\ref{appendix:class_crosswalk}.
+The five legends are mutually incompatible, ranging from nine classes (Esri) to over eighty (the Annual Crop Inventory, which enumerates individual crops). Each was reclassified onto a common seven-class scheme --- \textit{Cropland}, \textit{Grassland}, \textit{Forest}, \textit{Water}, \textit{Wetland}, \textit{Urban}, \textit{Artificial surface} --- with an eighth category, \textit{Other}, absorbing barren ground, snow and ice. \textit{Artificial surface} holds greenhouses alone: the Annual Crop Inventory is the only product that identifies them separately, and at 4{,}011~ha nationally in 2021 the class is negligible in area, but folding greenhouses into either \textit{Cropland} or \textit{Urban} would have forced an arbitrary choice. The complete code-level crosswalk for every product is given in Appendix~\ref{appendix:class_crosswalk}.
 
-Three harmonisation decisions affect the results directly and are stated here rather than buried in the appendix.
+Three harmonisation decisions affect the results directly.
 
 \textit{Pasture and forages count as cropland.} Annual Crop Inventory code 122 covers tame grasses, alfalfa and clover grown for hay, pasture or seed --- a cultivated, harvested crop by the product's own definition. It is therefore mapped to \textit{Cropland} rather than \textit{Grassland}, matching how Copernicus already treats comparable managed vegetation. The consequence for validation is that the like-for-like Census of Agriculture aggregate is cropland plus summerfallow plus tame pasture, not cropland alone.
 
@@ -137,7 +137,7 @@ Three harmonisation decisions affect the results directly and are stated here ra
 
 \textit{Cloud is excluded, not classified.} Cloud-flagged pixels (Annual Crop Inventory 10, Esri 10) and absent input (Copernicus 0) are set to no-data and dropped from analysis. Folding them into \textit{Other} would treat an observation failure as a terrain type.
 
-Only grassland required a scheme change during the work. Managed and unmanaged grassland were initially separate classes, but only the Annual Crop Inventory can distinguish them; the other four products structurally cannot. The distinction was therefore not a national signal but an artefact of which product happened to be the source, and the two classes were merged into a single \textit{Grassland} class.
+Managed and unmanaged grassland were initially kept apart, but only the Annual Crop Inventory can tell them apart. The distinction would therefore have recorded which product supplied the pixel rather than what grew on it, and the two were merged into a single \textit{Grassland} class.
 
 
 \subsection{Census of Agriculture Reference Data}\label{subsec:census}
