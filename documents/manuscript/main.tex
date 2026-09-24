@@ -330,24 +330,11 @@ Priors are weakly informative and scaled by the standard deviation $\sigma_y$ of
 Because the design is sparse and unbalanced --- AAFC contributes five vintages spanning 2000--2020, NRCan three, ESRI nine spanning 2017--2025 --- we report two diagnostics alongside every estimate. First, each observation's share of the slope information, $w_i (t_i - \bar t_w)^2 / \sum_j w_j (t_j - \bar t_w)^2$ with $w_i = s_{p(i)}^{-2}$, which measures the extent to which a trend estimated from several products is in fact carried by one. Second, a leave-one-out refit of every observation, since leverage identifies which points \emph{could} move an estimate but not whether they \emph{do}. Finally, because AAFC's two earliest vintages are independently suspect --- an implausible step in mapped urban area between 2005 and 2010 appears in every province --- we refit each zone with those vintages removed, singly and together. That last check is a data decision rather than a resampling diagnostic: leave-one-out can establish that an estimate is sensitive to a vintage, but only external evidence can establish that the vintage is wrong.
 
 \subsection{Scenario Design and Demand Modeling}\label{subsec:scenario-design}
-\revnote{Partially revised. Historical trend estimation now follows Section~\ref{subsec:trend-estimation}; the agricultural models described below are superseded and retained only until the scenario definitions are rebuilt on the joint estimates. The urban models and all five scenarios remain Ontario-only and single-product, and still need redoing nationally.}
+\revnote{Agricultural demand modelling is superseded and has been removed from this section; historical cropland trends now follow Section~\ref{subsec:trend-estimation}, and the scenario definitions below must be rebuilt on those estimates before this section is final. The urban models and all five scenarios remain Ontario-only and single-product.}
 
-We modeled temporal changes in agricultural and urban area within a Bayesian framework to infer historical trends (2000–2020) and to generate scenario-based projections to 2060 (please see Appendix for more detail on historical trends for each class). For the agricultural class, we fitted three complementary models: (i) an asymptotic model \(\mu(x)=y_{\infty}+\Delta e^{-\lambda x}\), which enforces an eventual plateau by estimating the asymptote \(y_{\infty}\), an offset \(\Delta\), and a rate parameter \(\lambda\), thereby representing natural saturation limits; (ii) a linear trend model \(\mu(x)=a+bx\) that captures constant-rate change; and (iii) a piecewise linear scenario model with a fixed changepoint \(\tau=2020\), defined as \(\mu(x)=a+b_{1}(x-\tau)\) for \(x\le\tau\) and \(\mu(x)=a+b_{2}(x-\tau)\) for \(x>\tau\), with continuity at \(\tau\) and a positive-centered prior on \(b_{2}\) to encode an assumed post-2020 expansion. Because no observations exist after 2020, uncertainty in future agricultural trajectories is driven predominantly by the prior on \(b_{2}\) and by uncertainty in the estimated 2020 intercept. For the urban class, we implemented two Bayesian formulations: (i) a linear trend \(\mu(x)=a+bx\) with weakly informative priors, and (ii) a logistic (sigmoid) growth model to represent bounded expansion. The logistic model was specified on a fractional scale \(y_{\mathrm{frac}}=y/c\), where the carrying capacity \(c\) was given a mildly informative Normal prior centered at \(1.5\times\) the maximum observed urban area with a standard deviation equal to \(0.3\times\) that mean, thereby allowing capacity to vary while anchoring it to empirical bounds. The fractional logistic mean was parameterized as \(\mu_{\mathrm{frac}}(x)=L+\frac{K-L}{1+\exp[-r(x-t_{\mathrm{mid}})]}\), with \(L\) and \(K\) (lower and upper asymptotes) given logit-Normal priors, intrinsic rate \(r\), and midpoint \(t_{\mathrm{mid}}\); area-scale predictions were obtained via \(\mu(x)=c\,\mu_{\mathrm{frac}}(x)\). Observations for both urban and agricultural models were modeled using a Student's \(t\) likelihood to reduce sensitivity to outliers, and posterior inference was performed with MCMC (NUTS) in PyMC. Posterior predictive simulations to 2060 were summarized by medians and 50\% credible intervals to convey parameter and predictive uncertainty. 
+\revnote{Urban: the AAFC urban series contains an artefact that these models currently fit. Mapped urban area steps up by between 8.7\% (Manitoba) and 27.1\% (Newfoundland and Labrador) between the 2005 and 2010 vintages in every province, roughly five times the size of any other step in the series, and the same transition moves cropland by only $-1.3$\% to $+0.6$\%. A logistic growth rate and carrying capacity fitted across that step absorb it. The urban record should begin at 2010; Figure~\ref{fig:urban-bayesian-models} is affected.}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{figures/bays_agricultural.pdf}
-    \caption{
-        Bayesian model comparison for agricultural area projections in Ontario, 2000–2060. 
-        Panel (a): Asymptotic decay model; 
-        Panel (b): Linear trend model; 
-        Panel (c): Piecewise linear changepoint model. 
-        Solid lines show posterior medians; shaded bands indicate interquartile credible intervals (50\%). 
-        Black dots denote observed historical data. 
-        All models use Student's \(t\) likelihood and summarize uncertainty by posterior medians and credible intervals.
-    }
-    \label{fig:agricultural-bayesian-models}
-\end{figure}
+We modeled temporal changes in urban area within a Bayesian framework to infer historical trends and to generate scenario-based projections to 2060. For the urban class, we implemented two Bayesian formulations: (i) a linear trend \(\mu(x)=a+bx\) with weakly informative priors, and (ii) a logistic (sigmoid) growth model to represent bounded expansion. The logistic model was specified on a fractional scale \(y_{\mathrm{frac}}=y/c\), where the carrying capacity \(c\) was given a mildly informative Normal prior centered at \(1.5\times\) the maximum observed urban area with a standard deviation equal to \(0.3\times\) that mean, thereby allowing capacity to vary while anchoring it to empirical bounds. The fractional logistic mean was parameterized as \(\mu_{\mathrm{frac}}(x)=L+\frac{K-L}{1+\exp[-r(x-t_{\mathrm{mid}})]}\), with \(L\) and \(K\) (lower and upper asymptotes) given logit-Normal priors, intrinsic rate \(r\), and midpoint \(t_{\mathrm{mid}}\); area-scale predictions were obtained via \(\mu(x)=c\,\mu_{\mathrm{frac}}(x)\). Observations were modeled using a Student's \(t\) likelihood to reduce sensitivity to outliers, and posterior inference was performed with MCMC (NUTS) in PyMC. Posterior predictive simulations to 2060 were summarized by medians and 50\% credible intervals to convey parameter and predictive uncertainty. 
 
 \begin{figure}[H]
     \centering
@@ -572,6 +559,47 @@ Taken together, no product is best on every criterion, and the choice depends on
 What the comparison establishes most firmly is negative. The Annual Crop Inventory's interannual differences cannot be read as land-use change; NRCan disagrees with every other product and with the Census under both measures; and AAFC and the Annual Crop Inventory are not independent evidence. Those conclusions hold under either error measure and under both the area and pixel comparisons, which the ranking of the remaining products does not. To that list the pixel comparison adds one more: every pair of products disputes between a sixth and a third of Canada's cropland pixels, so none of them can stand in for another at field scale.
 
 These results have a definite scope. Agreement with the Census is measured on provincial area totals, so a product can score well there through errors that offset within a province; the pixel comparison in Table~\ref{tab:pixel_agreement} is what guards against reading those totals as agreement about individual fields. Neither test establishes accuracy at the pixel level, however, because both compare products against each other or against an areal reference rather than against interpreted ground truth. Establishing how often any single product is correct about a given field requires a probability sample of interpreted reference locations, which is treated separately.
+
+\subsection{Historical Cropland Trends}\label{subsec:trend-results}
+
+Table~\ref{tab:trend_results} reports the joint estimate for each zone. The four Atlantic provinces are analysed pooled: individually they hold 0.1 to 0.4~Mha of cropland, small enough that a single pixel of coastal misregistration moves a provincial total by several percent, which is what produces their extreme per-province errors in Section~\ref{subsec:product_intercomparison}; pooled, they behave as a normal unit.
+
+\begin{table}[H]
+\centering
+\caption{Joint cropland trend by zone, AAFC and ESRI, 2000--2025. \emph{Verdict} is \emph{no change} wherever the 94\% credible interval includes zero. \emph{AAFC share} is that product's fraction of the slope information. \emph{LOO} is the range of estimates when each observation is dropped in turn, and \emph{2010--} is the estimate with AAFC's 2000 and 2005 vintages both removed. All fits satisfy $\hat{R} < 1.01$.}
+\label{tab:trend_results}
+\small
+\begin{tabular}{lrrlrrl}
+\hline
+Zone & Trend & 94\% CI & Verdict & AAFC & LOO range & 2010-- \\
+ & (Mha\,yr$^{-1}$) & & & share & & verdict \\
+\hline
+Ontario          & $-0.0076$ & $[-0.0111, -0.0042]$ & decrease  & 70.8\% & $-0.0085$ to $-0.0072$ & no change \\
+Quebec           & $-0.0031$ & $[-0.0052, +0.0005]$ & no change & 67.6\% & $-0.0034$ to $-0.0021$ & no change \\
+British Columbia & $-0.0007$ & $[-0.0017, +0.0002]$ & no change & 89.6\% & $-0.0009$ to $-0.0006$ & no change \\
+Atlantic         & $+0.0009$ & $[+0.0005, +0.0014]$ & increase  & 87.6\% & $+0.0009$ to $+0.0011$ & no change \\
+Manitoba         & $+0.0021$ & $[-0.0006, +0.0053]$ & no change & 90.4\% & $+0.0019$ to $+0.0031$ & no change \\
+Saskatchewan     & $+0.0028$ & $[-0.0032, +0.0091]$ & no change & 96.8\% & $+0.0027$ to $+0.0054$ & no change \\
+Alberta          & $+0.0006$ & $[-0.0065, +0.0096]$ & no change & 94.7\% & $+0.0003$ to $+0.0063$ & no change \\
+\hline
+Canada           & $-0.0050$ & $[-0.0176, +0.0145]$ & no change & 93.3\% & $-0.0058$ to $+0.0139$ & no change \\
+\hline
+\end{tabular}
+\end{table}
+
+The headline result is negative and should be stated plainly: over 2000--2025, cropland area shows no detectable change in seven of the eight zones, including all three Prairie provinces, which hold 84\% of Canada's cropland. Only Ontario declines, at $-0.0076$~Mha\,yr$^{-1}$, or $-0.19$~Mha over the record. The pooled Atlantic zone increases, but by 0.02~Mha in total --- statistically distinguishable from zero and agriculturally negligible.
+
+\paragraph{The national aggregate is the least reliable row in the table.}
+This is counter-intuitive and worth making explicit. Summing provinces cancels opposing signals --- Ontario's decline against the Prairies' flatness --- and leaves a small residue that is then exposed to individual observations. Dropping any one of AAFC 2000, 2005, 2015 or 2020 flips the national estimate from negative to positive, while dropping any of the nine ESRI vintages moves it by at most 0.04 credible-interval widths. No zone behaves this way. We therefore report the national \emph{verdict}, which is stable across every variant, and do not quote the national point estimate, whose sign is a property of which AAFC vintages exist rather than of Canadian cropland.
+
+\paragraph{Most of these estimates rest on one product.}
+AAFC carries between 67.6\% and 96.8\% of the slope information depending on the zone. This follows from the design rather than from any modelling choice: AAFC supplies every observation before 2017, and a slope is most sensitive to observations far from the middle of the record. Only Quebec and Ontario have genuine two-product support, with ESRI at 32.4\% and 29.2\%, and those are also the only two zones in which the products agree on the sign of the change. At the other extreme, ``Saskatchewan: no change'' is more accurately read as AAFC reporting no change with ESRI contributing 3.2\% of the evidence. Adding NRCan under the shared-error term of Section~\ref{subsec:trend-estimation} changes no verdict in any zone and widens the national interval, as Appendix~\ref{app:nrcan} reports.
+
+\paragraph{Ontario's decline is not an artefact of the suspect vintages, but cannot be demonstrated without them.}
+The distinction matters and the two readings have different consequences. Removing AAFC's 2000 and 2005 vintages together moves the Ontario estimate from $-0.0076$ to $-0.0062$ --- the same sign, 18\% smaller, and comfortably inside the resulting interval --- while tripling the interval width from 0.0068 to 0.0183, so that it now includes zero. Had those vintages been generating the decline, dropping them would have pushed the estimate toward zero or reversed it. What they supply is lever arm: between them they hold 53.5\% of Ontario's slope information. The same pattern holds for the Atlantic zone. We therefore report the decline as the best available estimate while stating that it depends on vintages whose reliability cannot be independently confirmed, and note that the evidence prompting that concern --- an 8.7 to 27.1\% step in mapped urban area between the 2005 and 2010 vintages in every province --- does not appear in the cropland layer, where the same transition moves provincial totals by $-1.3$ to $+0.6$\%.
+
+\paragraph{What would change this.}
+The binding constraint is not the model but the observational record: five AAFC vintages across 25 years, a single year of overlap between AAFC and ESRI, and no independent product covering the period before 2017. A 2025 AAFC vintage would address two of the three at once, adding a sixth observation at the far end of the record, where leverage is greatest, and a second overlap year with ESRI, on which the offset between the two products currently rests.
 
 \subsection{Exploratory Analysis}
 \label{subsec:exploratory-analysis}
@@ -858,6 +886,37 @@ Figure~\ref{fig:eo_vs_census_provinces} shows the same records as time series. T
 The signed columns add a further distinction. For AAFC and NRCan size and net are nearly equal in every province, meaning each five-year step moves the same way --- these products drift slowly rather than fluctuate. For the Annual Crop Inventory the two diverge sharply and the net is often the opposite sign to its neighbours: Saskatchewan $-1.3\%$ against a size of 6.4\%, New Brunswick $-6.7\%$ against 11.6\%. Its movement does not accumulate into a direction, which is what distinguishes an unstable product from one recording change.
 
 NRCan's 291\% in Newfoundland is not a typographical error. The province holds 0.01~Mha of cropland and NRCan effectively gains or loses all of it between epochs, which is consistent with the $-96.3\%$ error against the Census in Table~\ref{tab:province_error}. It has no effect on any national figure and is reported because a product behaving this way in one province is a caution about using it in the others.
+
+\subsection{Extended Data: Adding a Lineage Product to the Trend Model}\label{app:nrcan}
+
+AAFC Land Use is built in part from NRCan and the Annual Crop Inventory, which creates a dilemma. Omitting the lineage members invites the objection that available evidence was discarded; including them invites the sharper objection that a product and one of its own inputs were counted as independent witnesses. Table~\ref{tab:nrcan_sensitivity} addresses both by entering NRCan explicitly, under the shared-error term of Section~\ref{subsec:trend-estimation}, which charges deviation common to the lineage once rather than recording it as agreement.
+
+\begin{table}[H]
+\centering
+\caption{Cropland trend with and without NRCan, the latter entered under a shared lineage error term. NRCan publishes 2010, 2015 and 2020, all of which AAFC also publishes, so it contributes no year the record does not already contain. All fits satisfy $\hat{R} < 1.01$.}
+\label{tab:nrcan_sensitivity}
+\small
+\begin{tabular}{lrlrl}
+\hline
+ & \multicolumn{2}{c}{AAFC + ESRI} & \multicolumn{2}{c}{AAFC + NRCan + ESRI} \\
+Zone & Trend & Verdict & Trend & Verdict \\
+\hline
+Ontario          & $-0.0076$ & decrease  & $-0.0068$ & decrease  \\
+Quebec           & $-0.0031$ & no change & $-0.0017$ & no change \\
+British Columbia & $-0.0007$ & no change & $-0.0006$ & no change \\
+Atlantic         & $+0.0009$ & increase  & $+0.0010$ & increase  \\
+Manitoba         & $+0.0021$ & no change & $+0.0026$ & no change \\
+Saskatchewan     & $+0.0028$ & no change & $+0.0027$ & no change \\
+Alberta          & $+0.0006$ & no change & $+0.0004$ & no change \\
+\hline
+Canada           & $-0.0050$ & no change & $-0.0007$ & no change \\
+\hline
+\end{tabular}
+\end{table}
+
+No verdict changes in any zone. The national interval \emph{widens} rather than narrowing, from $[-0.0176, +0.0145]$ to $[-0.0217, +0.0505]$, and this is the expected behaviour rather than a defect. Because NRCan supplies no year the record does not already contain, it cannot pin down any part of the timeline; what it can do is disagree, and it does --- fitted alone it gives $+0.0525$~Mha\,yr$^{-1}$ nationally against AAFC's $-0.0066$. A third witness who observed from the same vantage point as the first, and reports something different, should reduce confidence rather than increase it.
+
+The fitted shared error is $\tau = 0.20$~Mha against a mean lineage-specific error of 0.38~Mha, so roughly a third of the two products' deviation is common to them. Entered as independent readings, that third would have been recorded twice as corroboration. We report the two-product estimate as primary on the grounds that it requires no such correction to be interpreted.
 
 \subsection{Extended Data: Driving Factors}\label{appendix:data_driving_factors}
 
