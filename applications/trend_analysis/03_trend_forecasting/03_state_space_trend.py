@@ -70,8 +70,9 @@ products that appear together a shared error term at each year they both report
 (shared_error_index). Deviation common to them is charged once, and only what is
 left over counts as each product's own evidence.
 
-The default is AAFC, NRCan and ESRI. ACI and Copernicus are excluded outright,
-for opposite reasons; see DEFAULT_PRODUCTS below.
+The default is AAFC and ESRI. ACI and Copernicus are excluded outright, for
+opposite reasons, and NRCan is supported but not default; see DEFAULT_PRODUCTS
+below for all three cases.
 
 WHAT THE SHARED TERM SHOWS FOR NRCAN
 ------------------------------------
@@ -120,14 +121,8 @@ PRODUCTS = {
 # counting it as two products agreeing.
 LINEAGE = {"AAFC", "ACI", "NRCan"}
 
-# Three of the five products are used by default.
-#
-#   AAFC, NRCan  the lineage, entered as two readings whose shared error is
-#                modelled rather than ignored. NRCan is a partial witness, not
-#                an independent one, and the shared term is what makes including
-#                it honest: it can tighten the estimate where it genuinely adds
-#                information and cannot manufacture agreement where it does not.
-#   ESRI         independent lineage, independent sensor.
+# Two of the five products are used by default: AAFC and ESRI, separate
+# lineages, separate sensors, neither derived from the other.
 #
 # Excluded:
 #
@@ -140,9 +135,18 @@ LINEAGE = {"AAFC", "ACI", "NRCan"}
 #               precise product and hands it the most weight. CGLS-LC100 is a
 #               baseline product with inter-annual change suppressed by design:
 #               it is flat because it cannot move, not because it is accurate.
+#   NRCan       not in the default, but supported: run --products AAFC NRCan
+#               ESRI and the shared error term above applies automatically.
+#               It publishes 2010, 2015 and 2020, every one of which AAFC also
+#               publishes, so it contributes no year the record lacks and can
+#               only disagree -- the national interval widens when it is added,
+#               and no verdict changes in any zone. Keeping it out of the
+#               default also keeps the headline free of the objection that a
+#               product and one of its own inputs were counted as independent
+#               witnesses; that it changes nothing is reported separately.
 #
 # Pass --products explicitly to override.
-DEFAULT_PRODUCTS = ["AAFC", "NRCan", "ESRI"]
+DEFAULT_PRODUCTS = ["AAFC", "ESRI"]
 PROVINCE_NAMES = {
     10: "Newfoundland and Labrador", 11: "Prince Edward Island",
     12: "Nova Scotia", 13: "New Brunswick", 24: "Quebec", 35: "Ontario",
