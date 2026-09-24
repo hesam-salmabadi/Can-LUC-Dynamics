@@ -598,7 +598,7 @@ The headline result is negative and should be stated plainly: over 2000--2025, c
         Panel (b): the same observations with each product's fitted offset $b_p$ subtracted. Removing a constant per product cannot alter either product's slope but places both on one scale, leaving a single series with a credible band --- the step a fit to one product cannot perform.
         Panel (c): the fitted noise scale $s_p$ of each product, estimated from its own internal consistency rather than supplied, with the slope each product gives alone in parentheses. ESRI's is 2.5 times AAFC's, so it is weighted less but still materially.
         Panel (d): the posterior for the trend, with each single-product slope marked. The posterior lies entirely below zero.
-        Ontario and Quebec are the only zones in which the two products agree on the sign of the change; the corresponding figures for the remaining zones and for Canada are available with the analysis code.
+        Ontario and Quebec are the only zones in which the two products agree on the sign of the change. The corresponding figures for Canada and the remaining zones are given in Appendix~\ref{app:trend_figures}.
     }
     \label{fig:trend-joint-ontario}
 \end{figure}
@@ -901,6 +901,61 @@ The signed columns add a further distinction. For AAFC and NRCan size and net ar
 
 NRCan's 291\% in Newfoundland is not a typographical error. The province holds 0.01~Mha of cropland and NRCan effectively gains or loses all of it between epochs, which is consistent with the $-96.3\%$ error against the Census in Table~\ref{tab:province_error}. It has no effect on any national figure and is reported because a product behaving this way in one province is a caution about using it in the others.
 
+\subsection{Extended Data: Joint Trend Estimation by Zone}\label{app:trend_figures}
+
+Figure~\ref{fig:trend-joint-ontario} shows the estimation in full for Ontario. The remaining zones follow, in the same four-panel form and with the same reading: panel (a) each product as published with its own least-squares line, panel (b) the same observations with each fitted offset removed against the latent series, panel (c) the fitted noise scales, and panel (d) the trend posterior with the single-product slopes marked. The national figure is given first, and repays attention precisely because it is the least reliable estimate in the analysis: panel (c) shows ESRI fitted a noise scale roughly eight times AAFC's, which is why panel (d) places the joint posterior almost on top of AAFC's own slope with ESRI's far to the right.
+
+Two features recur and are worth naming once. In panel (a) the products are separated by a constant vertical gap in every zone --- a difference in what each calls cropland, not in the land --- and panel (b) is that gap removed. Wherever panel (b) shows the two products' points interleaved around one line, the offset model is doing its job; where they remain visibly in two bands, the products disagree about shape and not merely level, and the interval in panel (d) widens accordingly.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/trend_joint_canada.pdf}
+    \caption{Joint trend estimation, Canada (ten provinces), AAFC and ESRI, 2000--2025. The point estimate is not quoted in the text: its sign reverses when any of four AAFC vintages is removed (Section~\ref{subsec:trend-results}).}
+    \label{fig:trend-joint-canada}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/trend_joint_quebec.pdf}
+    \caption{Joint trend estimation, Quebec. With Ontario, one of only two zones in which the two products agree on the sign of the change; ESRI carries 32.4\% of the slope information here, the highest share in the analysis.}
+    \label{fig:trend-joint-quebec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/trend_joint_atlantic_nl_pe_ns_nb.pdf}
+    \caption{Joint trend estimation, Atlantic zone (Newfoundland and Labrador, Prince Edward Island, Nova Scotia, New Brunswick), analysed pooled. The increase is distinguishable from zero but amounts to 0.02~Mha across the record.}
+    \label{fig:trend-joint-atlantic}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/trend_joint_manitoba.pdf}
+    \caption{Joint trend estimation, Manitoba.}
+    \label{fig:trend-joint-manitoba}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/trend_joint_saskatchewan.pdf}
+    \caption{Joint trend estimation, Saskatchewan. The extreme case of single-product dependence: ESRI is fitted a noise scale an order of magnitude larger than AAFC's and contributes 3.2\% of the slope information, so the verdict of no change is effectively AAFC's alone.}
+    \label{fig:trend-joint-saskatchewan}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/trend_joint_alberta.pdf}
+    \caption{Joint trend estimation, Alberta.}
+    \label{fig:trend-joint-alberta}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/trend_joint_british_columbia.pdf}
+    \caption{Joint trend estimation, British Columbia.}
+    \label{fig:trend-joint-bc}
+\end{figure}
+
 \subsection{Extended Data: Adding a Lineage Product to the Trend Model}\label{app:nrcan}
 
 AAFC Land Use is built in part from NRCan and the Annual Crop Inventory, which creates a dilemma. Omitting the lineage members invites the objection that available evidence was discarded; including them invites the sharper objection that a product and one of its own inputs were counted as independent witnesses. Table~\ref{tab:nrcan_sensitivity} addresses both by entering NRCan explicitly, under the shared-error term of Section~\ref{subsec:trend-estimation}, which charges deviation common to the lineage once rather than recording it as agreement.
@@ -931,6 +986,13 @@ Canada           & $-0.0050$ & no change & $-0.0007$ & no change \\
 No verdict changes in any zone. The national interval \emph{widens} rather than narrowing, from $[-0.0176, +0.0145]$ to $[-0.0217, +0.0505]$, and this is the expected behaviour rather than a defect. Because NRCan supplies no year the record does not already contain, it cannot pin down any part of the timeline; what it can do is disagree, and it does --- fitted alone it gives $+0.0525$~Mha\,yr$^{-1}$ nationally against AAFC's $-0.0066$. A third witness who observed from the same vantage point as the first, and reports something different, should reduce confidence rather than increase it.
 
 The fitted shared error is $\tau = 0.20$~Mha against a mean lineage-specific error of 0.38~Mha, so roughly a third of the two products' deviation is common to them. Entered as independent readings, that third would have been recorded twice as corroboration. We report the two-product estimate as primary on the grounds that it requires no such correction to be interpreted.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/trend_joint_canada_nrcan.pdf}
+    \caption{Joint trend estimation for Canada with NRCan added, to be read against Figure~\ref{fig:trend-joint-canada}. Panel (b) shows NRCan's three observations falling close to AAFC's at the years they share, which is the agreement the shared error term discounts rather than credits, and panel (d) shows the resulting posterior --- wider than the two-product one, and no longer concentrated on either product's own slope.}
+    \label{fig:trend-joint-canada-nrcan}
+\end{figure}
 
 \subsection{Extended Data: Driving Factors}\label{appendix:data_driving_factors}
 
