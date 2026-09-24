@@ -1,58 +1,42 @@
-"""Run the joint trend model for two independent product pairs, every zone.
+"""Run the joint trend model for two product sets, Canada and every zone.
 
-WHY TWO PAIRS
--------------
-The model needs products that are separate evidence. Of the five, AAFC, ACI and
-NRCan share a lineage -- the first is built from the other two -- so at most one
-of those three may appear in any fit. That leaves two usable pairs, and they
-answer different questions because they cover different periods:
+WHY TWO SETS
+------------
+    AAFC + ESRI            two lineages, one product each. The cleanest
+                           statement available: nothing in it is double-counted,
+                           and no shared-error term is needed. But AAFC's last
+                           vintage is 2020 and ESRI's first is 2017, so the two
+                           share ONE year and the offset between them rests on
+                           that single vintage.
 
-    AAFC + ESRI    2000-2025.  Long. Tests whether cropland has moved over a
-                   quarter century. But AAFC's last vintage is 2020 and ESRI's
-                   first is 2017, so the pair shares ONE year (2020), and the
-                   offset between them rests on that single vintage.
+    AAFC + NRCan + ESRI    adds the second lineage member, with a shared error
+                           term at every year two lineage products both report
+                           (2010, 2015, 2020). The term charges their common
+                           deviation once, so NRCan cannot manufacture agreement
+                           with AAFC.
 
-    ACI  + ESRI    2018-2025.  Short, so it can only speak to the recent period,
-                   and both products are annual and comparatively noisy. But
-                   they share eight years, so the offset is well determined.
-                   ACI is restricted to 2018 onward (STABLE_FROM in
-                   03_state_space_trend.py): before that its sensors changed
-                   repeatedly, and a bias that moves is the one kind the model
-                   cannot absorb.
+The second set is the test of whether the first is fragile. NRCan publishes no
+year AAFC does not already publish, so anything it changes comes from
+disagreement rather than from new coverage.
 
-Neither pair is sufficient alone. Agreement between them is the useful signal;
-disagreement localises the problem to either the long-run offset or the short
-window.
-
-WHAT THE RESULT WAS, AND WHY THE SECOND PAIR IS NOT USABLE
-----------------------------------------------------------
-The two pairs contradict each other outright. AAFC+ESRI reports no national
-change; ACI+ESRI reports +0.27 Mha/yr, which is +2.2 Mha in eight years.
-
-The national ACI series says why. It is not drifting, it is V-shaped:
-
-    2013  49.25   2016  45.06   2019  45.62   2022  47.58   2025  48.10
-    2014  47.97   2017  43.19   2020  46.34   2023  47.76
-    2015  45.93   2018  43.32   2021  46.03   2024  47.76
-
-It falls 6.1 Mha to a floor in 2017-18, then climbs 4.8 Mha back. Cutting the
-series at 2018 lands exactly on that floor, so the restriction meant to remove
-the method change instead selected the rising limb of a swing, and the +0.27
-is a property of where the window starts rather than of Canadian cropland. A
-2013 start would give a trend of the opposite sign on the same data.
-
-So the 2018 cut does NOT stabilise ACI. Two of its inputs still change inside
-the window (RCM in 2021, Landsat-9 in 2022), and the swing spans the cut in
-both directions. The ACI+ESRI tables are kept because the contradiction is the
-finding, not because the trend in them should be quoted.
+EXCLUDED
+--------
+ACI and Copernicus, for opposite reasons -- see DEFAULT_PRODUCTS in
+03_state_space_trend.py. ACI is the sharper case: its national series falls
+6.1 Mha to a floor in 2017-18 and then climbs 4.8 Mha back, so a fitted slope
+reports where the window was cut rather than what the land did. Restricting it
+to 2018 onward, meant to drop the superseded sensors, instead lands exactly on
+that floor and selects the rising limb: ACI + ESRI returned +0.27 Mha/yr
+nationally, +2.2 Mha in eight years, against no change from AAFC + ESRI on the
+same period. A 2013 start reverses the sign. ACI remains fine for a single-year
+snapshot and unusable for a trend at any start year.
 
 OUTPUT
-    Four tables -- national and by zone, for each pair -- to stdout as Markdown
-    and to outputs/ as CSV.
+    Four tables -- Canada and by zone, for each set -- to stdout as Markdown and
+    to outputs/ as CSV.
 
 USAGE
     python 05_pair_trend_tables.py
-    python 05_pair_trend_tables.py --draws 4000 --tune 4000
 """
 from __future__ import annotations
 
@@ -73,7 +57,7 @@ _spec = importlib.util.spec_from_file_location(
 ss = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ss)
 
-PAIRS = [("AAFC", "ESRI"), ("ACI", "ESRI")]
+PRODUCT_SETS = [("AAFC", "ESRI"), ("AAFC", "NRCan", "ESRI")]
 
 
 def verdict(lo, hi):
@@ -95,10 +79,18 @@ def one_fit(df, zone, national, draws, tune):
             contextlib.redirect_stderr(io.StringIO()):
         idata, prods, years = ss.fit(series, "linear", draws, tune)
 
+    import arviz as az
+
     beta = idata.posterior["beta"].values.ravel()
     lo, hi = np.percentile(beta, [3, 97])
     sp = idata.posterior["sigma_product"].mean(dim=("chain", "draw")).values
     span = int(years.max() - years.min())
+
+    # Reported per row, not just checked. The sampler's own warnings go to the
+    # stderr this function swallows, so without this column a fit that failed to
+    # converge would appear in the table looking exactly like one that did.
+    rh = az.rhat(idata)
+    worst = max(float(rh[v].max()) for v in rh.data_vars)
 
     row = {
         "Zone": label,
@@ -108,10 +100,11 @@ def one_fit(df, zone, national, draws, tune):
         "CI_high": hi,
         f"Over_{span}yr_Mha": beta.mean() * span,
         "Verdict": verdict(lo, hi),
+        "rhat": worst,
     }
     # Each product's own line, so the joint number can be read against what the
-    # two inputs said separately -- a joint estimate that sits on one of them is
-    # a joint estimate that learned nothing from the other.
+    # inputs said separately -- a joint estimate that sits on one of them is a
+    # joint estimate that learned nothing from the others.
     for p, sd in zip(prods, sp):
         s = series[series["Product"] == p].sort_values("Year")
         row[f"{p}_alone"] = (np.polyfit(s["Year"], s["Mha"], 1)[0]
@@ -140,8 +133,11 @@ def as_markdown(df, pair, scope):
         if d[c].dtype.kind == "f":
             d[c] = d[c].map(lambda v: "" if pd.isna(v) else f"{v:+.4f}")
     d["94% CI"] = "[" + d["CI_low"] + ", " + d["CI_high"] + "]"
+    d["rhat"] = df["rhat"].map(lambda v: f"{v:.3f}"
+                               + ("" if v < 1.01 else "  CHECK"))
     cols = (["Zone", "Years", "Trend_Mha_yr", "94% CI", over, "Verdict"]
-            + [c for c in df.columns if c.endswith(("_alone", "_sigma"))])
+            + [c for c in df.columns if c.endswith(("_alone", "_sigma"))]
+            + ["rhat"])
     d = d[cols].rename(columns={"Trend_Mha_yr": "Trend (Mha/yr)",
                                 over: over.replace("_", " ")})
     head = f"### {' + '.join(pair)} -- {scope}"
@@ -150,14 +146,16 @@ def as_markdown(df, pair, scope):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--draws", type=int, default=2000)
-    ap.add_argument("--tune", type=int, default=2000)
+    # Matches 03_state_space_trend.py. The shared-error term needs the longer
+    # run: at 2000/2000 the three-product fits do not reliably converge.
+    ap.add_argument("--draws", type=int, default=4000)
+    ap.add_argument("--tune", type=int, default=4000)
     a = ap.parse_args()
 
     os.makedirs(OUT_DIR, exist_ok=True)
     blocks = []
 
-    for pair in PAIRS:
+    for pair in PRODUCT_SETS:
         print(f"\nfitting {' + '.join(pair)} ...", flush=True)
         df = ss.load(list(pair))
 

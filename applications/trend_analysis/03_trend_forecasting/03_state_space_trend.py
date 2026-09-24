@@ -60,22 +60,37 @@ TWO TREND SHAPES
           the linear model reports does NOT survive letting the series bend,
           which says that result depends on the straight-line assumption.
 
-WHICH PRODUCTS, AND WHY ONLY TWO
---------------------------------
-"Several products" only helps if they are several pieces of evidence. AAFC, ACI
-and NRCan are one lineage -- the first is built from the other two -- so using
-all three triple-counts one source and reports a precision that is not there.
-ACI additionally changed method mid-record, and a bias that MOVES is the one
-kind this model cannot absorb. Copernicus is excluded for the opposite reason:
-its series is nearly flat, so it is scored as the most precise product and given
-the most weight, when in fact CGLS-LC100 suppresses inter-annual change by
-design. See DEFAULT_PRODUCTS below. The default pair is AAFC and ESRI.
+WHICH PRODUCTS, AND THE SHARED LINEAGE ERROR
+--------------------------------------------
+"Several products" only helps if they are several pieces of evidence. AAFC Land
+Use is built from ACI and NRCan, so those three are one lineage and their errors
+are correlated; entering them as independent readings would report a precision
+that is not there. Rather than drop them, the model gives any two lineage
+products that appear together a shared error term at each year they both report
+(shared_error_index). Deviation common to them is charged once, and only what is
+left over counts as each product's own evidence.
+
+The default is AAFC, NRCan and ESRI. ACI and Copernicus are excluded outright,
+for opposite reasons; see DEFAULT_PRODUCTS below.
+
+WHAT THE SHARED TERM SHOWS FOR NRCAN
+------------------------------------
+NRCan publishes 2010, 2015 and 2020. AAFC publishes 2000, 2005, 2010, 2015 and
+2020. NRCan therefore contributes NO year that AAFC does not already cover, and
+at the three years it does cover it is from the same lineage -- exactly the
+agreement the shared term is built to discount. The national interval WIDENS
+when NRCan is added, from [-0.0217, +0.0157] to [-0.0217, +0.0505]: the lower
+bound does not move and the upper triples. That is the model working. NRCan
+brings disagreement without bringing new information, and the honest response to
+that is a wider interval, not a narrower one. Checked at seeds 1, 7 and 42, the
+trend is -0.0005 to -0.0017 and the upper bound +0.045 to +0.054, so the width
+is a property of the posterior and not of one run.
 
 USAGE
     python 03_state_space_trend.py --zone Saskatchewan
     python 03_state_space_trend.py --national --model smooth
     python 03_state_space_trend.py --zone "Atlantic (NL, PE, NS, NB)"
-    python 03_state_space_trend.py --national --products AAFC ESRI Copernicus
+    python 03_state_space_trend.py --national --products AAFC ESRI
 """
 from __future__ import annotations
 
@@ -98,23 +113,36 @@ PRODUCTS = {
     "ESRI": "area_stats_lulc_esri_100m.csv",
 }
 
-# Only two of the five products are used by default. The model assumes the
-# products are independent rulers, and three of them are not:
+# AAFC Land Use is built from ACI and NRCan, so the three are one lineage and
+# their errors are correlated. They are not treated as independent readings:
+# any two of them appearing together get a shared error term per year (see
+# shared_error_index), which charges their common deviation once rather than
+# counting it as two products agreeing.
+LINEAGE = {"AAFC", "ACI", "NRCan"}
+
+# Three of the five products are used by default.
 #
-#   ACI         changed method during the record, so its errors move over time.
-#               A drifting bias is the one kind this model cannot absorb, and
-#               02_data_validation/07 measures that drift at 9.2% over 5 years.
-#   NRCan, ACI  both feed the AAFC Land Use product. Treating AAFC, ACI and
-#               NRCan as three readings triple-counts one lineage and makes the
-#               posterior look more precise than the evidence supports.
+#   AAFC, NRCan  the lineage, entered as two readings whose shared error is
+#                modelled rather than ignored. NRCan is a partial witness, not
+#                an independent one, and the shared term is what makes including
+#                it honest: it can tighten the estimate where it genuinely adds
+#                information and cannot manufacture agreement where it does not.
+#   ESRI         independent lineage, independent sensor.
+#
+# Excluded:
+#
+#   ACI         its series is V-shaped over the record -- down 6.1 Mha to a
+#               floor in 2017-18, then up 4.8 Mha -- so a fitted slope reports
+#               where the window was cut rather than what the land did. See the
+#               head of 05_pair_trend_tables.py. Usable for a single-year
+#               snapshot, not for a trend, at any start year.
 #   Copernicus  its series barely moves, so the model reads it as the most
 #               precise product and hands it the most weight. CGLS-LC100 is a
 #               baseline product with inter-annual change suppressed by design:
 #               it is flat because it cannot move, not because it is accurate.
 #
-# That leaves AAFC and ESRI: separate lineages, separate sensors, neither
-# derived from the other. Pass --products explicitly to override.
-DEFAULT_PRODUCTS = ["AAFC", "ESRI"]
+# Pass --products explicitly to override.
+DEFAULT_PRODUCTS = ["AAFC", "NRCan", "ESRI"]
 PROVINCE_NAMES = {
     10: "Newfoundland and Labrador", 11: "Prince Edward Island",
     12: "Nova Scotia", 13: "New Brunswick", 24: "Quebec", 35: "Ontario",
@@ -196,7 +224,42 @@ def build_series(df, zone, national):
     return sub[["Product", "Year", "Mha"]], zone
 
 
-def fit(series, shape, draws, tune):
+def shared_error_index(series, prods, years):
+    """Which observations carry the AAFC-lineage shared error term.
+
+    AAFC Land Use is built from ACI and NRCan, so when two of the three miss the
+    truth the same way in the same year, that is one error seen twice, not two
+    products corroborating each other. Without a shared term the model reads it
+    as corroboration and reports a precision that is not there.
+
+    The term is defined only at years where at least TWO lineage products report.
+    At a year with a single lineage observation there is no corroboration to
+    cancel, and a shared term there would merely be a second name for that
+    product's own noise -- the two would trade off freely and inflate the
+    posterior for no reason. AAFC and NRCan share 2010, 2015 and 2020; those are
+    the years that matter.
+
+    Returns (obs_index, n_shared_years). obs_index[i] is the position of that
+    observation's shared term, or -1 if it carries none.
+    """
+    lineage = [p for p in prods if p in LINEAGE]
+    if len(lineage) < 2:
+        return None, 0
+
+    present = series[series["Product"].isin(lineage)].groupby("Year")[
+        "Product"].nunique()
+    shared = [yr for yr in years if present.get(yr, 0) >= 2]
+    if not shared:
+        return None, 0
+
+    slot = {yr: k for k, yr in enumerate(shared)}
+    idx = np.array([
+        slot.get(yr, -1) if p in LINEAGE else -1
+        for p, yr in zip(series["Product"], series["Year"])])
+    return idx, len(shared)
+
+
+def fit(series, shape, draws, tune, seed=7):
     import pymc as pm
 
     prods = sorted(series["Product"].unique())
@@ -209,6 +272,8 @@ def fit(series, shape, draws, tune):
     y = series["Mha"].to_numpy()
     t_c = (years - years.mean()).astype(float)   # centred, so alpha is mid-series
     scale = max(y.std(), 1e-3)
+
+    u_i, n_shared = shared_error_index(series, prods, years)
 
     with pm.Model() as model:
         # Offsets sum to zero: fixes the arbitrary constant that makes the
@@ -235,12 +300,36 @@ def fit(series, shape, draws, tune):
                              / np.dot(t_c, t_c))
 
         mu = A[t_i] + b[p_i]
+
+        if u_i is not None:
+            # One shared deviation per year, added to every lineage product's
+            # prediction in that year. Deviation they share is charged to this
+            # term once instead of being counted as independent agreement; what
+            # remains in s[p] is each product's own idiosyncratic error.
+            #
+            # Non-centred (raw ~ Normal(0,1), scaled by tau): with three shared
+            # years the centred form has a funnel that the sampler cannot
+            # traverse, which showed up as divergences.
+            # Prior deliberately tighter than the per-product one. At a shared
+            # year there are two observations and three error terms (the shared
+            # one and each product's own), so tau and s[p] are only weakly
+            # separated by the data and a flat prior lets them trade off along a
+            # ridge -- r-hat 1.13 with sigma=scale. Half that is still wide
+            # against the deviations actually seen and samples cleanly.
+            tau = pm.HalfNormal("sigma_lineage", sigma=0.5 * scale)
+            u_raw = pm.Normal("u_raw", 0.0, 1.0, shape=n_shared)
+            u = pm.Deterministic("u_lineage", tau * u_raw)
+            mu = mu + pm.math.switch(u_i >= 0, u[np.maximum(u_i, 0)], 0.0)
         # StudentT rather than Normal: one bad vintage should not drag the
         # latent series, and these products do produce occasional bad vintages.
         pm.StudentT("obs", nu=4, mu=mu, sigma=s[p_i], observed=y)
 
-        idata = pm.sample(draws, tune=tune, chains=4, target_accept=0.95,
-                          progressbar=False, random_seed=7)
+        # target_accept is high because the lineage shared-error term leaves a
+        # ridge between tau and the lineage products' own noise; at 0.95 the
+        # sampler takes too-large steps along it and chains separate.
+        idata = pm.sample(draws, tune=tune, chains=4,
+                          target_accept=0.99 if u_i is not None else 0.95,
+                          progressbar=False, random_seed=seed)
     return idata, prods, years
 
 
@@ -265,7 +354,18 @@ def report(idata, prods, years, label, shape):
     sp = post["sigma_product"].mean(dim=("chain", "draw")).values
     off = post["offset"].mean(dim=("chain", "draw")).values
     for p, sd, o in sorted(zip(prods, sp, off), key=lambda r: r[1]):
-        print(f"     {p:<12} sigma {sd:6.3f} Mha     offset {o:+7.3f} Mha")
+        tag = "  [lineage]" if p in LINEAGE else ""
+        print(f"     {p:<12} sigma {sd:6.3f} Mha     offset {o:+7.3f} Mha{tag}")
+
+    if "sigma_lineage" in post:
+        tau = float(post["sigma_lineage"].mean())
+        own = np.mean([sd for p, sd in zip(prods, sp) if p in LINEAGE])
+        print(f"\n  shared lineage error  tau {tau:.3f} Mha   "
+              f"vs mean own error {own:.3f} Mha")
+        print("     tau is the part of the lineage products' deviation that is")
+        print("     common to them. Large relative to their own error means they")
+        print("     were largely one reading, and the model has stopped counting")
+        print("     them as two.")
 
     rh = az.rhat(idata)
     worst = float(max(float(rh[v].max()) for v in rh.data_vars))
@@ -282,8 +382,11 @@ def main():
     ap.add_argument("--products", nargs="+", default=DEFAULT_PRODUCTS,
                     choices=list(PRODUCTS))
     ap.add_argument("--model", choices=["linear", "smooth"], default="linear")
-    ap.add_argument("--draws", type=int, default=2000)
-    ap.add_argument("--tune", type=int, default=2000)
+    # Higher than a two-product fit needs, because the shared-error term makes
+    # the posterior harder to explore. Costs seconds; buys convergence.
+    ap.add_argument("--draws", type=int, default=4000)
+    ap.add_argument("--tune", type=int, default=4000)
+    ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--compare-single", action="store_true",
                     help="Also fit each product alone, to show what the joint "
                          "model changes")
@@ -294,7 +397,7 @@ def main():
     if series.empty:
         raise SystemExit(f"No data for {label}")
 
-    idata, prods, years = fit(series, a.model, a.draws, a.tune)
+    idata, prods, years = fit(series, a.model, a.draws, a.tune, a.seed)
     report(idata, prods, years, label, a.model)
 
     if a.compare_single:
