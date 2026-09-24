@@ -60,10 +60,22 @@ TWO TREND SHAPES
           the linear model reports does NOT survive letting the series bend,
           which says that result depends on the straight-line assumption.
 
+WHICH PRODUCTS, AND WHY ONLY TWO
+--------------------------------
+"Several products" only helps if they are several pieces of evidence. AAFC, ACI
+and NRCan are one lineage -- the first is built from the other two -- so using
+all three triple-counts one source and reports a precision that is not there.
+ACI additionally changed method mid-record, and a bias that MOVES is the one
+kind this model cannot absorb. Copernicus is excluded for the opposite reason:
+its series is nearly flat, so it is scored as the most precise product and given
+the most weight, when in fact CGLS-LC100 suppresses inter-annual change by
+design. See DEFAULT_PRODUCTS below. The default pair is AAFC and ESRI.
+
 USAGE
-    python 03_state_space_trend.py --province Saskatchewan
+    python 03_state_space_trend.py --zone Saskatchewan
     python 03_state_space_trend.py --national --model smooth
-    python 03_state_space_trend.py --province Ontario --products AAFC ESRI Copernicus
+    python 03_state_space_trend.py --zone "Atlantic (NL, PE, NS, NB)"
+    python 03_state_space_trend.py --national --products AAFC ESRI Copernicus
 """
 from __future__ import annotations
 
@@ -85,11 +97,43 @@ PRODUCTS = {
     "Copernicus": "area_stats_lulc_copernicus_100m.csv",
     "ESRI": "area_stats_lulc_esri_100m.csv",
 }
+
+# Only two of the five products are used by default. The model assumes the
+# products are independent rulers, and three of them are not:
+#
+#   ACI         changed method during the record, so its errors move over time.
+#               A drifting bias is the one kind this model cannot absorb, and
+#               02_data_validation/07 measures that drift at 9.2% over 5 years.
+#   NRCan, ACI  both feed the AAFC Land Use product. Treating AAFC, ACI and
+#               NRCan as three readings triple-counts one lineage and makes the
+#               posterior look more precise than the evidence supports.
+#   Copernicus  its series barely moves, so the model reads it as the most
+#               precise product and hands it the most weight. CGLS-LC100 is a
+#               baseline product with inter-annual change suppressed by design:
+#               it is flat because it cannot move, not because it is accurate.
+#
+# That leaves AAFC and ESRI: separate lineages, separate sensors, neither
+# derived from the other. Pass --products explicitly to override.
+DEFAULT_PRODUCTS = ["AAFC", "ESRI"]
 PROVINCE_NAMES = {
     10: "Newfoundland and Labrador", 11: "Prince Edward Island",
     12: "Nova Scotia", 13: "New Brunswick", 24: "Quebec", 35: "Ontario",
     46: "Manitoba", 47: "Saskatchewan", 48: "Alberta", 59: "British Columbia",
 }
+
+# The four Atlantic provinces are analysed as one zone. Individually they hold
+# 0.1-0.4 Mha of cropland, small enough that a one-pixel-wide misregistration
+# along a coastline moves a provincial total by a large percentage, which is
+# what makes their per-province errors in 02_data_validation so extreme. Pooled,
+# they are ~1 Mha and behave like a normal unit. Every other province stands
+# alone; the national total is unaffected, being a sum either way.
+MARITIMES = {10, 11, 12, 13}
+MARITIMES_LABEL = "Atlantic (NL, PE, NS, NB)"
+
+ZONE_NAMES = {**{c: MARITIMES_LABEL for c in MARITIMES},
+              **{c: n for c, n in PROVINCE_NAMES.items() if c not in MARITIMES}}
+ZONES = [MARITIMES_LABEL] + [PROVINCE_NAMES[c] for c in
+                             (24, 35, 46, 47, 48, 59)]
 
 
 def load(products):
@@ -107,10 +151,11 @@ def load(products):
         frames.append(d)
     df = pd.concat(frames, ignore_index=True)
     df["Province_Name"] = df["Province"].map(PROVINCE_NAMES)
+    df["Zone"] = df["Province"].map(ZONE_NAMES)
     return df[df["Province_Name"].notna()]
 
 
-def build_series(df, province, national):
+def build_series(df, zone, national):
     if national:
         # Sum provinces, but only years where a product covers all ten, so a
         # national total never mixes a 10-province year with a 9-province one.
@@ -118,8 +163,16 @@ def build_series(df, province, national):
             Mha=("Mha", "sum"), n=("Province", "nunique")).reset_index()
         g = g[g["n"] == 10]
         return g[["Product", "Year", "Mha"]], "Canada (10 provinces)"
-    sub = df[df["Province_Name"] == province]
-    return sub[["Product", "Year", "Mha"]], province
+
+    sub = df[df["Zone"] == zone]
+    if zone == MARITIMES_LABEL:
+        # Same guard as the national total: only keep years in which a product
+        # reports all four Atlantic provinces, so the zone total never mixes a
+        # four-province year with a three-province one.
+        g = sub.groupby(["Product", "Year"]).agg(
+            Mha=("Mha", "sum"), n=("Province", "nunique")).reset_index()
+        sub = g[g["n"] == len(MARITIMES)]
+    return sub[["Product", "Year", "Mha"]], zone
 
 
 def fit(series, shape, draws, tune):
@@ -202,9 +255,10 @@ def report(idata, prods, years, label, shape):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--province", default="Saskatchewan")
+    ap.add_argument("--zone", default="Saskatchewan", choices=ZONES,
+                    help="Province, or the pooled Atlantic zone")
     ap.add_argument("--national", action="store_true")
-    ap.add_argument("--products", nargs="+", default=list(PRODUCTS),
+    ap.add_argument("--products", nargs="+", default=DEFAULT_PRODUCTS,
                     choices=list(PRODUCTS))
     ap.add_argument("--model", choices=["linear", "smooth"], default="linear")
     ap.add_argument("--draws", type=int, default=2000)
@@ -215,7 +269,7 @@ def main():
     a = ap.parse_args()
 
     df = load(a.products)
-    series, label = build_series(df, a.province, a.national)
+    series, label = build_series(df, a.zone, a.national)
     if series.empty:
         raise SystemExit(f"No data for {label}")
 

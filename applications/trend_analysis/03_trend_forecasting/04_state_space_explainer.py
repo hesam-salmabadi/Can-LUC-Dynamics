@@ -2,13 +2,13 @@
 
 Four panels, built from the same fit as 03_state_space_trend.py:
 
-  (a) THE PROBLEM. The five products as published, each with its own ordinary
-      least squares line. The lines fan out and disagree in sign, so the answer
+  (a) THE PROBLEM. Each product as published, with its own ordinary least
+      squares line. The lines fan out and can disagree in sign, so the answer
       depends entirely on which product is picked.
 
   (b) WHAT THE MODEL DOES. The same points with each product's fitted offset
       b[p] subtracted. Removing a constant per product cannot change any
-      product's slope, but it puts all five on one vertical scale, and what is
+      product's slope, but it puts them all on one vertical scale, and what is
       left is one series with a credible band. This is the step that a single
       line fit has no way to perform.
 
@@ -17,20 +17,21 @@ Four panels, built from the same fit as 03_state_space_trend.py:
       product gives when fitted alone. A product with a large s[p] is discounted
       automatically -- nothing is supplied by hand.
 
-  (d) THE ANSWER. Posterior of the trend from the joint model, with the five
-      single-product slopes marked on the same axis. The joint estimate is not
+  (d) THE ANSWER. Posterior of the trend from the joint model, with each
+      single-product slope marked on the same axis. The joint estimate is not
       their average; it is where the data land once each product is weighted by
       its own demonstrated steadiness.
 
 USAGE
     python 04_state_space_explainer.py --national
-    python 04_state_space_explainer.py --province Saskatchewan
+    python 04_state_space_explainer.py --zone Saskatchewan
 """
 from __future__ import annotations
 
 import argparse
 import importlib.util
 import os
+import re
 
 import matplotlib
 matplotlib.use("Agg")
@@ -73,8 +74,8 @@ def panel_a(ax, series, prods, slopes):
             c = np.polyfit(s["Year"], s["Mha"], 1)
             xx = np.array([s["Year"].min(), s["Year"].max()])
             ax.plot(xx, np.polyval(c, xx), "-", lw=1.4, color=COLOUR[p], alpha=0.8)
-    ax.set_title("(a) five products, five separate line fits", loc="left",
-                 fontsize=9, fontweight="bold")
+    ax.set_title(f"(a) {len(prods)} products, {len(prods)} separate line fits",
+                 loc="left", fontsize=9, fontweight="bold")
     ax.set_ylabel("cropland (Mha)")
     ax.legend(fontsize=6.5, title="OLS slope, Mha/yr", title_fontsize=6.5,
               loc="best", frameon=False, ncol=2)
@@ -148,16 +149,16 @@ def panel_d(ax, post, slopes, span):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--province", default="Saskatchewan")
+    ap.add_argument("--zone", default="Saskatchewan", choices=ss.ZONES)
     ap.add_argument("--national", action="store_true")
-    ap.add_argument("--products", nargs="+", default=list(ss.PRODUCTS),
+    ap.add_argument("--products", nargs="+", default=ss.DEFAULT_PRODUCTS,
                     choices=list(ss.PRODUCTS))
     ap.add_argument("--draws", type=int, default=2000)
     ap.add_argument("--tune", type=int, default=2000)
     a = ap.parse_args()
 
     df = ss.load(a.products)
-    series, label = ss.build_series(df, a.province, a.national)
+    series, label = ss.build_series(df, a.zone, a.national)
     if series.empty:
         raise SystemExit(f"No data for {label}")
 
@@ -179,7 +180,8 @@ def main():
     fig.tight_layout(rect=(0, 0, 1, 0.97))
 
     os.makedirs(FIGS_DIR, exist_ok=True)
-    slug = "canada" if a.national else a.province.lower().replace(" ", "_")
+    slug = ("canada" if a.national
+            else re.sub(r"[^a-z0-9]+", "_", a.zone.lower()).strip("_"))
     for ext in ("png", "pdf"):
         out = os.path.join(FIGS_DIR, f"04_state_space_explainer_{slug}.{ext}")
         fig.savefig(out, dpi=300 if ext == "png" else None, bbox_inches="tight")
