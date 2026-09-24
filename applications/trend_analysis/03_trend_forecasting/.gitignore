@@ -1,0 +1,6 @@
+# Sampler traces: 177 MB of NetCDF, regenerable by rerunning the fit, and large
+# enough that one stray `git add -A` would be hard to undo.
+traces/
+
+__pycache__/
+*.pyc
