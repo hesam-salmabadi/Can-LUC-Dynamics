@@ -4,89 +4,93 @@ Current, with the Ontario subtitle removed as requested:
 
 > A Scalable Framework for Modeling Agricultural Land-Use Trajectories in Canada
 
-## The problem with it
+## The scope question is settled
 
-It was accurate when the paper was a pilot that built a framework and
-demonstrated it on one province. Since then the completed, defensible half of
-the paper has become something else: a measurement study. The parts that now
-stand up nationally are
+The paper is the Canada-wide version of Rakotoarinia et al. (2023, *Environ
+Monit Assess* 195:815; Lapen is a co-author on both), which applied Dyna-CLUE to
+38,761 km2 of eastern Ontario: four land-use classes, ACI 2014--2020, logistic
+regression for location suitability, neighbourhood enrichment, a conversion
+matrix with elasticities, five scenarios, three horizons, thirty simulations per
+scenario, concordance-matrix validation.
 
-1. harmonizing five EO land cover products into a national analysis-ready cube,
-2. testing all five against the Census of Agriculture and finding that none can
-   be trusted alone, and
-3. estimating cropland change jointly across products, and reporting honestly
-   that almost nothing is detectable.
+So the scenario and projection half stays. It is the point of the paper, not an
+unfinished appendage, and the title should say that the work projects land use
+under scenarios rather than only that it models trajectories.
 
-None of that is named by "a scalable framework for modeling trajectories." A
-reader looking for the product comparison -- the most citable thing here -- will
-not find this paper, and a reader who opens it expecting a modeling framework
-meets forty pages of measurement error first.
+## What this reframes
 
-Meanwhile the parts the current title *does* describe -- suitability modeling,
-scenario design, the projection framework -- are still Ontario-only and carry
-revision notes.
+The trend analysis is not a parallel contribution. It is the **demand module**,
+rebuilt. Rakotoarinia et al. derive demand from "parsimonious linear
+relationships (linear regression) between the surface areas of the two main land
+uses (urban and agriculture) and time", fitted to a single product over seven
+years.
 
-**So the title decision is really a scope decision**, and it cannot be settled
-from the title alone:
+That is defensible over 38,761 km2 and seven consecutive ACI vintages. It is not
+defensible over Canada, and the reason is now documented rather than asserted:
 
-- If the scenario and projection half is redone nationally and stays in, the
-  paper is a framework paper and the current title is close to right.
-- If that half is deferred to a second paper, this one is a measurement paper
-  and should say so.
+- The Annual Crop Inventory's national series falls 6.1 Mha and then rises
+  4.8 Mha over the same period, so a line fitted to it returns the position of
+  the window rather than a rate of change.
+- No single product survives comparison with the Census; every pair disputes
+  between a sixth and a third of the cropland pixels.
+- Fitting the five products separately gives national trends from -0.020 to
+  +0.168 Mha/yr, of opposite sign.
+- Even done jointly and carefully, the national point estimate is not quotable:
+  its sign turns on which AAFC vintages exist.
 
-## If it stays a framework paper
+**A regional method that breaks at national scale, and what replaces it, is the
+methodological spine of the paper.** That is a stronger framing than either
+"framework" or "measurement study" on its own, and it is what the title should
+carry.
 
-**A. Minimal change (current)**
+It also has a structural consequence for Section~3.3: demand must be stated as
+the Dyna-CLUE input it is, taking its trends from the joint estimation, with the
+scenarios as departures from that baseline.
+
+## Options
+
+**A. Current**
 
 > A Scalable Framework for Modeling Agricultural Land-Use Trajectories in Canada
 
-**B. Names the input problem, which is the part that is finished**
+Accurate but says nothing about scenarios or projection, which is the payload,
+and nothing about scale being the difficulty.
 
-> Modeling Agricultural Land-Use Trajectories in Canada When No Land Cover
-> Product Can Be Trusted Alone
+**B. Names the payload (recommended)**
 
-**C. Framework, but honest that reconciliation is the first step**
+> Projecting Agricultural Land-Use Change Across Canada: A Scenario-Based
+> Framework Built on Harmonized Earth Observation Products
 
-> From Five Disagreeing Land Cover Products to One Land-Use Trajectory:
-> A National Framework for Canada
+Says what the reader gets (projections under scenarios), over what extent
+(Canada), and on what basis (several products reconciled, not one trusted). The
+subtitle earns its place by naming the input problem that the Ontario-scale
+version did not face.
 
-## If it becomes a measurement paper
+**C. Leads with the scale-up**
 
-**D. Question-led (recommended of this group)**
+> From Region to Nation: Scenario-Based Projection of Agricultural Land-Use
+> Change Across Canada
 
-> How Much Cropland Does Canada Have, and Is It Changing? Reconciling Five
-> Earth Observation Products Against the Census of Agriculture
+Most explicit that this extends a regional method, and positions the paper
+against Rakotoarinia et al. directly. Strongest if that paper is the intended
+point of comparison; weaker as a standalone title, since it describes the
+paper's relationship to another work before describing the paper.
 
-Matches the instinct behind the "Which Cropland Map to Trust" report. Two
-questions the paper actually answers, and it signals both halves: the level
-question (Census comparison) and the change question (joint trend).
+**D. Keeps the current phrasing, adds the horizon**
 
-**E. Method-forward**
+> A Scalable Framework for Projecting Agricultural Land-Use Trajectories Across
+> Canada to 2060
 
-> Estimating Cropland Change from Disagreeing Land Cover Products:
-> A Measurement-Error Approach for Canada, 2000--2025
-
-Best for a methods-oriented venue. "Measurement-error" is the standard term and
-will be found by people looking for the technique.
-
-**F. Finding-forward**
-
-> Little Detectable Change in Canadian Cropland, 2000--2025:
-> Evidence from Five Earth Observation Products and the Census of Agriculture
-
-Strongest claim and the most quotable, but commits the paper to the null result
-as its headline, which is a harder sell and undersells the harmonization and
-validation work.
+Smallest change that fixes the main omission: "Modeling" becomes "Projecting",
+"in" becomes "Across", and the horizon appears. Use this if the current title
+has already circulated and continuity matters.
 
 ## Recommendation
 
-**E** if the scenario half moves to a second paper; **B** if it stays.
+**B.** It names the output, the extent and the evidential basis, and its
+subtitle does real work rather than decorating. **D** if minimal disruption
+matters more. Avoid **A** unchanged, since it omits the scenarios entirely.
 
-E because the contribution that is finished, national, and defensible is the
-method for getting a trend out of products that disagree, and because the
-null result is more publishable framed as a measurement achievement than as a
-finding. B if the framework survives, because it keeps the existing framing
-while naming the obstacle the paper spends most of its length overcoming.
-
-Avoid keeping A unchanged: it is the one option that describes only the
-unfinished half.
+Note that "agricultural" in any of these should be checked against what the
+paper ends up projecting: urban is modelled throughout and is half of the
+Dyna-CLUE demand, so a title naming only agriculture may undersell it.
