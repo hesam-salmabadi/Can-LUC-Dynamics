@@ -1,8 +1,8 @@
-PWD /Users/onlyhesam/Library/CloudStorage/OneDrive-AGR-AGR/lulc_project/ZARR/codes/03_landcover_proc/figs/metrics_exploration
+PWD /Users/onlyhesam/Library/CloudStorage/OneDrive-AGR-AGR/Projects/Can-LUC-Dynamics/applications/trend_analysis/tests/figs/metrics_exploration
 INPUT /usr/local/texlive/2025/texmf.cnf
 INPUT /usr/local/texlive/2025/texmf-dist/web2c/texmf.cnf
 INPUT /usr/local/texlive/2025/texmf-var/web2c/pdftex/pdflatex.fmt
-INPUT /Users/onlyhesam/Library/CloudStorage/OneDrive-AGR-AGR/lulc_project/ZARR/codes/03_landcover_proc/figs/metrics_exploration/results_narrative.tex
+INPUT /Users/onlyhesam/Library/CloudStorage/OneDrive-AGR-AGR/Projects/Can-LUC-Dynamics/applications/trend_analysis/tests/figs/metrics_exploration/results_narrative.tex
 OUTPUT results_narrative.log
 INPUT /usr/local/texlive/2025/texmf-dist/tex/latex/base/article.cls
 INPUT /usr/local/texlive/2025/texmf-dist/tex/latex/base/article.cls

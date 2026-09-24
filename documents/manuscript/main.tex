@@ -562,7 +562,7 @@ These results have a definite scope. Agreement with the Census is measured on pr
 
 \subsection{Historical Cropland Trends}\label{subsec:trend-results}
 
-Table~\ref{tab:trend_results} reports the joint estimate for each zone. The four Atlantic provinces are analysed pooled: individually they hold 0.1 to 0.4~Mha of cropland, small enough that a single pixel of coastal misregistration moves a provincial total by several percent, which is what produces their extreme per-province errors in Section~\ref{subsec:product_intercomparison}; pooled, they behave as a normal unit.
+Table~\ref{tab:trend_results} reports the joint estimate for each zone, and Figure~\ref{fig:trend-joint-ontario} shows the estimation in full for Ontario, the one zone with a detectable change. The four Atlantic provinces are analysed pooled: individually they hold 0.1 to 0.4~Mha of cropland, small enough that a single pixel of coastal misregistration moves a provincial total by several percent, which is what produces their extreme per-province errors in Section~\ref{subsec:product_intercomparison}; pooled, they behave as a normal unit.
 
 \begin{table}[H]
 \centering
@@ -588,6 +588,20 @@ Canada           & $-0.0050$ & $[-0.0176, +0.0145]$ & no change & 93.3\% & $-0.0
 \end{table}
 
 The headline result is negative and should be stated plainly: over 2000--2025, cropland area shows no detectable change in seven of the eight zones, including all three Prairie provinces, which hold 84\% of Canada's cropland. Only Ontario declines, at $-0.0076$~Mha\,yr$^{-1}$, or $-0.19$~Mha over the record. The pooled Atlantic zone increases, but by 0.02~Mha in total --- statistically distinguishable from zero and agriculturally negligible.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/trend_joint_ontario.pdf}
+    \caption{
+        The joint trend estimate for Ontario, AAFC and ESRI, 2000--2025.
+        Panel (a): each product as published, with its own least-squares line. The two sit roughly 0.2~Mha apart, which is a difference in what each product calls cropland, not in the land.
+        Panel (b): the same observations with each product's fitted offset $b_p$ subtracted. Removing a constant per product cannot alter either product's slope but places both on one scale, leaving a single series with a credible band --- the step a fit to one product cannot perform.
+        Panel (c): the fitted noise scale $s_p$ of each product, estimated from its own internal consistency rather than supplied, with the slope each product gives alone in parentheses. ESRI's is 2.5 times AAFC's, so it is weighted less but still materially.
+        Panel (d): the posterior for the trend, with each single-product slope marked. The posterior lies entirely below zero.
+        Ontario and Quebec are the only zones in which the two products agree on the sign of the change; the corresponding figures for the remaining zones and for Canada are available with the analysis code.
+    }
+    \label{fig:trend-joint-ontario}
+\end{figure}
 
 \paragraph{The national aggregate is the least reliable row in the table.}
 This is counter-intuitive and worth making explicit. Summing provinces cancels opposing signals --- Ontario's decline against the Prairies' flatness --- and leaves a small residue that is then exposed to individual observations. Dropping any one of AAFC 2000, 2005, 2015 or 2020 flips the national estimate from negative to positive, while dropping any of the nine ESRI vintages moves it by at most 0.04 credible-interval widths. No zone behaves this way. We therefore report the national \emph{verdict}, which is stable across every variant, and do not quote the national point estimate, whose sign is a property of which AAFC vintages exist rather than of Canadian cropland.
