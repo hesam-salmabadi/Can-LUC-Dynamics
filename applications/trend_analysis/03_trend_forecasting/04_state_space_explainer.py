@@ -23,13 +23,16 @@ Four panels, built from the same fit as 03_state_space_trend.py:
       its own demonstrated steadiness.
 
 USAGE
+    python 04_state_space_explainer.py --all            # 16 figures
     python 04_state_space_explainer.py --national
-    python 04_state_space_explainer.py --zone Saskatchewan
+    python 04_state_space_explainer.py --zone Saskatchewan --products AAFC ESRI
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
 import importlib.util
+import io
 import os
 import re
 
@@ -55,6 +58,11 @@ COLOUR = {
     "Copernicus": "#7b3f9e", "ESRI": "#c79100",
 }
 MARKER = {"AAFC": "o", "ACI": "s", "NRCan": "^", "Copernicus": "D", "ESRI": "v"}
+
+# Same two sets as 05_pair_trend_tables.py: the clean two-lineage pair, and the
+# same pair with the second lineage member added under a shared error term.
+# Keeping them in step means every table row has a figure behind it.
+PRODUCT_SETS = [("AAFC", "ESRI"), ("AAFC", "NRCan", "ESRI")]
 
 
 def ols_slopes(series, prods):
@@ -147,25 +155,33 @@ def panel_d(ax, post, slopes, span):
         loc="left", fontsize=9, fontweight="bold")
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--zone", default="Saskatchewan", choices=ss.ZONES)
-    ap.add_argument("--national", action="store_true")
-    ap.add_argument("--products", nargs="+", default=ss.DEFAULT_PRODUCTS,
-                    choices=list(ss.PRODUCTS))
-    ap.add_argument("--draws", type=int, default=2000)
-    ap.add_argument("--tune", type=int, default=2000)
-    a = ap.parse_args()
+def slugify(products, zone, national):
+    geo = ("canada" if national
+           else re.sub(r"[^a-z0-9]+", "_", zone.lower()).strip("_"))
+    return f"{geo}_{'_'.join(p.lower() for p in sorted(products))}"
 
-    df = ss.load(a.products)
-    series, label = ss.build_series(df, a.zone, a.national)
-    if series.empty:
-        raise SystemExit(f"No data for {label}")
 
-    idata, prods, years = ss.fit(series, "linear", a.draws, a.tune)
-    ss.report(idata, prods, years, label, "linear")
+def build_one(df, products, zone, national, draws, tune, quiet=False):
+    """Fit one geography and write its four-panel figure. Returns the r-hat."""
+    import arviz as az
+
+    series, label = ss.build_series(df, zone, national)
+    if series.empty or series["Product"].nunique() < 2:
+        print(f"[skip] {zone or 'Canada'}: fewer than two products report here")
+        return None
+
+    if quiet:
+        with contextlib.redirect_stdout(io.StringIO()), \
+                contextlib.redirect_stderr(io.StringIO()):
+            idata, prods, years = ss.fit(series, "linear", draws, tune)
+    else:
+        idata, prods, years = ss.fit(series, "linear", draws, tune)
+        ss.report(idata, prods, years, label, "linear")
+
     post = idata.posterior
     slopes = ols_slopes(series, prods)
+    rh = az.rhat(idata)
+    worst = max(float(rh[v].max()) for v in rh.data_vars)
 
     fig, axes = plt.subplots(2, 2, figsize=(11, 8))
     panel_a(axes[0, 0], series, prods, slopes)
@@ -175,17 +191,64 @@ def main():
     for ax in axes.ravel():
         ax.grid(alpha=0.2, lw=0.5)
         ax.set_axisbelow(True)
-    fig.suptitle(f"Why the trend is estimated jointly -- {label}",
-                 fontsize=11, fontweight="bold", x=0.01, ha="left")
+
+    # r-hat on the face of the figure. These fits are run in batch and the
+    # sampler's warnings are suppressed, so a figure that came from chains that
+    # never converged must say so where it cannot be missed.
+    flag = "" if worst < 1.01 else f"   [r-hat {worst:.3f} -- DID NOT CONVERGE]"
+    fig.suptitle(f"Why the trend is estimated jointly -- {label}"
+                 f"   |   {' + '.join(prods)}{flag}",
+                 fontsize=11, fontweight="bold", x=0.01, ha="left",
+                 color="black" if worst < 1.01 else "#b00020")
     fig.tight_layout(rect=(0, 0, 1, 0.97))
 
     os.makedirs(FIGS_DIR, exist_ok=True)
-    slug = ("canada" if a.national
-            else re.sub(r"[^a-z0-9]+", "_", a.zone.lower()).strip("_"))
+    slug = slugify(prods, zone, national)
     for ext in ("png", "pdf"):
         out = os.path.join(FIGS_DIR, f"04_state_space_explainer_{slug}.{ext}")
         fig.savefig(out, dpi=300 if ext == "png" else None, bbox_inches="tight")
-        print(f"wrote {out}")
+    plt.close(fig)
+    print(f"  {label:<28} {' + '.join(prods):<22} r-hat {worst:.3f}"
+          f"{'' if worst < 1.01 else '  <-- CHECK'}   -> {slug}.png")
+    return worst
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--zone", default="Saskatchewan", choices=ss.ZONES)
+    ap.add_argument("--national", action="store_true")
+    ap.add_argument("--products", nargs="+", default=ss.DEFAULT_PRODUCTS,
+                    choices=list(ss.PRODUCTS))
+    ap.add_argument("--all", action="store_true",
+                    help="Every geography x every product set in PRODUCT_SETS")
+    # Matches 03_state_space_trend.py: the three-product fits carry the shared
+    # lineage error term and do not reliably converge at 2000/2000.
+    ap.add_argument("--draws", type=int, default=4000)
+    ap.add_argument("--tune", type=int, default=4000)
+    a = ap.parse_args()
+
+    if not a.all:
+        df = ss.load(a.products)
+        build_one(df, a.products, a.zone, a.national, a.draws, a.tune)
+        return
+
+    bad = []
+    for products in PRODUCT_SETS:
+        print(f"\n=== {' + '.join(products)} " + "=" * 40)
+        df = ss.load(list(products))
+        for zone, national in [(None, True)] + [(z, False) for z in ss.ZONES]:
+            r = build_one(df, products, zone, national, a.draws, a.tune,
+                          quiet=True)
+            if r is not None and r >= 1.01:
+                bad.append((products, zone or "Canada", r))
+
+    print(f"\n{len(PRODUCT_SETS) * (len(ss.ZONES) + 1)} figures in {FIGS_DIR}")
+    if bad:
+        print("DID NOT CONVERGE -- do not use these figures:")
+        for products, zone, r in bad:
+            print(f"  {' + '.join(products)}  {zone}  r-hat {r:.3f}")
+    else:
+        print("all fits converged (r-hat < 1.01)")
 
 
 if __name__ == "__main__":
