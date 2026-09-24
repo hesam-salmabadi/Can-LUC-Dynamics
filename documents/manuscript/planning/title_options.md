@@ -1,8 +1,22 @@
 # Title options
 
-Current, with the Ontario subtitle removed as requested:
+**Decided:**
 
-> A Scalable Framework for Modeling Agricultural Land-Use Trajectories in Canada
+> Projecting Agricultural Land-Use Change Across Canada
+
+Chosen without a subtitle. It names the payload (projection), the object
+(agricultural land-use change) and the extent (Canada), and stops there.
+"Agricultural" alone is defensible even though urban is modelled throughout,
+because urban enters the model as the competing pressure on agricultural land
+rather than as a subject in its own right.
+
+The rest of this file records how that was reached and what the alternatives
+were, in case the framing is revisited.
+
+Previous title, before the Ontario subtitle was removed:
+
+> A Scalable Framework for Modeling Agricultural Land-Use Trajectories in
+> Canada: Pilot Application in Ontario
 
 ## The scope question is settled
 
@@ -85,12 +99,9 @@ Smallest change that fixes the main omission: "Modeling" becomes "Projecting",
 "in" becomes "Across", and the horizon appears. Use this if the current title
 has already circulated and continuity matters.
 
-## Recommendation
+## Outcome
 
-**B.** It names the output, the extent and the evidential basis, and its
-subtitle does real work rather than decorating. **D** if minimal disruption
-matters more. Avoid **A** unchanged, since it omits the scenarios entirely.
-
-Note that "agricultural" in any of these should be checked against what the
-paper ends up projecting: urban is modelled throughout and is half of the
-Dyna-CLUE demand, so a title naming only agriculture may undersell it.
+**B** without its subtitle. The head of this file has the final wording. The
+subtitle named the input problem -- five products, none trustworthy alone --
+which Section 3.3 and the results now carry in full, so the title does not need
+to.
