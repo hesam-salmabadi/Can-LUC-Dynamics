@@ -136,7 +136,23 @@ ZONES = [MARITIMES_LABEL] + [PROVINCE_NAMES[c] for c in
                              (24, 35, 46, 47, 48, 59)]
 
 
-def load(products):
+# Earliest vintage of each product whose method is stable enough to read a trend
+# from. A product is only evidence about change if its errors stay put, so years
+# produced by a superseded method are dropped rather than modelled.
+#
+# ACI 2018. Its inputs changed repeatedly: Prairies only at 56 m in 2009-10;
+# national at 30 m from 2011, with 2012 leaning on radar for want of affordable
+# optical; Newfoundland and a move to Landsat-8 in 2013; Sentinel-2 and Gaofen-1
+# added in 2016; Gaofen dropped after 2017. From 2018 the optical basis is
+# settled (Landsat-8 and Sentinel-2). Two later changes remain inside the
+# window: RCM replaces RADARSAT-2 in 2021, and Landsat-9 joins in 2022. Neither
+# is a change of method, but both are reasons to read an ACI trend as provisional.
+#
+# The other products are used whole. Their own first vintage is their start.
+STABLE_FROM = {"ACI": 2018}
+
+
+def load(products, stable_only=True):
     frames = []
     for name in products:
         path = os.path.join(AREA_DIR, PRODUCTS[name])
@@ -145,6 +161,11 @@ def load(products):
             continue
         d = pd.read_csv(path)
         d = d[d["LULC_Class"] == CROPLAND]
+        if stable_only and name in STABLE_FROM:
+            n0 = d["Year"].nunique()
+            d = d[d["Year"] >= STABLE_FROM[name]]
+            print(f"[{name}] kept {d['Year'].nunique()} of {n0} vintages "
+                  f"({STABLE_FROM[name]} onward; earlier method superseded)")
         d = d.groupby(["Year", "Province"])["Area_Hectares"].sum().reset_index()
         d["Product"] = name
         d["Mha"] = d["Area_Hectares"] / 1e6
