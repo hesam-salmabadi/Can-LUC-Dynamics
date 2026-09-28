@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XGBoost Output Visualization</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .grid-cell {
+            transition: all 0.3s ease;
+        }
+        /* Custom Colors for Land Cover */
+        .bg-ag { background-color: #fde047; color: #854d0e; } /* Yellow */
+        .bg-forest { background-color: #4ade80; color: #14532d; } /* Green */
+        .bg-urban { background-color: #f87171; color: #7f1d1d; } /* Red */
+        .bg-conflict { background-color: #e5e7eb; color: #374151; border: 2px dashed #9ca3af; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 p-8 font-sans">
+
+    <div class="max-w-5xl mx-auto">
+        <div class="mb-8 text-center">
+            <h1 class="text-3xl font-bold mb-2">XGBoost Pixel-Level Output Visualization</h1>
+            <p class="text-gray-600">Explore how the ML model harmonizes conflicting data into probabilities and uncertainty metrics.</p>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex justify-center space-x-4 mb-8">
+            <button onclick="updateView('input')" class="view-btn px-4 py-2 rounded font-medium bg-gray-200 hover:bg-gray-300 transition-colors" id="btn-input">1. Raw Input Conflicts</button>
+            <button onclick="updateView('class')" class="view-btn px-4 py-2 rounded font-medium bg-blue-600 text-white shadow-md hover:bg-blue-700 transition-colors" id="btn-class">2. Final Hard Class</button>
+            <button onclick="updateView('prob')" class="view-btn px-4 py-2 rounded font-medium bg-gray-200 hover:bg-gray-300 transition-colors" id="btn-prob">3. Probability (Suitability)</button>
+            <button onclick="updateView('uncert')" class="view-btn px-4 py-2 rounded font-medium bg-gray-200 hover:bg-gray-300 transition-colors" id="btn-uncert">4. Uncertainty (MCMC)</button>
+        </div>
+
+        <!-- Grid Container -->
+        <div class="flex flex-col md:flex-row gap-8 items-start">
+
+            <!-- The Map Grid -->
+            <div class="flex-1 bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                <div id="map-grid" class="grid grid-cols-5 gap-2 aspect-square w-full max-w-md mx-auto">
+                    <!-- JS will populate cells here -->
+                </div>
+            </div>
+
+            <!-- Context Panel -->
+            <div class="flex-1 bg-white p-6 rounded-lg shadow-sm border border-gray-200 min-h-[400px]">
+                <h2 id="panel-title" class="text-xl font-bold mb-4 border-b pb-2">Final Consensus Map</h2>
+                <p id="panel-desc" class="mb-6 text-gray-600">The hard categorical output (e.g., Agricultural, Forest, Urban) after the XGBoost model has resolved all discrepancies based on biophysical logic.</p>
+
+                <div id="legend-container">
+                    <h3 class="font-semibold mb-2 text-sm text-gray-500 uppercase">Legend</h3>
+                    <div id="dynamic-legend" class="space-y-3">
+                        <!-- JS will populate legend -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock 5x5 Grid Data (25 pixels representing a landscape edge)
+        const generateGrid = () => {
+            const data = [];
+            // Simulating an urban boundary meeting agriculture, surrounded by forest
+            const baseMap = [
+                ['Forest', 'Forest', 'Agriculture', 'Agriculture', 'Agriculture'],
+                ['Forest', 'Agriculture', 'Agriculture', 'Agriculture', 'Agriculture'],
+                ['Forest', 'Agriculture', 'Agriculture', 'Urban', 'Urban'],
+                ['Urban', 'Agriculture', 'Urban', 'Urban', 'Urban'],
+                ['Urban', 'Urban', 'Urban', 'Urban', 'Urban']
+            ];
+
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 5; c++) {
+                    const actualClass = baseMap[r][c];
+                    // Introduce artificial conflicts at the borders
+                    const isConflict = (r === 2 && c === 1) || (r === 3 && c === 1) || (r === 1 && c === 1) || (r === 0 && c === 2);
+
+                    // Generate realistic probabilities
+                    let prob = 0.95 - (Math.random() * 0.1); // High confidence base
+                    if (isConflict) prob = 0.55 + (Math.random() * 0.2); // Low confidence at borders
+
+                    // Uncertainty is roughly inverse to probability but with some noise
+                    let uncert = 1.0 - prob + (Math.random() * 0.05);
+
+                    data.push({
+                        id: `r${r}c${c}`,
+                        row: r, col: c,
+                        class: actualClass,
+                        conflict: isConflict,
+                        probability: prob.toFixed(2),
+                        uncertainty: uncert.toFixed(2)
+                    });
+                }
+            }
+            return data;
+        };
+
+        const gridData = generateGrid();
+        let currentView = 'class';
+
+        // DOM Elements
+        const mapGrid = document.getElementById('map-grid');
+        const panelTitle = document.getElementById('panel-title');
+        const panelDesc = document.getElementById('panel-desc');
+        const dynamicLegend = document.getElementById('dynamic-legend');
+
+        // Initialization
+        function initGrid() {
+            gridData.forEach(cell => {
+                const div = document.createElement('div');
+                div.id = cell.id;
+                div.className = 'grid-cell rounded flex flex-col items-center justify-center font-bold text-xs shadow-sm cursor-pointer select-none';
+                mapGrid.appendChild(div);
+            });
+            updateView('class');
+        }
+
+        // View Logic
+        function updateView(view) {
+            currentView = view;
+
+            // Update Buttons
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
+                btn.classList.add('bg-gray-200', 'text-gray-800');
+            });
+            document.getElementById(`btn-${view}`).classList.remove('bg-gray-200', 'text-gray-800');
+            document.getElementById(`btn-${view}`).classList.add('bg-blue-600', 'text-white', 'shadow-md');
+
+            // Render Cells and Panel
+            gridData.forEach(cell => {
+                const el = document.getElementById(cell.id);
+                el.innerHTML = ''; // Clear contents
+                el.className = 'grid-cell rounded flex flex-col items-center justify-center font-bold text-sm shadow-sm cursor-pointer border border-transparent';
+
+                if (view === 'input') {
+                    if (cell.conflict) {
+                        el.classList.add('bg-conflict');
+                        el.innerHTML = '<span class="text-xl">⚠️</span>';
+                    } else {
+                        el.classList.add('bg-gray-100', 'text-gray-400');
+                        el.innerHTML = '✓';
+                    }
+                }
+                else if (view === 'class') {
+                    if (cell.class === 'Agriculture') el.classList.add('bg-ag');
+                    if (cell.class === 'Forest') el.classList.add('bg-forest');
+                    if (cell.class === 'Urban') el.classList.add('bg-urban');
+                    el.innerHTML = cell.class.charAt(0); // A, F, or U
+                }
+                else if (view === 'prob') {
+                    // Green scale for probability
+                    const intensity = Math.floor(cell.probability * 255);
+                    el.style.backgroundColor = `rgb(${255 - intensity}, 255, ${255 - intensity})`;
+                    el.style.color = cell.probability > 0.7 ? '#14532d' : '#000';
+                    el.innerHTML = cell.probability;
+                }
+                else if (view === 'uncert') {
+                    // Red/Orange scale for uncertainty
+                    const intensity = Math.floor(cell.uncertainty * 500); // Exaggerate for visual
+                    el.style.backgroundColor = `rgb(255, ${250 - intensity}, ${250 - intensity})`;
+                    el.style.color = cell.uncertainty > 0.3 ? '#7f1d1d' : '#000';
+                    el.innerHTML = cell.uncertainty;
+                }
+            });
+
+            updatePanel(view);
+        }
+
+        function updatePanel(view) {
+            if (view === 'input') {
+                panelTitle.innerText = "1. Raw Data & Conflicts";
+                panelDesc.innerText = "Before ML modeling, the grid is evaluated. Pixels where AAFC, ACI, NRCan, and Copernicus completely agree are locked in. Pixels where they disagree (e.g., AAFC says Ag, Copernicus says Forest) are flagged for the XGBoost model to resolve.";
+                dynamicLegend.innerHTML = `
+                    <div class="flex items-center"><div class="w-6 h-6 bg-gray-100 border rounded mr-3 flex items-center justify-center text-xs text-gray-400">✓</div> Consensus (Agreement)</div>
+                    <div class="flex items-center"><div class="w-6 h-6 bg-conflict border rounded mr-3 flex items-center justify-center text-xs">⚠️</div> Disputed Pixel</div>
+                `;
+            } else if (view === 'class') {
+                panelTitle.innerText = "2. Consensus Map (Hard Class)";
+                panelDesc.innerText = "The XGBoost model, trained strictly on biophysical layers (slope, DEM, soil pH), predicts the definitive land cover class for all disputed pixels. This creates the clean 2015/2020 anchor maps.";
+                dynamicLegend.innerHTML = `
+                    <div class="flex items-center"><div class="w-6 h-6 bg-ag rounded mr-3"></div> Agriculture</div>
+                    <div class="flex items-center"><div class="w-6 h-6 bg-forest rounded mr-3"></div> Forest</div>
+                    <div class="flex items-center"><div class="w-6 h-6 bg-urban rounded mr-3"></div> Urban</div>
+                `;
+            } else if (view === 'prob') {
+                panelTitle.innerText = "3. Prediction Probability";
+                panelDesc.innerText = "Instead of just generating a hard class, we extract the predict_proba() array. This represents the continuous probability (0.0 to 1.0) that a pixel belongs to its assigned class based on its biophysical constraints.";
+                dynamicLegend.innerHTML = `
+                    <div class="flex items-center justify-between w-48 h-6 rounded" style="background: linear-gradient(to right, rgb(255,255,255), rgb(0,255,0));"></div>
+                    <div class="flex justify-between w-48 text-xs text-gray-500 mt-1"><span>0.0 (Low)</span><span>1.0 (High)</span></div>
+                `;
+            } else if (view === 'uncert') {
+                panelTitle.innerText = "4. Uncertainty Map (For MCMC)";
+                panelDesc.innerText = "This grid drives the Monte Carlo Markov Chain. During future projections, pixels with high uncertainty (dark red) are allowed to \"flip\" classes between simulation runs, calculating the 95% Confidence Interval for your final 2040 area.";
+                dynamicLegend.innerHTML = `
+                    <div class="flex items-center justify-between w-48 h-6 rounded" style="background: linear-gradient(to right, rgb(255,250,250), rgb(255,0,0));"></div>
+                    <div class="flex justify-between w-48 text-xs text-gray-500 mt-1"><span>0.0 (Stable)</span><span>0.5+ (Volatile)</span></div>
+                `;
+            }
+        }
+
+        // Run
+        window.onload = initGrid;
+    </script>
+</body>
+</html>

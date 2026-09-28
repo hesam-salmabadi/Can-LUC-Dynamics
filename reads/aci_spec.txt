@@ -1,0 +1,1818 @@
+                             Unclassified / Non classifié
+
+
+
+
+ISO 19131 Annual Crop Inventory –
+   Data Product Specifications
+
+
+ Revision: A
+                                                                                                                                        Unclassified / Non classifié
+Agriculture and Agri-food Canada                                                                 Data Product Specifications (ISO 19131)
+
+
+
+                      Data product specifications: Annual Crop Inventory
+                                                             -     Table of Contents-
+
+1.           Overview ........................................................................................................................................ 4
+     1.1.        Informal description ................................................................................................................. 4
+     1.2.        Data product specification - metadata .................................................................................. 5
+     1.3.        Terms and Definitions ............................................................................................................. 5
+     1.4.        Abbreviations ............................................................................................................................ 5
+2.           SPECIFICATION SCOPE ........................................................................................................... 6
+3.           DATA PRODUCT IDENTIFICATION ......................................................................................... 7
+     3.1.        Data series identification ......................................................................................................... 7
+     3.2.        Data product identification ...................................................................................................... 8
+       3.2.1.        Annual Crop Inventory, 2009 ............................................................................................. 8
+       3.2.2.        Annual Crop Inventory, 2010 ............................................................................................. 8
+       3.2.3.        Annual Crop Inventory, 2011 ............................................................................................. 9
+       3.2.4.        Annual Crop Inventory, 2012 ........................................................................................... 10
+       3.2.5.        Annual Crop Inventory, 2013 ........................................................................................... 11
+       3.2.6.        Annual Crop Inventory, 2014 ........................................................................................... 12
+       3.2.7.        Annual Crop Inventory, 2015 ........................................................................................... 12
+       3.2.8.        Annual Crop Inventory, 2016 ........................................................................................... 13
+       3.2.9.        Annual Crop Inventory, 2017 ........................................................................................... 15
+       3.2.10. Annual Crop Inventory, 2018 ........................................................................................... 16
+       3.2.11. Annual Crop Inventory, 2019 ........................................................................................... 17
+       3.2.12. Annual Crop Inventory, 2020 ........................................................................................... 18
+       3.2.13. Annual Crop Inventory, 2021 ........................................................................................... 19
+       3.2.14. Annual Crop Inventory, 2022 ........................................................................................... 20
+       3.2.15. Annual Crop Inventory, 2023 ........................................................................................... 21
+       3.2.16. Annual Crop Inventory, 2024 ........................................................................................... 23
+4.           DATA CONTENT AND STRUCTURE ..................................................................................... 24
+     4.1.        Feature-based application schema ..................................................................................... 24
+     4.2.        Feature catalogue – AAFC Crop Type Feature Catalog.................................................. 24
+       4.2.1.        Feature attributes............................................................................................................... 25
+            4.2.1.1.           Class(Value) ............................................................................................................. 25
+5.           REFERENCE SYSTEMS .......................................................................................................... 29
+     5.1.        Spatial reference system ...................................................................................................... 29
+
+Page 2 of 32
+                                                                                                                                  Unclassified / Non classifié
+Agriculture and Agri-food Canada                                                            Data Product Specifications (ISO 19131)
+
+
+     5.2.       Temporal reference system .................................................................................................. 30
+6.          DATA QUALITY .......................................................................................................................... 30
+     6.1.       Completeness......................................................................................................................... 30
+     6.2.       Logical consistency................................................................................................................ 30
+     6.3.       Positional accuracy ................................................................................................................ 30
+     6.4.       Temporal accuracy ................................................................................................................ 30
+     6.5.       Lineage statement ................................................................................................................. 30
+7.          DATA CAPTURE ........................................................................................................................ 31
+8.          DATA MAINTENANCE .............................................................................................................. 32
+9.          PORTRAYAL ............................................................................................................................... 32
+10.         DATA PRODUCT DELIVERY ................................................................................................... 32
+11.         METADATA ................................................................................................................................. 32
+
+
+
+
+Page 3 of 32
+                                                                                            Unclassified / Non classifié
+Agriculture and Agri-food Canada                                 Data Product Specifications (ISO 19131)
+
+
+
+           Data product specifications: Annual Crop Inventory
+
+1. Overview
+
+   1.1.        Informal description
+   Each season the Earth Observation Team of Agriculture and Agri-Food Canada (AAFC) maps crop
+   types of individual fields in Canada. They developed an operational software system to decipher crop
+   types using satellite observations and trustworthy ground information. Successful crop identification
+   relies on image acquisitions from multiple sensors during key crop phenological stages (reproduction,
+   seed development and senescence).
+   Multi-temporal optical data (Sentinel-2, Landsat-8/9) are the primary data source for crop classification
+   because the NIR/SWIR channels are vital to crop classifications. Over a growing season, a minimum
+   of three optical images are required to successfully identify crops. To the optical data, c-band radar
+   data (30m Compact-Pol RCM data) is added to help with physical plant structures and moisture
+   measurements.
+   Annual crop insurance data are the most accurate, detailed and complete sources of information for
+   crop types in Canada. As such, AAFC has agreements with some provincial crop insurance agencies
+   to use their data for the training and validation of the classification process. For provinces where
+   insurance data cannot be accessed, ground-truth information is provided by point observations from
+   AAFC staff or other provincial sources. Each year, AAFC staff and their supporters collect tens of
+   thousands of points identifying crops across the country. These point sources are combined and used
+   as training and reference data as well.
+   The training and validation data used to classify non-agricultural land cover types comes from
+   numerous Land Cover / Land Use products, including the AAFC semi-decadal land use time series.
+   Point data are taken from these products and adjusted (eliminating any that were in transitions areas
+   between classes or in areas of high potential change (i.e. near urban expansion)). What remains is a
+   stable series of known land cover points for the following classes: water, barren, urban, shrubland,
+   wetland, grassland, agriculture (generalized), and forest.
+   Focusing on the Prairie Provinces in 2009 and 2010, a Decision Tree (DT) based methodology was
+   applied using optical (Landsat-5, AWiFS, DMC) and radar (RADARSAT-2) imagery. The final map had
+   a spatial resolution of 56m.
+   For the 2011 and 2012 growing season, this activity was extended to all the other provinces (except
+   Newfoundland) in support of a national crop inventory. The final spatial resolution was increased to
+   30m, to aid in differentiating the smaller fields in the rest of Canada. For 2012, the lack of affordable
+   optical data forced AAFC to rely mostly on RADARSAT-2 data.
+   In 2013, this activity expanded to include Newfoundland for the first time, and move to Landsat-8 as its
+   sole-source of optical imagery. RADARSAT-2 continued to be the source of radar imagery. This
+   combination of optical and radar imagery had been repeated over the agricultural extent of Canada in
+   the subsequent years, until 2016 when Sentinel-2 and Gaofen-1 optical imagery were added. The
+   Gaofen imagery was dropped after the 2017 season. For the 2021 map, the RADARSAT Constellation
+   Mission (RCM) satellites became the source of radar imagery. In 2022, Landsat-9 imagery was added
+   to the optical collection.
+
+   At present, this approach can consistently deliver a crop inventory that meets the overall target
+   accuracy of at least 85% at a final spatial resolution of 30m.
+   Note: At the national scale, the crop type legend is not necessarily homogeneous. In some provinces,
+   we may have been able to divide the crop types in to sub-categories (i.e. winter versus spring wheat).
+   For other provinces, those classes may not have been subdivided. A lack of training sites and, in some
+   cases, a limited availability of spectral data, does not allow for the differentiation of crops into sub-
+   categories with sufficient precision. This can result in class discontinuities between provinces.
+
+
+
+
+Page 4 of 32
+                                                                                             Unclassified / Non classifié
+Agriculture and Agri-food Canada                                    Data Product Specifications (ISO 19131)
+
+
+   1.2.           Data product specification - metadata
+
+          This section provides metadata about the creation of this data product specification
+
+
+              Data product specification – title:    Annual Crop Inventory
+              Data product specification -           2009-present
+              reference date:
+              Data product specification -           Earth Observation Team of the Science and
+              responsible party:                     Technology Branch (STB)
+              Data product specification –           English
+              language:
+              Data product specification - topic     Farming; Environment; GeoscientificInformation;
+              category:                              imagery; BaseMaps; EarthCover;
+
+
+
+   1.3.           Terms and Definitions
+
+          •     Feature attribute
+                characteristic of a feature
+
+          •     Class
+                description of a set of objects that share the same attributes, operations, methods,
+                relationships, and semantics [UML Semantics]
+                NOTE: A class does not always have an associated geometry (e.g. the metadata class).
+
+          •     Feature
+                abstraction of real world phenomena
+
+          •     Object
+                entity with a well-defined boundary and identity that encapsulates state and behaviour [UML
+                Semantics]
+                NOTE: An object is an instance of a class.
+
+          •     Package
+                grouping of a set of classes, relationships, and even other packages with a view to
+                organizing the model into more abstract structures
+
+
+   1.4.           Abbreviations
+
+          AAFC              Agriculture and Agri-Food Canada
+          AWiFS             Advanced Wide Field Sensor
+          DMC               Disaster Monitoring Constellation
+          DT                Decision-Tree Classifier
+          NIR/SWIR          Near Infrared/Short-Wavelength Infrared
+          RCM               RADARSAT Constellation Mission
+          SAR               Synthetic Aperture Radar
+          ScanSAR           Scanning Synthetic Aperture Radar
+          SPOT              Satellite Pour l’Observation de la Terre
+          STB               Science and Technology Branch
+
+
+
+
+Page 5 of 32
+                                                                                             Unclassified / Non classifié
+Agriculture and Agri-food Canada                                  Data Product Specifications (ISO 19131)
+
+
+2. SPECIFICATION SCOPE
+          This data specification has only one scope, the general scope.
+          NOTE: The term ‘specification scope’ originates from the International Standard ISO19131.
+          ‘Specification scope’ does not express the purpose for the creation of a data specification or
+          the potential use of data, but identifies partitions of the data specification where specific
+          requirements apply.
+
+
+
+
+Page 6 of 32
+                                                                                             Unclassified / Non classifié
+Agriculture and Agri-food Canada                                Data Product Specification (ISO 19131)
+
+
+
+
+3. DATA PRODUCT IDENTIFICATION
+
+   3.1. Data series identification
+         Title                      Annual Crop Inventory
+         Alternate Title            AAFC Crop Type Mapping
+         Abstract                   Understanding the state and trends in agriculture production is
+                                    essential to combat both short-term and long-term threats to stable
+                                    and reliable access to food for all, and to ensure a profitable
+                                    agricultural sector. The Earth Observation Team of the Science and
+                                    Technology Branch (STB) at Agriculture and Agri-Food Canada
+                                    (AAFC) developed an operational system to generate crop type
+                                    digital maps of Canadian agriculture annually. A Decision Tree (DT)
+                                    based methodology is applied using optical and radar based satellite
+                                    images. Currently this approach uses imagery from Landsat-8,
+                                    Landsat-9, Sentinel-2, and RCM satellites, and can consistently
+                                    deliver a crop inventory that meets the overall target accuracy of at
+                                    least 85% at a final spatial resolution of 30m. In the beginning in
+                                    2009 and 2010 they focused solely on the Prairie Provinces (maps
+                                    with 56m resolution were created). With the 2011 growing season,
+                                    this activity was extended to other provinces in support of a national
+                                    crop inventory and the resolution improved to 30m.
+         Purpose                    The crop inventory provides fundamental information on the state
+                                    and changes in Canada’s agricultural landscape, and its value is
+                                    wide-ranging. For example, the 2011 inventory included the
+                                    identification of acreages that had been too wet to seed earlier in the
+                                    year. These estimates fell within 3% of figures provided
+                                    independently by the Provinces. The inventory has also been used
+                                    to validate the practices of Canadian canola producers who wish to
+                                    access the European bio-fuel feedstock market, estimated to be
+                                    worth $500 million annually.
+         Topic Category             Farming; Environment; GeoscientificInformation; imagery;
+                                    BaseMaps; EarthCover;
+         Spatial Representation     grid
+         Type
+         Spatial Resolution         30m pixels (2011 – present)
+                                    56m pixels (2009, 2010)
+         Geographic Description     2022 - Present – All Canadian Provinces, and Yukon Territory
+                                    2013 to 2021 – All Canadian Provinces
+                                    2011 & 2012 – All Canadian Provinces (except Newfoundland)
+                                    2009 & 2010 – Prairie Provinces
+         Supplemental Information   Data is provided in .TIF format and is subdivided at provincial
+                                    boundaries.
+
+                                    Citation: Agriculture and Agri-Food Canada, 2024, “Annual Space-
+                                    Based Crop Inventory for Canada, 2009-2024”, Agroclimate,
+                                    Geomatics and Earth Observation Division, Science and Technology
+                                    Branch. https://open.canada.ca/data/en/dataset/ba2645d5-4458-
+                                    414d-b196-6303ac06c1c9
+         Constraints                Data are subject to the Government of Canada Open Data Licence:
+                                    http://open.canada.ca
+         Keywords                   Government of Canada Core Subject Thesaurus (2000-02-01) -
+                                    Remote Sensing, Satellites, Agriculture, Crops, Crop insurance,
+                                    Farmlands, Forage crops, Land cover, Geomatics, Geographic
+                                    Information Systems, Geographic data, maps, Geographic data,
+                                    Geography
+         Scope identification       series
+
+
+Page 7 of 32
+                                                                                              Unclassified / Non classifié
+Agriculture and Agri-food Canada                                Data Product Specification (ISO 19131)
+
+
+   3.2. Data product identification
+
+       3.2.1. Annual Crop Inventory, 2009
+
+         Title                     Annual Crop Inventory, 2009
+         Alternate Title           AAFC Crop Type Mapping in the Prairies 2009
+         Abstract                  In 2009 the Earth Observation Team of the Science and Technology
+                                   Branch (STB) at Agriculture and Agri-Food Canada (AAFC) began the
+                                   process of generating annual crop inventory digital maps using
+                                   satellite imagery. Focusing on the Prairie Provinces, a Decision Tree
+                                   (DT) based methodology was applied using both optical (AWiFS,
+                                   Landsat-5) and radar (RADARSAT-2) based satellite imagery, and
+                                   having a final spatial resolution of 56m. Methods were also
+                                   developed to enhance the optical classification with RADARSAT-2
+                                   imagery, addressing issues associated with cloud cover. In
+                                   conjunction with satellite acquisitions, ground-truth information was
+                                   provided by provincial crop insurance companies and point
+                                   observations from our regional AAFC colleagues. The overall process
+                                   for Crop Inventory Map includes: satellite data acquisition; field data
+                                   acquisition for classification training and accuracy assessment; and,
+                                   operational implementation of the classification methodology.
+                                   The initial methodology was developed in partnership with AAFC
+                                   Research Branch, and supported in part by the Canadian Space
+                                   Agency. The long-term objective of this endeavour is to expand from
+                                   the Prairies and produce an annual crop inventory of the entire
+                                   agricultural extent of Canada.
+         Purpose                   Annual crop type mapping in the Prairies provinces
+         Topic Category            Farming; Environment; GeoscientificInformation; imagery; BaseMaps;
+                                   EarthCover;
+         Spatial Representation    grid
+         Type
+         Spatial Resolution        56m
+         Geographic Description    Prairie Provinces
+         Supplemental              The overall accuracy of this map for crop classes in the Prairies is:
+         Information               80% Kappa: 0.73
+
+                                   Citation: Agriculture and Agri-Food Canada, 2009, “Annual Space-
+                                   Based Crop Inventory for Canada, 2009”, Agroclimate, Geomatics
+                                   and Earth Observation Division, Science and Technology Branch.
+                                   https://open.canada.ca/data/en/dataset/ba2645d5-4458-414d-b196-
+                                   6303ac06c1c9
+         Constraints               Data are subject to the Government of Canada Open Data Licence:
+                                   http://open.canada.ca
+         Keywords                  Government of Canada Core Subject Thesaurus (2000-02-01) -
+                                   Remote Sensing, Satellites, Agriculture, Crops, Crop insurance,
+                                   Farmlands, Forage crops, Land cover, Geomatics, Geographic
+                                   Information Systems, maps, Geographic data, Geography
+         Scope Identification      Dataset
+         Feature Attribute Names   Class(Value)
+
+
+       3.2.2.    Annual Crop Inventory, 2010
+
+         Title                     Annual Crop Inventory, 2010
+         Alternate Title           AAFC Crop Type Mapping in the Prairies, 2010
+         Abstract                  In 2010 the Earth Observation Team of the Science and Technology
+                                   Branch (STB) at Agriculture and Agri-Food Canada (AAFC) continued
+                                   the process of generating annual crop inventory digital maps using
+
+Page 8 of 32
+                                                                                              Unclassified / Non classifié
+Agriculture and Agri-food Canada                                Data Product Specification (ISO 19131)
+
+
+                                   satellite imagery. Focusing on the Prairie Provinces, a Decision Tree
+                                   (DT) based methodology was applied using both optical (AWiFS,
+                                   Landsat-5, DMC) and radar (RADARSAT-2) based satellite imagery,
+                                   and having a final spatial resolution of 56m. Methods were also
+                                   developed to enhance the optical classification with RADARSAT-2
+                                   imagery, addressing issues associated with cloud cover. In
+                                   conjunction with satellite acquisitions, ground-truth information was
+                                   provided by provincial crop insurance companies and point
+                                   observations from our regional AAFC colleagues. The overall process
+                                   for Crop Inventory Map includes: satellite data acquisition; field data
+                                   acquisition for classification training and accuracy assessment; and,
+                                   operational implementation of the classification methodology.
+         Purpose                   Annual crop type mapping in the Prairies provinces
+         Topic Category            Farming; Environment; GeoscientificInformation; imagery; BaseMaps;
+                                   EarthCover;
+         Spatial Representation    grid
+         Type
+         Spatial Resolution        56 m
+         Geographic Description    Prairie Provinces
+         Supplemental              The overall accuracy of this map for crop classes in the Prairies is:
+         Information               85.1% Kappa: 0.82
+
+                                   Citation: Agriculture and Agri-Food Canada, 2010, “Annual Space-
+                                   Based Crop Inventory for Canada, 2010”, Agroclimate, Geomatics
+                                   and Earth Observation Division, Science and Technology Branch.
+                                   https://open.canada.ca/data/en/dataset/ba2645d5-4458-414d-b196-
+                                   6303ac06c1c9
+         Constraints               Data are subject to the Government of Canada Open Data Licence :
+                                   http://open.canada.ca
+         Keywords                  Government of Canada Core Subject Thesaurus (2000-02-01) -
+                                   Remote Sensing, Satellites, Agriculture, Crops, Crop insurance,
+                                   Farmlands, Forage crops, Land cover, Geomatics, Geographic
+                                   Information Systems, Geographic data, maps, Geography
+         Scope Identification      Dataset
+         Feature Attribute Names   Class(Value)
+
+
+       3.2.3.    Annual Crop Inventory, 2011
+
+         Title                     Annual Crop Inventory, 2011
+         Alternate Title           AAFC Crop Type Mapping, 2011
+         Abstract                  In 2011, the Earth Observation Team of the Science and Technology
+                                   Branch (STB) at Agriculture and Agri-Food Canada (AAFC) expanded
+                                   the process of generating annual crop inventory digital maps using
+                                   satellite imagery to include British Columbia, Ontario, Quebec, and
+                                   the Maritime provinces, in support of a national crop inventory. A
+                                   Decision Tree (DT) based methodology was applied using optical
+                                   (Landsat-5, DMC) and radar (RADARSAT-2) based satellite images,
+                                   and having a final spatial resolution of 30m. In conjunction with
+                                   satellite acquisitions, ground-truth information was provided by
+                                   provincial crop insurance companies and point observations from our
+                                   regional AAFC colleagues.
+         Purpose                   An annual national crop type map
+         Topic Category            Farming; Environment; GeoscientificInformation; imagery; BaseMaps;
+                                   EarthCover;
+         Spatial Representation    grid
+         Type
+         Spatial Resolution        30 m
+         Geographic Description    Canada (except Newfoundland)
+
+Page 9 of 32
+                                                                                            Unclassified / Non classifié
+Agriculture and Agri-food Canada                               Data Product Specification (ISO 19131)
+
+
+        Supplemental               Overall accuracies for crop classes are:
+        Information                Prince Edward Island: 67%
+                                   Nova Scotia: 71%
+                                   New Brunswick: 88%
+                                   Quebec: 81%
+                                   Ontario: 82%
+                                   Manitoba: 79%
+                                   Saskatchewan: 87%
+                                   Alberta: 88%
+                                   British Columbia: Not evaluated
+
+                                   Citation: Agriculture and Agri-Food Canada, 2011, “Annual Space-
+                                   Based Crop Inventory for Canada, 2011”, Agroclimate, Geomatics
+                                   and Earth Observation Division, Science and Technology Branch.
+                                   https://open.canada.ca/data/en/dataset/ba2645d5-4458-414d-b196-
+                                   6303ac06c1c9
+        Constraints                 Data are subject to the Government of Canada Open Data Licence :
+                                   http://open.canada.ca
+        Keywords                   Government of Canada Core Subject Thesaurus (2000-02-01) -
+                                   Remote Sensing, Satellites, Agriculture, Crops, Crop insurance,
+                                   Farmlands, Forage crops, Land cover, Geomatics, Geographic
+                                   Information Systems, Geographic data, maps, Geography
+        Scope Identification       Dataset
+        Feature Attribute Names    Class(Value)
+
+
+       3.2.4. Annual Crop Inventory, 2012
+
+        Title                      Annual Crop Inventory, 2012
+        Alternate Title            AAFC Crop Type Mapping, 2012
+        Abstract                   In 2012, the Earth Observation Team of the Science and Technology
+                                   Branch (STB) at Agriculture and Agri-Food Canada (AAFC) repeated
+                                   the process of generating annual crop inventory digital maps using
+                                   satellite imagery for all of Canada (except Newfoundland), in support
+                                   of a national crop inventory. A Decision Tree (DT) based
+                                   methodology was applied using optical (DMC, SPOT) and radar
+                                   (RADARSAT-2) based satellite images, and having a final spatial
+                                   resolution of 30m. In conjunction with satellite acquisitions, ground-
+                                   truth information was provided by provincial crop insurance
+                                   companies and point observations from our regional AAFC colleagues
+        Purpose                    An annual national crop type map
+        Topic Category             Farming; Environment; GeoscientificInformation; imagery; BaseMaps;
+                                   EarthCover;
+        Spatial Representation     grid
+        Type
+        Spatial Resolution         30 m
+        Geographic Description     Canada (except Newfoundland)
+        Supplemental               Overall accuracies for crop classes are:
+        Information                Prince Edward Island: 79%
+                                   Nova Scotia: 90%
+                                   New Brunswick: 88%
+                                   Quebec: 82%
+                                   Ontario: 76%
+                                   Manitoba: 85%
+                                   Saskatchewan: 82%
+                                   Alberta: 88%
+                                   British Columbia: 73%
+
+                                   Citation: Agriculture and Agri-Food Canada, 2012, “Annual Space-
+
+Page 10 of 32
+                                                                                            Unclassified / Non classifié
+Agriculture and Agri-food Canada                                Data Product Specification (ISO 19131)
+
+
+                                   Based Crop Inventory for Canada, 2012”, Agroclimate, Geomatics
+                                   and Earth Observation Division, Science and Technology Branch.
+                                   https://open.canada.ca/data/en/dataset/ba2645d5-4458-414d-b196-
+                                   6303ac06c1c9
+        Constraints                Data are subject to the Government of Canada Open Data Licence :
+                                   http://open.canada.ca
+        Keywords                   Government of Canada Core Subject Thesaurus (2000-02-01) -
+                                   Remote Sensing, Satellites, Agriculture, Crops, Crop insurance,
+                                   Farmlands, Forage crops, Land cover, Geomatics, Geographic
+                                   Information Systems, Geographic data, maps, Geography
+        Scope Identification       Dataset
+        Feature Attribute Names    Class(Value)
+
+
+       3.2.5. Annual Crop Inventory, 2013
+
+        Title                      Annual Crop Inventory, 2013
+        Alternate Title            AAFC Crop Type Mapping, 2013
+        Abstract                   In 2013, the Earth Observation Team of the Science and Technology
+                                   Branch (STB) at Agriculture and Agri-Food Canada (AAFC) repeated
+                                   the process of generating annual crop inventory digital maps using
+                                   satellite imagery for all of Canada, in support of a national crop
+                                   inventory. A Decision Tree (DT) based methodology was applied
+                                   using optical (Landsat-8) and radar (RADARSAT-2) based satellite
+                                   images, and having a final spatial resolution of 30m. In conjunction
+                                   with satellite acquisitions, ground-truth information was provided by
+                                   provincial crop insurance companies and point observations from the
+                                   BC Ministry of Agriculture and our regional AAFC colleagues
+        Purpose                    An annual national crop type map
+        Topic Category             Farming; Environment; GeoscientificInformation; imagery; BaseMaps;
+                                   EarthCover;
+        Spatial Representation     grid
+        Type
+        Spatial Resolution         30 m
+        Geographic Description     Canada
+        Supplemental               Overall accuracies for crop classes are:
+        Information                Newfoundland: 98.8% (mainly pasture)
+                                   Prince Edward Island: 86.6%
+                                   Nova Scotia: 76.1%
+                                   New Brunswick: 88.9%
+                                   Quebec: 85.8%
+                                   Ontario: 87.0%
+                                   Manitoba: 85.4%
+                                   Saskatchewan: 86.5%
+                                   Alberta: 89.9%
+                                   British Columbia: 79.2%
+
+                                   Citation: Agriculture and Agri-Food Canada, 2013, “Annual Space-
+                                   Based Crop Inventory for Canada, 2013”, Agroclimate, Geomatics
+                                   and Earth Observation Division, Science and Technology Branch.
+                                   https://open.canada.ca/data/en/dataset/ba2645d5-4458-414d-b196-
+                                   6303ac06c1c9
+        Constraints                Data are subject to the Government of Canada Open Data Licence :
+                                   http://open.canada.ca
+        Keywords                   Government of Canada Core Subject Thesaurus (2000-02-01) -
+                                   Remote Sensing, Satellites, Agriculture, Crops, Crop insurance,
+                                   Farmlands, Forage crops, Land cover, Geomatics, Geographic
+                                   Information Systems, Geographic data, maps, Geography
+        Scope Identification       Dataset
+
+Page 11 of 32
+                                                                                            Unclassified / Non classifié
+Agriculture and Agri-food Canada                               Data Product Specification (ISO 19131)
+
+
+        Feature Attribute Names    Class(Value)
+
+
+       3.2.6. Annual Crop Inventory, 2014
+
+        Title                      Annual Crop Inventory, 2014
+        Alternate Title            AAFC Crop Type Mapping, 2014
+        Abstract                   In 2014, the Earth Observation Team of the Science and Technology
+                                   Branch (STB) at Agriculture and Agri-Food Canada (AAFC) repeated
+                                   the process of generating annual crop inventory digital maps using
+                                   satellite imagery for all of Canada, in support of a national crop
+                                   inventory. A Decision Tree (DT) based methodology was applied
+                                   using optical (Landsat-8) and radar (RADARSAT-2) based satellite
+                                   images, and having a final spatial resolution of 30m. In conjunction
+                                   with satellite acquisitions, ground-truth information was provided by
+                                   provincial crop insurance companies and point observations from the
+                                   BC Ministry of Agriculture and our regional AAFC colleagues.
+        Purpose                    An annual national crop type map
+        Topic Category             Farming; Environment; GeoscientificInformation; imagery; BaseMaps;
+                                   EarthCover;
+        Spatial Representation     grid
+        Type
+        Spatial Resolution         30 m
+        Geographic Description     Canada
+        Supplemental               Overall accuracies for crop classes are:
+        Information                Newfoundland: Not evaluated
+                                   Prince Edward Island: 81.0%
+                                   Nova Scotia: 64.4%
+                                   New Brunswick: 89.1%
+                                   Quebec: 83.9%
+                                   Ontario: 87.9%
+                                   Manitoba: 90.3%
+                                   Saskatchewan: 85.9%
+                                   Alberta: 89.4%
+                                   British Columbia: 88.4%
+
+                                   Citation: Agriculture and Agri-Food Canada, 2014, “Annual Space-
+                                   Based Crop Inventory for Canada, 2014”, Agroclimate, Geomatics
+                                   and Earth Observation Division, Science and Technology Branch.
+                                   https://open.canada.ca/data/en/dataset/ba2645d5-4458-414d-b196-
+                                   6303ac06c1c9
+        Constraints                Data are subject to the Government of Canada Open Data Licence :
+                                   http://open.canada.ca
+        Keywords                   Government of Canada Core Subject Thesaurus (2000-02-01) -
+                                   Remote Sensing, Satellites, Agriculture, Crops, Crop insurance,
+                                   Farmlands, Forage crops, Land cover, Geomatics, Geographic
+                                   Information Systems, Geographic data, maps, Geography
+        Scope Identification       Dataset
+        Feature Attribute Names    Class(Value)
+
+
+
+
+       3.2.7. Annual Crop Inventory, 2015
+
+        Title                      Annual Crop Inventory, 2015
+        Alternate Title            AAFC Crop Type Mapping, 2015
+        Abstract                   In 2015, the Earth Observation Team of the Science and Technology
+
+Page 12 of 32
+                                                                                             Unclassified / Non classifié
+Agriculture and Agri-food Canada                                Data Product Specification (ISO 19131)
+
+
+                                   Branch (STB) at Agriculture and Agri-Food Canada (AAFC) repeated
+                                   the process of generating annual crop inventory digital maps using
+                                   satellite imagery for all of Canada, in support of a national crop
+                                   inventory. A Decision Tree (DT) based methodology was applied
+                                   using optical (Landsat-8) and radar (RADARSAT-2) based satellite
+                                   images, and having a final spatial resolution of 30m. In conjunction
+                                   with satellite acquisitions, ground-truth information was provided by
+                                   provincial crop insurance companies and point observations from the
+                                   BC Ministry of Agriculture and our regional AAFC colleagues
+        Purpose                    An annual national crop type map
+        Topic Category             Farming; Environment; GeoscientificInformation; imagery; BaseMaps;
+                                   EarthCover;
+        Spatial Representation     grid
+        Type
+        Spatial Resolution         30 m
+        Geographic Description     Canada
+        Supplemental               Overall provincial accuracies for crop classes are:
+        Information                Newfoundland: Not evaluated
+                                   Prince Edward Island: 83.69%
+                                   Nova Scotia: 85.24%
+                                   New Brunswick: 86.05%
+                                   Quebec: 87.10%
+                                   Ontario: 89.63%
+                                   Manitoba: 90.01%
+                                   Saskatchewan: 89.65%
+                                   Alberta: 88.91%
+                                   British Columbia: Not evaluated
+
+                                   Overall provincial accuracies for non-agriculture land cover are:
+                                   Newfoundland: 68.32%
+                                   Prince Edward Island: 75.67%
+                                   Nova Scotia: 66.07%
+                                   New Brunswick: 68.10%
+                                   Quebec: 72.76%
+                                   Ontario: 74.07%
+                                   Manitoba: 63.38%
+                                   Saskatchewan: 70.08%
+                                   Alberta: 66.90%
+                                   British Columbia: 74.40%
+
+                                   Citation: Agriculture and Agri-Food Canada, 2015, “Annual Space-
+                                   Based Crop Inventory for Canada, 2015”, Agroclimate, Geomatics
+                                   and Earth Observation Division, Science and Technology Branch.
+                                   https://open.canada.ca/data/en/dataset/ba2645d5-4458-414d-b196-
+                                   6303ac06c1c9
+        Constraints                Data are subject to the Government of Canada Open Data Licence :
+                                   http://open.canada.ca
+        Keywords                   Government of Canada Core Subject Thesaurus (2000-02-01) -
+                                   Remote Sensing, Satellites, Agriculture, Crops, Crop insurance,
+                                   Farmlands, Forage crops, Land cover, Geomatics, Geographic
+                                   Information Systems, Geographic data, maps, Geography
+        Scope Identification       Dataset
+        Feature Attribute Names    Class(Value)
+
+
+       3.2.8. Annual Crop Inventory, 2016
+
+        Title                      Annual Crop Inventory, 2016
+        Alternate Title            AAFC Crop Type Mapping, 2016
+        Abstract                   In 2016, the Earth Observation Team of the Science and Technology
+Page 13 of 32
+                                                                                             Unclassified / Non classifié
+Agriculture and Agri-food Canada                                Data Product Specification (ISO 19131)
+
+
+                                   Branch (STB) at Agriculture and Agri-Food Canada (AAFC) repeated
+                                   the process of generating annual crop inventory digital maps using
+                                   satellite imagery for all of Canada, in support of a national crop
+                                   inventory. A Decision Tree (DT) based methodology was applied
+                                   using optical (Landsat-8, Sentinel-2, Gaofen-1) and radar
+                                   (RADARSAT-2) based satellite images, and having a final spatial
+                                   resolution of 30m. In conjunction with satellite acquisitions, ground-
+                                   truth information was provided by: provincial crop insurance
+                                   companies in Alberta, Saskatchewan, Manitoba, & Quebec; point
+                                   observations from the BC Ministry of Agriculture, & the Ontario
+                                   Ministry of Agriculture, Food and Rural Affairs; and data collection
+                                   supported by our regional AAFC Research and Development Centres
+                                   in St. John’s, Kentville, Charlottetown, Fredericton, Guelph, and
+                                   Summerland
+        Purpose                    An annual national crop type map
+        Topic Category             Farming; Environment; GeoscientificInformation; imagery; BaseMaps;
+                                   EarthCover;
+        Spatial Representation     grid
+        Type
+        Spatial Resolution         30 m
+        Geographic Description     Canada
+        Supplemental               Overall provincial accuracies for crop classes are:
+        Information                Newfoundland: 94.51%
+                                   Prince Edward Island: 82.44%
+                                   Nova Scotia: 90.59%
+                                   New Brunswick: 89.66%
+                                   Quebec: 91.17%
+                                   Ontario: 88.98%
+                                   Manitoba: 92.44%
+                                   Saskatchewan: 92.26%
+                                   Alberta: 90.84%
+                                   British Columbia: 86.27%
+
+                                   Overall provincial accuracies for non-agriculture land cover are:
+                                   Newfoundland: 72.90%
+                                   Prince Edward Island: 77.12%
+                                   Nova Scotia: 70.15%
+                                   New Brunswick: 70.32%
+                                   Quebec: 73.02%
+                                   Ontario: 75.11%
+                                   Manitoba: 68.08%
+                                   Saskatchewan: 71.28%
+                                   Alberta: 68.77%
+                                   British Columbia: 76.20%
+
+                                   Citation: Agriculture and Agri-Food Canada, 2016, “Annual Space-
+                                   Based Crop Inventory for Canada, 2016”, Agroclimate, Geomatics
+                                   and Earth Observation Division, Science and Technology Branch.
+                                   https://open.canada.ca/data/en/dataset/ba2645d5-4458-414d-b196-
+                                   6303ac06c1c9
+        Constraints                Data are subject to the Government of Canada Open Data Licence :
+                                   http://open.canada.ca
+        Keywords                   Government of Canada Core Subject Thesaurus (2000-02-01) -
+                                   Remote Sensing, Satellites, Agriculture, Crops, Crop insurance,
+                                   Farmlands, Forage crops, Land cover, Geomatics, Geographic
+                                   Information Systems, Geographic data, maps, Geography
+        Scope Identification       Dataset
+        Feature Attribute Names    Class(Value)
+
+
+
+Page 14 of 32
+                                                                                             Unclassified / Non classifié
+Agriculture and Agri-food Canada                                Data Product Specification (ISO 19131)
+
+
+
+
+       3.2.9. Annual Crop Inventory, 2017
+
+        Title                      Annual Crop Inventory, 2017
+        Alternate Title            AAFC Crop Type Mapping, 2017
+        Abstract                   In 2017, the Earth Observation Team of the Science and Technology
+                                   Branch (STB) at Agriculture and Agri-Food Canada (AAFC) repeated
+                                   the process of generating annual crop inventory digital maps using
+                                   satellite imagery for all of Canada, in support of a national crop
+                                   inventory. A Decision Tree (DT) based methodology was applied
+                                   using optical (Landsat-8, Sentinel-2, Gaofen-1) and radar
+                                   (RADARSAT-2) based satellite images, and having a final spatial
+                                   resolution of 30m. In conjunction with satellite acquisitions, ground-
+                                   truth information was provided by: provincial crop insurance
+                                   companies in Alberta, Saskatchewan, Manitoba, & Quebec; point
+                                   observations from the BC Ministry of Agriculture, & the Ontario
+                                   Ministry of Agriculture, Food and Rural Affairs; and data collection
+                                   supported by our regional AAFC Research and Development Centres
+                                   in St. John’s, Kentville, Charlottetown, Fredericton, Guelph, and
+                                   Summerland
+        Purpose                    An annual national crop type map
+        Topic Category             Farming; Environment; GeoscientificInformation; imagery; BaseMaps;
+                                   EarthCover;
+        Spatial Representation     grid
+        Type
+        Spatial Resolution         30 m
+        Geographic Description     Canada
+        Supplemental               Overall provincial accuracies for crop classes are:
+        Information                Newfoundland: 91.83%
+                                   Prince Edward Island: 87.28%
+                                   Nova Scotia: 89.49%
+                                   New Brunswick: 81.78%
+                                   Quebec: 89.07%
+                                   Ontario: 84.70%
+                                   Manitoba: 93.10%
+                                   Saskatchewan: 91.28%
+                                   Alberta: 91.48%
+                                   British Columbia: 92.79%
+
+                                   Overall provincial accuracies for non-agriculture land cover are:
+                                   Newfoundland: 72.16%
+                                   Prince Edward Island: 76.33%
+                                   Nova Scotia: 72.30%
+                                   New Brunswick: 69.48%
+                                   Quebec: 72.89%
+                                   Ontario: 75.88%
+                                   Manitoba: 70.29%
+                                   Saskatchewan: 72.20%
+                                   Alberta: 68.46%
+                                   British Columbia: 76.93%
+
+                                   Citation: Agriculture and Agri-Food Canada, 2017, “Annual Space-
+                                   Based Crop Inventory for Canada, 2017”, Agroclimate, Geomatics
+                                   and Earth Observation Division, Science and Technology Branch.
+                                   https://open.canada.ca/data/en/dataset/ba2645d5-4458-414d-b196-
+                                   6303ac06c1c9
+        Constraints                Data are subject to the Government of Canada Open Data Licence :
+                                   http://open.canada.ca
+        Keywords                   Government of Canada Core Subject Thesaurus (2000-02-01) -
+Page 15 of 32
+                                                                                             Unclassified / Non classifié
+Agriculture and Agri-food Canada                                Data Product Specification (ISO 19131)
+
+
+                                   Remote Sensing, Satellites, Agriculture, Crops, Crop insurance,
+                                   Farmlands, Forage crops, Land cover, Geomatics, Geographic
+                                   Information Systems, Geographic data, maps, Geography
+        Scope Identification       Dataset
+        Feature Attribute Names    Class(Value)
+
+
+
+       3.2.10. Annual Crop Inventory, 2018
+
+
+        Title                      Annual Crop Inventory, 2018
+        Alternate Title            AAFC Crop Type Mapping, 2018
+        Abstract                   In 2018, the Earth Observation Team of the Science and Technology
+                                   Branch (STB) at Agriculture and Agri-Food Canada (AAFC) repeated
+                                   the process of generating annual crop inventory digital maps using
+                                   satellite imagery for all of Canada, in support of a national crop
+                                   inventory. A Decision Tree (DT) based methodology was applied
+                                   using optical (Landsat-8, Sentinel-2) and radar (RADARSAT-2) based
+                                   satellite images, and having a final spatial resolution of 30m. In
+                                   conjunction with satellite acquisitions, ground-truth information was
+                                   provided by: provincial crop insurance companies in Alberta,
+                                   Saskatchewan, Manitoba, & Quebec; point observations from the BC
+                                   Ministry of Agriculture, & the Ontario Ministry of Agriculture, Food and
+                                   Rural Affairs; and data collection supported by our regional AAFC
+                                   Research and Development Centres in St. John’s, Kentville,
+                                   Charlottetown, Fredericton, Guelph, and Summerland
+        Purpose                    An annual national crop type map
+        Topic Category             Farming; Environment; GeoscientificInformation; imagery; BaseMaps;
+                                   EarthCover;
+        Spatial Representation     grid
+        Type
+        Spatial Resolution         30 m
+        Geographic Description     Canada
+        Supplemental               Overall provincial accuracies for crop classes are:
+        Information                Newfoundland: 93.84%
+                                   Prince Edward Island: 81.92%
+                                   Nova Scotia: 92.50%
+                                   New Brunswick: 88.83%
+                                   Quebec: 92.28%
+                                   Ontario: 91.99%
+                                   Manitoba: 94.61%
+                                   Saskatchewan: 91.65%
+                                   Alberta: 91.95%
+                                   British Columbia: 93.09%
+
+                                   Overall provincial accuracies for non-agriculture land cover are:
+                                   Newfoundland: 74.67%
+                                   Prince Edward Island: 75.21%
+                                   Nova Scotia: 71.97%
+                                   New Brunswick: 70.99%
+                                   Quebec: 73.50%
+                                   Ontario: 76.02%
+                                   Manitoba: 70.50%
+                                   Saskatchewan: 72.79%
+                                   Alberta: 68.36%
+                                   British Columbia: 77.04%
+
+                                   Citation: Agriculture and Agri-Food Canada, 2018, “Annual Space-
+                                   Based Crop Inventory for Canada, 2018”, Agroclimate, Geomatics
+Page 16 of 32
+                                                                                             Unclassified / Non classifié
+Agriculture and Agri-food Canada                                Data Product Specification (ISO 19131)
+
+
+                                   and Earth Observation Division, Science and Technology Branch.
+                                   https://open.canada.ca/data/en/dataset/ba2645d5-4458-414d-b196-
+                                   6303ac06c1c9
+        Constraints                Data are subject to the Government of Canada Open Data Licence :
+                                   http://open.canada.ca
+        Keywords                   Government of Canada Core Subject Thesaurus (2000-02-01) -
+                                   Remote Sensing, Satellites, Agriculture, Crops, Crop insurance,
+                                   Farmlands, Forage crops, Land cover, Geomatics, Geographic
+                                   Information Systems, Geographic data, maps, Geography
+        Scope Identification       dataset
+        Feature Attribute Names    Class(Value)
+
+
+
+       3.2.11. Annual Crop Inventory, 2019
+
+
+        Title                      Annual Crop Inventory, 2019
+        Alternate Title            AAFC Crop Type Mapping, 2019
+        Abstract                   In 2019, the Earth Observation Team of the Science and Technology
+                                   Branch (STB) at Agriculture and Agri-Food Canada (AAFC) repeated
+                                   the process of generating annual crop inventory digital maps using
+                                   satellite imagery for all of Canada, in support of a national crop
+                                   inventory. A Decision Tree (DT) based methodology was applied
+                                   using optical (Landsat-8, Sentinel-2) and radar (RADARSAT-2) based
+                                   satellite images, and having a final spatial resolution of 30m. In
+                                   conjunction with satellite acquisitions, ground-truth information was
+                                   provided by: provincial crop insurance companies in Alberta,
+                                   Saskatchewan, Manitoba, & Quebec; point observations from the PEI
+                                   Department of Environment, Water and Climate Change and data
+                                   collection supported by our regional AAFC Research and
+                                   Development Centres in St. John’s, Kentville, Fredericton, and
+                                   Guelph.
+        Purpose                    An annual national crop type map
+        Topic Category             Farming; Environment; GeoscientificInformation; imagery; BaseMaps;
+                                   EarthCover;
+        Spatial Representation     grid
+        Type
+        Spatial Resolution         30 m
+        Geographic Description     Canada
+        Supplemental               Overall provincial accuracies for crop classes are:
+        Information                Newfoundland: 91.00%
+                                   Prince Edward Island: 89.78%
+                                   Nova Scotia: 89.10%
+                                   New Brunswick: 91.90%
+                                   Quebec: 91.80%
+                                   Ontario: 87.27%
+                                   Manitoba: 94.27%
+                                   Saskatchewan: 91.63%
+                                   Alberta: 91.29%
+                                   British Columbia: 89.35%
+
+                                   Overall provincial accuracies for non-agriculture land cover are:
+                                   Newfoundland: 72.88%
+                                   Prince Edward Island: 77.77%
+                                   Nova Scotia: 69.71%
+                                   New Brunswick: 68.13%
+                                   Quebec: 72.94%
+                                   Ontario: 74.89%
+                                   Manitoba: 70.29%
+
+Page 17 of 32
+                                                                                             Unclassified / Non classifié
+Agriculture and Agri-food Canada                                Data Product Specification (ISO 19131)
+
+
+                                   Saskatchewan: 71.39%
+                                   Alberta: 68.17%
+                                   British Columbia: 76.39%
+
+                                   Citation: Agriculture and Agri-Food Canada, 2019, “Annual Space-
+                                   Based Crop Inventory for Canada, 2019”, Agroclimate, Geomatics
+                                   and Earth Observation Division, Science and Technology Branch.
+                                   https://open.canada.ca/data/en/dataset/ba2645d5-4458-414d-b196-
+                                   6303ac06c1c9
+        Constraints                Data are subject to the Government of Canada Open Data Licence :
+                                   http://open.canada.ca
+        Keywords                   Government of Canada Core Subject Thesaurus (2000-02-01) -
+                                   Remote Sensing, Satellites, Agriculture, Crops, Crop insurance,
+                                   Farmlands, Forage crops, Land cover, Geomatics, Geographic
+                                   Information Systems, Geographic data, maps, Geography
+        Scope Identification       dataset
+        Feature Attribute Names    Class(Value)
+
+
+
+       3.2.12. Annual Crop Inventory, 2020
+
+
+        Title                      Annual Crop Inventory, 2020
+        Alternate Title            AAFC Crop Type Mapping, 2020
+        Abstract                   In 2020, the Earth Observation Team of the Science and Technology
+                                   Branch (STB) at Agriculture and Agri-Food Canada (AAFC) repeated
+                                   the process of generating annual crop inventory digital maps using
+                                   satellite imagery for all of Canada, in support of a national crop
+                                   inventory. A Decision Tree (DT) based methodology was applied
+                                   using optical (Landsat-8, Sentinel-2) based satellite images, and
+                                   having a final spatial resolution of 30m. In conjunction with satellite
+                                   acquisitions, ground-truth information was provided by: provincial
+                                   crop insurance companies in Alberta, Saskatchewan, Manitoba, &
+                                   Quebec; point observations from the PEI Department of Environment,
+                                   Water and Climate Change; the Ontario Ministry of Agriculture, Food
+                                   and Rural Affairs; and data collection supported by our regional
+                                   AAFC Research and Development Centres in St. John’s, Fredericton,
+                                   and Guelph. Due to COVID-19 travel restrictions, complete
+                                   sampling coverages in NL, NS, NB and BC were not possible, as
+                                   a result the general agriculture class (120) is found in these
+                                   provinces in areas where there was no ground data collected.
+        Purpose                    An annual national crop type map
+        Topic Category             Farming; Environment; GeoscientificInformation; imagery; BaseMaps;
+                                   EarthCover;
+        Spatial Representation     grid
+        Type
+        Spatial Resolution         30 m
+        Geographic Description     Canada
+        Supplemental               Overall provincial accuracies for crop classes are:
+        Information                Newfoundland: 95.08%
+                                   Prince Edward Island: 85.85%
+                                   Nova Scotia: N/A
+                                   New Brunswick: 95.74%
+                                   Quebec: 91.20%
+                                   Ontario: 88.26%
+                                   Manitoba: 93.58%
+                                   Saskatchewan: 93.87%
+                                   Alberta: 91.09%
+                                   British Columbia: 85.11%
+
+Page 18 of 32
+                                                                                             Unclassified / Non classifié
+Agriculture and Agri-food Canada                                Data Product Specification (ISO 19131)
+
+
+
+                                   Overall provincial accuracies for non-agriculture land cover are:
+                                   Newfoundland: 75.09%
+                                   Prince Edward Island: 75.74%
+                                   Nova Scotia: 70.52%
+                                   New Brunswick: 68.57%
+                                   Quebec: 72.85%
+                                   Ontario: 75.84%
+                                   Manitoba: 68.97%
+                                   Saskatchewan: 69.93%
+                                   Alberta: 65.89%
+                                   British Columbia: 76.87%
+
+                                   Citation: Agriculture and Agri-Food Canada, 2020, “Annual Space-
+                                   Based Crop Inventory for Canada, 2020”, Agroclimate, Geomatics
+                                   and Earth Observation Division, Science and Technology Branch.
+                                   https://open.canada.ca/data/en/dataset/ba2645d5-4458-414d-b196-
+                                   6303ac06c1c9
+        Constraints                Data are subject to the Government of Canada Open Data Licence :
+                                   http://open.canada.ca
+        Keywords                   Government of Canada Core Subject Thesaurus (2000-02-01) -
+                                   Remote Sensing, Satellites, Agriculture, Crops, Crop insurance,
+                                   Farmlands, Forage crops, Land cover, Geomatics, Geographic
+                                   Information Systems, Geographic data, maps, Geography
+        Scope Identification       dataset
+        Feature Attribute Names    Class(Value)
+
+
+
+       3.2.13. Annual Crop Inventory, 2021
+
+
+        Title                      Annual Crop Inventory, 2021
+        Alternate Title            AAFC Crop Type Mapping, 2021
+        Abstract                   In 2021, the Earth Observation Team of the Science and Technology
+                                   Branch (STB) at Agriculture and Agri-Food Canada (AAFC) repeated
+                                   the process of generating annual crop inventory digital maps using
+                                   satellite imagery for all of Canada, in support of a national crop
+                                   inventory. A Decision Tree (DT) based methodology was applied
+                                   using optical (Landsat-8, Sentinel-2), and radar (RCM) based satellite
+                                   images, and having a final spatial resolution of 30m. In conjunction
+                                   with satellite acquisitions, ground-truth information was provided by:
+                                   provincial crop insurance companies in Alberta, Saskatchewan,
+                                   Manitoba, & Quebec; point observations from the PEI Department of
+                                   Environment, Water and Climate Change; Ontario Ministry of
+                                   Agriculture, Food and Rural Affairs; University of Guelph - Ridgetown
+                                   campus; British Columbia Ministry of Agriculture; and data collection
+                                   supported by our regional AAFC Research and Development Centres
+                                   in St. John's, Kentville, Fredericton, Guelph and Summerland. Due to
+                                   COVID-19 travel restrictions and forest fires, complete sampling
+                                   coverages in BC was not possible, as a result the general
+                                   agriculture class (120) is found in this province in areas where
+                                   there was no ground data collected.
+        Purpose                    An annual national crop type map
+        Topic Category             Farming; Environment; GeoscientificInformation; imagery; BaseMaps;
+                                   EarthCover;
+        Spatial Representation     grid
+        Type
+        Spatial Resolution         30 m
+        Geographic Description     Canada
+
+Page 19 of 32
+                                                                                             Unclassified / Non classifié
+Agriculture and Agri-food Canada                                Data Product Specification (ISO 19131)
+
+
+        Supplemental               Overall provincial accuracies for crop classes are:
+        Information                Newfoundland: 91.59%
+                                   Prince Edward Island: 85.90%
+                                   Nova Scotia: 87.94%
+                                   New Brunswick: 87.49%
+                                   Quebec: 92.74%
+                                   Ontario: 87.53%
+                                   Manitoba: 92.38%
+                                   Saskatchewan: 92.27%
+                                   Alberta: 90.10%
+                                   British Columbia: 86.42% (Fraser Valley only)
+
+                                   Overall provincial accuracies for non-agriculture land cover are:
+                                   Newfoundland: 73.99%
+                                   Prince Edward Island: 75.23%
+                                   Nova Scotia: 71.97%
+                                   New Brunswick: 70.44%
+                                   Quebec: 72.81%
+                                   Ontario: 75.66%
+                                   Manitoba: 67.51%
+                                   Saskatchewan: 71.28%
+                                   Alberta: 66.60%
+                                   British Columbia: 77.05%
+
+                                   Citation: Agriculture and Agri-Food Canada, 2021, “Annual Space-
+                                   Based Crop Inventory for Canada, 2021”, Agroclimate, Geomatics
+                                   and Earth Observation Division, Science and Technology Branch.
+                                   https://open.canada.ca/data/en/dataset/ba2645d5-4458-414d-b196-
+                                   6303ac06c1c9
+        Constraints                Data are subject to the Government of Canada Open Data Licence :
+                                   http://open.canada.ca
+        Keywords                   Government of Canada Core Subject Thesaurus (2000-02-01) -
+                                   Remote Sensing, Satellites, Agriculture, Crops, Crop insurance,
+                                   Farmlands, Forage crops, Land cover, Geomatics, Geographic
+                                   Information Systems, Geographic data, maps, Geography
+        Scope Identification       dataset
+        Feature Attribute Names    Class(Value)
+
+
+
+       3.2.14. Annual Crop Inventory, 2022
+
+
+        Title                      Annual Crop Inventory, 2022
+        Alternate Title            AAFC Crop Type Mapping, 2022
+        Abstract                   In 2022, the Earth Observation Team of the Science and Technology
+                                   Branch (STB) at Agriculture and Agri-Food Canada (AAFC) repeated
+                                   the process of generating annual crop inventory digital maps using
+                                   satellite imagery for all Canadian provinces, in support of a national
+                                   crop inventory. New this year, a map of the agricultural regions in the
+                                   Yukon Territory was also produced. A Decision Tree (DT) based
+                                   methodology was applied using optical (Landsat-8, Landsat-9,
+                                   Sentinel-2), and radar (RCM) based satellite images, and having a
+                                   final spatial resolution of 30m. In conjunction with satellite
+                                   acquisitions, ground-truth information was provided by: provincial
+                                   crop insurance companies in Alberta, Saskatchewan, Manitoba, &
+                                   Quebec; point observations from the PEI Department of Environment,
+                                   Water and Climate Change; Ontario Ministry of Agriculture, Food and
+                                   Rural Affairs; University of Guelph - Ridgetown campus; British
+                                   Columbia Ministry of Agriculture; and data collection supported by our
+                                   regional AAFC Research and Development Centres in St. John's,
+Page 20 of 32
+                                                                                             Unclassified / Non classifié
+Agriculture and Agri-food Canada                                Data Product Specification (ISO 19131)
+
+
+                                   Kentville, Fredericton, Guelph, Summerland and Whitehorse.
+        Purpose                    An annual national crop type map
+        Topic Category             Farming; Environment; GeoscientificInformation; imagery; BaseMaps;
+                                   EarthCover;
+        Spatial Representation     grid
+        Type
+        Spatial Resolution         30 m
+        Geographic Description     Canada
+        Supplemental               Overall provincial accuracies for crop classes are:
+        Information                Newfoundland: 92.61%
+                                   Prince Edward Island: 84.99%
+                                   Nova Scotia: 91.78%
+                                   New Brunswick: 91.83%
+                                   Quebec: 92.10%
+                                   Ontario: 84.34%
+                                   Manitoba: 92.34%
+                                   Saskatchewan: 93.01%
+                                   Alberta: 91.68%
+                                   British Columbia: 85.02%
+                                   Yukon: 91.02%
+
+                                   Overall provincial accuracies for non-agriculture land cover are:
+                                   Newfoundland: 73.97%
+                                   Prince Edward Island: 74.30%
+                                   Nova Scotia: 72.55%
+                                   New Brunswick: 68.44%
+                                   Quebec: 68.84%
+                                   Ontario: 73.37%
+                                   Manitoba: 69.40%
+                                   Saskatchewan: 71.66%
+                                   Alberta: 66.69%
+                                   British Columbia: 77.66%
+                                   Yukon: 79.99%
+
+                                   Citation: Agriculture and Agri-Food Canada, 2022, “Annual Space-
+                                   Based Crop Inventory for Canada, 2022”, Agroclimate, Geomatics
+                                   and Earth Observation Division, Science and Technology Branch.
+                                   https://open.canada.ca/data/en/dataset/ba2645d5-4458-414d-b196-
+                                   6303ac06c1c9
+        Constraints                Data are subject to the Government of Canada Open Data Licence :
+                                   http://open.canada.ca
+        Keywords                   Government of Canada Core Subject Thesaurus (2000-02-01) -
+                                   Remote Sensing, Satellites, Agriculture, Crops, Crop insurance,
+                                   Farmlands, Forage crops, Land cover, Geomatics, Geographic
+                                   Information Systems, Geographic data, maps, Geography
+        Scope Identification       dataset
+        Feature Attribute Names    Class(Value)
+
+
+       3.2.15. Annual Crop Inventory, 2023
+
+
+        Title                      Annual Crop Inventory, 2023
+        Alternate Title            AAFC Crop Type Mapping, 2023
+        Abstract                   In 2023, the Earth Observation Team of the Science and Technology
+                                   Branch (STB) at Agriculture and Agri-Food Canada (AAFC) repeated
+                                   the process of generating annual crop inventory digital maps using
+                                   satellite imagery for all Canadian provinces, in support of a national
+                                   crop inventory. This year we again produced a map of the agricultural
+                                   regions in the Yukon Territory. A Decision Tree (DT) based
+
+Page 21 of 32
+                                                                                             Unclassified / Non classifié
+Agriculture and Agri-food Canada                                Data Product Specification (ISO 19131)
+
+
+                                   methodology was applied using optical (Landsat-8, Landsat-9,
+                                   Sentinel-2), and radar (RCM) based satellite images, and having a
+                                   final spatial resolution of 30m. In conjunction with satellite
+                                   acquisitions, ground-truth information was provided by: provincial
+                                   crop insurance companies in Alberta, Saskatchewan, Manitoba, &
+                                   Quebec; point observations from the PEI Department of Environment,
+                                   Water and Climate Change; and data collection supported by our
+                                   regional AAFC Research and Development Centres in St. John's,
+                                   Kentville, Fredericton, Guelph, Summerland and Whitehorse. New
+                                   this season, Forest Fire Perimeter Estimate polygons from Natural
+                                   Resources Canada’s Canadian Forest Service were used to show
+                                   burned areas of landcover. (Class - 60).
+        Purpose                    An annual national crop type map
+        Topic Category             Farming; Environment; GeoscientificInformation; imagery; BaseMaps;
+                                   EarthCover;
+        Spatial Representation     grid
+        Type
+        Spatial Resolution         30 m
+        Geographic Description     Canada
+        Supplemental               Overall provincial accuracies for crop classes are:
+        Information                Newfoundland: 90.16%
+                                   Prince Edward Island: 81.84%
+                                   Nova Scotia: 88.51%
+                                   New Brunswick: 86.12%
+                                   Quebec: 90.19%
+                                   Ontario: 85.57%
+                                   Manitoba: 92.10%
+                                   Saskatchewan: 91.92%
+                                   Alberta: 88.53%
+                                   British Columbia: 85.50%
+                                   Yukon: 93.96%
+
+                                   Overall provincial accuracies for non-agriculture land cover are:
+                                   Newfoundland: 72.43%
+                                   Prince Edward Island: 71.15%
+                                   Nova Scotia: 71.60%
+                                   New Brunswick: 70.27%
+                                   Quebec: 68.87%
+                                   Ontario: 73.38%
+                                   Manitoba: 68.47%
+                                   Saskatchewan: 71.00%
+                                   Alberta: 67.01%
+                                   British Columbia: 75.94%
+                                   Yukon: 79.80%
+
+                                   Citation: Agriculture and Agri-Food Canada, 2023, “Annual Space-
+                                   Based Crop Inventory for Canada, 2023”, Agroclimate, Geomatics
+                                   and Earth Observation Division, Science and Technology Branch.
+                                   https://open.canada.ca/data/en/dataset/ba2645d5-4458-414d-b196-
+                                   6303ac06c1c9
+        Constraints                Data are subject to the Government of Canada Open Data Licence :
+                                   http://open.canada.ca
+        Keywords                   Government of Canada Core Subject Thesaurus (2000-02-01) -
+                                   Remote Sensing, Satellites, Agriculture, Crops, Crop insurance,
+                                   Farmlands, Forage crops, Land cover, Geomatics, Geographic
+                                   Information Systems, Geographic data, maps, Geography
+        Scope Identification       dataset
+        Feature Attribute Names    Class(Value)
+
+
+
+Page 22 of 32
+                                                                                             Unclassified / Non classifié
+Agriculture and Agri-food Canada                                Data Product Specification (ISO 19131)
+
+
+       3.2.16. Annual Crop Inventory, 2024
+
+
+        Title                      Annual Crop Inventory, 2024
+        Alternate Title            AAFC Crop Type Mapping, 2024
+        Abstract                   In 2024, the Earth Observation Team of the Science and Technology
+                                   Branch (STB) at Agriculture and Agri-Food Canada (AAFC) repeated
+                                   the process of generating annual crop inventory digital maps using
+                                   satellite imagery for all Canadian provinces and the Yukon Territory,
+                                   in support of a national crop inventory. A Decision Tree (DT) based
+                                   methodology was applied using optical (Landsat-8, Landsat-9,
+                                   Sentinel-2), and radar (RCM) based satellite images, and having a
+                                   final spatial resolution of 30m. In conjunction with satellite
+                                   acquisitions, ground-truth information was provided by: provincial
+                                   crop insurance companies in Alberta, Saskatchewan, Manitoba, &
+                                   Quebec; point observations from the PEI Department of Environment,
+                                   Water and Climate Change; and data collection supported by our
+                                   regional AAFC Research and Development Centres in St. John's,
+                                   Kentville, Fredericton, Guelph, Summerland and Whitehorse. Forest
+                                   Fire Perimeter Estimate polygons from Natural Resources Canada’s
+                                   Canadian Forest Service are used to show burned areas of landcover
+                                   (Class - 60).
+        Purpose                    An annual national crop type map
+        Topic Category             Farming; Environment; GeoscientificInformation; imagery; BaseMaps;
+                                   EarthCover;
+        Spatial Representation     grid
+        Type
+        Spatial Resolution         30 m
+        Geographic Description     Canada
+        Supplemental               Overall provincial accuracies for crop classes are:
+        Information                Newfoundland: 96.69%
+                                   Prince Edward Island: 87.14%
+                                   Nova Scotia: 91.24%
+                                   New Brunswick: 87.71%
+                                   Quebec: 91.51%
+                                   Ontario: 87.44%
+                                   Manitoba: 93.00%
+                                   Saskatchewan: 94.44%
+                                   Alberta: 91.32%
+                                   British Columbia: 88.34%
+                                   Yukon: 98.83%
+
+                                   Overall provincial accuracies for non-agriculture land cover are:
+                                   Newfoundland: 77.71%
+                                   Prince Edward Island: 72.11%
+                                   Nova Scotia: 68.99%
+                                   New Brunswick: 68.44%
+                                   Quebec: 68.93%
+                                   Ontario: 72.26%
+                                   Manitoba: 69.70%
+                                   Saskatchewan: 71.53%
+                                   Alberta: 64.82%
+                                   British Columbia: 77.10%
+                                   Yukon: 80.00%
+
+                                   Citation: Agriculture and Agri-Food Canada, 2024, “Annual Space-
+                                   Based Crop Inventory for Canada, 2024”, Agroclimate, Geomatics
+                                   and Earth Observation Division, Science and Technology Branch.
+                                   https://open.canada.ca/data/en/dataset/ba2645d5-4458-414d-b196-
+                                   6303ac06c1c9
+        Constraints                Data are subject to the Government of Canada Open Data Licence :
+Page 23 of 32
+                                                                                                Unclassified / Non classifié
+Agriculture and Agri-food Canada                                    Data Product Specification (ISO 19131)
+
+
+                                        http://open.canada.ca
+          Keywords                      Government of Canada Core Subject Thesaurus (2000-02-01) -
+                                        Remote Sensing, Satellites, Agriculture, Crops, Crop insurance,
+                                        Farmlands, Forage crops, Land cover, Geomatics, Geographic
+                                        Information Systems, Geographic data, maps, Geography
+          Scope Identification          dataset
+          Feature Attribute Names       Class(Value)
+
+
+
+
+4. DATA CONTENT AND STRUCTURE
+
+Not Applicable
+
+
+   4.1.              Feature-based application schema
+
+
+Not Applicable
+
+
+
+   4.2.              Feature catalogue – AAFC Crop Type Feature Catalog
+
+             Title                  AAFC Crop Type Feature Catalog
+
+             Scope                  series
+
+             Version Number         1
+
+             Version Date           July 31, 2025
+
+             Producer               Agriculture and Agri-food Canada
+
+
+                System-generated attributes (for example, OBJECTID, Shape, Shape Length and Area) are
+                not defined in the feature catalog.
+
+
+
+
+Page 24 of 32
+                                                                                          Unclassified / Non classifié
+Agriculture and Agri-food Canada                            Data Product Specification (ISO 19131)
+
+
+       4.2.1. Feature attributes
+
+           4.2.1.1.    Class(Value)
+Name                      Class(Value)
+Definition
+Aliases
+Producer                  AAFC
+Value Data Type           integer
+Value Domain Type         1 (enumerated)
+Value Domain
+
+
+                                                                  160
+
+
+
+                          Label              Code   RGB                 Definition
+                                                                        Areas unclassified due to cloud,
+                                   Cloud      10          0,0,0         shadow or other image quality
+                                                                        factors.
+
+
+                                                                        Water bodies (lakes, reservoirs,
+                                   Water      20      51,51,255
+                                                                        rivers, streams, salt water, etc).
+
+
+                                                                        Land that is predominately non-
+                                                                        vegetated and non-developed.
+                                                                        Includes: glacier, rock, sediments,
+                           Exposed Land /
+                                              30     153,102,102        burned areas, rubble, mines, other
+                              Barren
+                                                                        naturally occurring non-vegetated
+                                                                        surfaces. Excludes fallow
+                                                                        agriculture
+         Pulses
+                                                                        Land that is predominantly built-up
+                                                                        or developed and vegetation
+                                                                        associated with these land covers.
+                              Urban /                                   This includes road surfaces, railway
+                                              34     204,102,153
+                             Developed                                  surfaces, buildings and paved
+                                                                        surfaces, urban areas, industrial
+                                                                        sites, mine structures, golf courses,
+                                                                        etc.
+
+
+                                                                        Greenhouses have been visually
+                            Greenhouses       35     225,225,225
+                                                                        identified from satellite imagery
+
+
+
+                                                                        Predominantly woody vegetation of
+                                                                        relatively low height (generally +/-2
+                              Shrubland       50      255,255,0         meters). May include grass or
+                                                                        wetlands with woody vegetation,
+                                                                        regenerating forest.
+
+                                                                        Land that has experienced fire this
+                             Forest Fire /
+                                              60     102, 102, 102      season. Areas determined by the
+                             Burnt Area
+                                                                        Forest Fire Perimeter Estimate
+
+Page 25 of 32
+                                                                                        Unclassified / Non classifié
+Agriculture and Agri-food Canada                            Data Product Specification (ISO 19131)
+
+
+                                                                      polygons distributed by the
+                                                                      Canadian Forest Service.
+
+                                                                      Land with a water table
+                                                                      near/at/above soil surface for
+                                                                      enough time to promote wetland or
+                               Wetland          80    153,51,153      aquatic processes (semi-permanent
+                                                                      or permanent wetland vegetation,
+                                                                      including fens, bogs, swamps,
+                                                                      sloughs, marshes etc).
+                                                                      Wetlands that are commercially
+                              Peatland          85     80,27,80
+                                                                      harvested for peat.
+
+
+                                                                      Predominantly native grasses and
+                              Grassland         110    204,204,0      other herbaceous vegetation, may
+                                                                      include some shrubland cover.
+
+
+                                                                      Agricultural land, including annual
+                                                                      and perennial crops; and would
+                             Agriculture                              exclude grassland. This class is
+                                                120    204,102,0
+                           (undifferentiated)                         mapped only if the distinction of
+                                                                      sub-agricultural covers (classes
+                                                                      121-199) is not possible.
+                                                                      Annually cultivated land. This class
+                                                                      is mapped only if the distinction of
+                              Cropland          121   254, 152, 50
+                                                                      sub-agricultural covers (classes
+                                                                      122-199) is not possible.
+                                                                      Periodically cultivated. Includes
+                                                                      tame grasses and other perennial
+                              Pasture /                               crops such as alfalfa and clover
+                                                122   255,204,51
+                              Forages                                 grown alone or as mixtures for hay,
+                                                                      pasture or seed.
+
+
+
+                                                                      Agricultural fields that are normally
+                            Too Wet to be
+                                                130   120,153,246     seeded that remain unseeded due
+                              Seeded
+                                                                      to excess spring moisture.
+
+
+
+
+                                                                      Plowed and harrowed fields that
+                                Fallow          131    255,153,0      are left unsown for the growing
+                                                                      season.
+
+
+
+                                                                      This class is mapped only if the
+                               Cereals          132     102,0,0       distinction of sub-cereal covers
+                                                                      (classes 133-146) is not possible.
+
+                                Barley          133   218,227,29
+                            Other Grains        134    153,204,0
+                                   Millet       135   210,219,37
+                                   Oats         136   209,213,43
+
+Page 26 of 32
+                                                                                    Unclassified / Non classifié
+Agriculture and Agri-food Canada                        Data Product Specification (ISO 19131)
+
+
+                                   Rye      137   202,206,50
+                                   Spelt    138   195,198,58
+                               Triticale    139   185,188,68
+
+
+                                                                  This sub-cereal class is mapped
+                               Wheat        140   167,179,77
+                                                                  only if the distinction of sub-wheat
+                                                                  covers (classes 145-146) is not
+                                                                  possible.
+                             Switchgrass    141   185,198,78
+                              Sorghum       142    153,153,0
+                               Quinoa       143   233,226,177
+                            Winter Wheat    145   128,151,105
+                            Spring Wheat    146   146,165,91
+                                   Corn     147   255,255,153
+                              Tobacco       148   152,136,124
+                              Ginseng       149   121,155,147
+
+                                                                  This class is mapped only if the
+                              Oilseeds      150    94,162,99      distinction of sub-oilseed covers
+                                                                  (classes 151-158) is not possible.
+
+                               Borage       151   82,174,119
+                              Camelina      152   65,191,122
+                               Canola /
+                                            153   214,255,112
+                              Rapeseed
+                              Flaxseed      154   140,140,255
+                               Mustard      155    214,204,0
+                              Safflower     156    255,127,0
+                              Sunflower     157    49,84,145
+                              Soybeans      158   204,153,51
+                           Other Oilseeds   159   94, 162, 150
+
+                                                                  This class is mapped only if the
+                               Pulses       160   137, 110, 67    distinction of sub-pulse covers
+                                                                  (classes 161-174) is not possible.
+
+                            Other Pulses    161   153,102,51
+                                   Peas     162   143,108,61
+                             Chickpeas      163   182,164,114
+                               Beans        167   130,101,74
+                             Fababeans      168   163,144,105
+                               Lentils      174    184,89,0
+                                                                  This class is mapped only if the
+                             Vegetables     175    183,75,21      distinction of sub-vegetable covers
+                                                                  (classes 176-179) is not possible.
+                              Tomatoes      176   255,138,138
+                              Potatoes      177   255,204,204
+Page 27 of 32
+                                                                                       Unclassified / Non classifié
+Agriculture and Agri-food Canada                           Data Product Specification (ISO 19131)
+
+
+                             Sugarbeets         178   111,85,202
+                               Other
+                                                179   255,204,255
+                             Vegetables
+
+
+                                                                      This class is mapped only if the
+                                   Fruits       180    220,84,36     distinction of sub-fruit covers
+                                                                     (classes 181-190) is not possible.
+
+
+
+                                                                     This sub-fruit class is mapped only
+                               Berries          181    208,90,48     if the distinction of sub-berry covers
+                                                                     (classes 182-185) is not possible.
+
+                              Blueberry         182     210,0,0
+                              Cranberry         183     204,0,0
+                            Other Berries       185    220,50,0
+                              Orchards          188   255,102,102
+                             Other Fruits       189    197,69,59
+                              Vineyards         190   116,66,189
+                                   Hops         191   255,204,153
+                                   Sod          192    181,251,5
+                                   Herbs        193    204,255,5
+                               Nursery          194    7,249,140
+                             Buckwheat          195    0,255,204
+                             Canaryseed         196   204,51,204
+                                   Hemp         197   142,118,114
+                                   Vetch        198   177,149,79
+                             Other Crops        199   116,154,102
+
+                                                                      Predominantly forested or treed
+                                Forest                               areas. This class is mapped only if
+                                                200     0,153,0
+                           (undifferentiated)                        the distinction of sub-forest covers
+                                                                     (classes 210-230) is not possible.
+
+
+
+
+                                                                     Predominantly coniferous forests or
+                             Coniferous         210     0,102,0
+                                                                     treed areas
+
+
+
+
+                                                                     Predominantly broadleaf/deciduous
+                              Broadleaf         220     0,204,0
+                                                                     forests or treed areas.
+
+
+                                                                     Forest that is a combination of both
+                             Mixedwood          230    204,153,0     the coniferous and broadleaf
+                                                                     classes
+
+
+Page 28 of 32
+                                                                                   Unclassified / Non classifié
+Agriculture and Agri-food Canada                        Data Product Specification (ISO 19131)
+
+
+5. REFERENCE SYSTEMS
+
+   5.1. Spatial reference system
+
+       Name: WGS 84 / Agriculture Canada Albers
+       Code: ESPG:10820
+
+       Proj4:
+
+       +proj=aea +lat_0=40 +lon_0=-96 +lat_1=44.75 +lat_2=55.75 +x_0=0 +y_0=0 +datum=WGS84
+   +units=m +no_defs +type=crs
+
+       OGC WKT:
+
+       PROJCS["WGS 84 / Agriculture Canada Albers",
+         GEOGCS["WGS 84",
+           DATUM["WGS_1984",
+           SPHEROID["WGS 84",6378137,298.257223563,
+             AUTHORITY["EPSG","7030"]],
+             AUTHORITY["EPSG","6326"]],
+           PRIMEM["Greenwich",0,
+             AUTHORITY["EPSG","8901"]],
+           UNIT["degree",0.0174532925199433,
+              AUTHORITY["EPSG","9122"]],
+              AUTHORITY["EPSG","4326"]],
+         PROJECTION["Albers_Conic_Equal_Area"],
+         PARAMETER["latitude_of_center",40],
+         PARAMETER["longitude_of_center",-96],
+         PARAMETER["standard_parallel_1",44.75],
+         PARAMETER["standard_parallel_2",55.75],
+         PARAMETER["false_easting",0],
+         PARAMETER["false_northing",0],
+         UNIT["metre",1,
+             AUTHORITY["EPSG","9001"]],
+         AXIS["Easting",EAST],
+         AXIS["Northing",NORTH],
+            AUTHORITY["EPSG","10820"]]
+
+       ESRI WKT:
+
+       PROJCS["WGS_84_Agriculture_Canada_Albers",
+         GEOGCS["GCS_WGS_1984",
+           DATUM["D_WGS_1984",
+           SPHEROID["WGS_1984",6378137.0,298.257223563]],
+           PRIMEM["Greenwich",0.0],
+           UNIT["Degree",0.0174532925199433]],
+         PROJECTION["Albers"],
+         PARAMETER["False_Easting",0.0],
+         PARAMETER["False_Northing",0.0],
+         PARAMETER["Central_Meridian",-96.0],
+         PARAMETER["Standard_Parallel_1",44.75],
+         PARAMETER["Standard_Parallel_2",55.75],
+         PARAMETER["Latitude_Of_Origin",40.0],
+
+Page 29 of 32
+                                                                                             Unclassified / Non classifié
+Agriculture and Agri-food Canada                                Data Product Specification (ISO 19131)
+
+
+          UNIT["Meter",1.0]]
+
+
+   NOTE: Because of these projection parameters, maps that include areas above of 60°N will experience
+   greater distortion than normal.
+
+
+
+   5.2. Temporal reference system
+
+          Gregorian calendar
+
+
+6. DATA QUALITY
+
+   6.1. Completeness
+
+
+   6.2. Logical consistency
+
+
+   6.3. Positional accuracy
+
+
+   6.4. Temporal accuracy
+       To date this approach can consistently deliver a crop inventory that meets the overall target
+       accuracy of at least 85% at a final spatial resolution of 30m (56m in 2009 and 2010). Individual
+       provincial accuracies for each dataset can be found within section 3.2
+
+   6.5. Lineage statement
+       Lineage             Data Series: Over a single growing season, optical and radar images
+       Statement           are collected in conjunction with ground data provided by a combination
+                           of AAFC personnel, provincial experts, contractors, and provincial crop
+                           insurance companies. All this data is run through a Decision Tree (DT)
+                           algorithm, whose crop map output has an image-based segmentation
+                           applied, before a final accuracy assessment is calculated.
+
+
+
+
+       Scope
+
+
+
+
+Page 30 of 32
+                                                                                                Unclassified / Non classifié
+Agriculture and Agri-food Canada                                  Data Product Specification (ISO 19131)
+
+
+7. DATA CAPTURE
+
+       To create the digital crop inventory, the Earth Observation Team applies a Decision Tree (DT)
+       methodology to optical and radar satellite images that were acquired over a single growing season.
+       The DT algorithm uses the known crop types of certain locations on the ground (gathered by AAFC
+       employees; the BC Ministry of Agriculture; Ontario Ministry of Agriculture, Food and Rural Affairs;
+       PEI Department of Environment, Water and Climate Change; University of Guelph - Ridgetown
+       campus; private contractors; or provided by provincial crop insurance companies) to spectrally
+       differentiate each of the crop types being mapped. These relationships are then applied to the
+       satellite image data to identify the most likely crop type of each field in the study area. An iterative
+       mode filter is then performed to clean up any speckling within the classification, before a final
+       accuracy is assessed.
+       Over 4000 satellite images, each linked to hundreds of thousands of ground data points, are
+       required to map Canada’s entire agricultural extent annually and validate the resulting product.
+       Hundreds of hours of computer processing time are required to do all the calculations to produce a
+       final high-quality classification.
+       So far, AAFC can consistently deliver a crop inventory that meets the overall target accuracy of at
+       least 85%. The annual crop inventory maps have already been applied by AAFC, the provinces,
+       researchers and others to address many needs for the sector. AAFC freely shares the crop inventory
+       data, and welcomes feedback from any of our users. For crop specific accuracies please contact:
+       Leander.Campbell@agr.gc.ca
+
+
+       We acknowledge the following contributors:
+       Agricultural Financial Services Corporation, http://www.afsc.ca
+       BC Ministry of Agriculture, http://www.gov.bc.ca/agri/
+       Canadian Forest Service, https://natural-resources.canada.ca/our-natural-resources/forests-
+       forestry/the-canadian-forest-service
+       Canadian Space Agency, http://www.asc-csa.gc.ca
+       Ducks Unlimited Canada, http://www.ducks.ca/
+       Earth Resources Observation & Science (EROS) Center, of the U.S. Geological Survey,
+       http://eros.usgs.gov
+       La Financière agricole du Québec, http://www.fadq.qc.ca
+       Manitoba Agricultural Services Corporation, www.masc.mb.ca
+       Ontario Ministry of Agriculture, Food & Rural Affairs, http://www.omafra.gov.on.ca/
+       PEI Department of Environment, Water and Climate Change,
+       https://www.princeedwardisland.ca/en/topic/environment-water-and-climate-change
+       Saskatchewan Crop Insurance Corporation, http://www.saskcropinsurance.com
+       Statistics Canada, http://www.statcan.gc.ca
+
+
+
+
+Page 31 of 32
+                                                                                             Unclassified / Non classifié
+Agriculture and Agri-food Canada                                Data Product Specification (ISO 19131)
+
+
+8. DATA MAINTENANCE
+       Data Series: Updated annually
+       Individual Datasets: Not Planned.
+
+
+9. PORTRAYAL
+       Not applicable.
+
+
+10.    DATA PRODUCT DELIVERY
+         TIF
+         format name:            Tag Interleaved File:
+         version:                6.0
+         specification:         GeoTIFF is format extension for storing georeference and geocoding
+         information in a TIFF 6.0 compliant raster file by tying a raster image to a known model space or
+         map projection.
+         languages:             eng
+         character set:         utf8
+
+
+
+
+11.    METADATA
+          The metadata requirements follow the Government of Canada’s Treasury Board Standard on
+          Geospatial Data (ISO 19115).
+
+
+
+
+Page 32 of 32
+

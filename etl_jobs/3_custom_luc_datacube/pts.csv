@@ -1,0 +1,9 @@
+point_id,lon,lat,label,note
+site_001,-79.3832,43.6532,Urban,Toronto downtown
+site_002,-79.95,43.9,Cropland,farmland N of Toronto
+site_003,-80.1,43.55,Cropland,Guelph area cropland
+site_004,-79.4,44.2,Forest,Simcoe County woodlot
+site_005,-79.6,43.3,Water,Lake Ontario
+site_006,-106.67,52.13,Urban,Saskatoon
+site_007,-106.4,52.0,Cropland,SK cropland
+site_008,-105.9,52.3,Unmanaged grassland,SK grassland
